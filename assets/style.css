@@ -471,3 +471,6 @@ details.pista,details.solucion{margin-top:-8px}
 /* ---- Propio de este curso ---- */
 /* Tabla de contenido: separa cada capítulo */
 [data-page="temario"] .prose h3{margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+
+/* Halo: el texto de las figuras tapa las líneas que pasan por debajo */
+.fig text.halo,.fig .halo text{paint-order:stroke;stroke:var(--card);stroke-width:7px;stroke-linejoin:round}

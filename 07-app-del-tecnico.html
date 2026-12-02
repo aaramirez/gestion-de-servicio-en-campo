@@ -171,7 +171,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div><ol class="f7b-l" id="f7b-l" aria-live="polite"></ol></div>
   <div class="f7b-mapa">
     <div style="font:600 .82rem var(--f-display);color:var(--muted);margin-bottom:4px">La plantilla completa: en azul, los pasos que te tocaron</div>
-    <svg id="f7b-svg" viewBox="0 0 360 330" role="img" aria-label="Árbol de la plantilla del checklist de reparación con los pasos recorridos resaltados"></svg>
+    <svg id="f7b-svg" viewBox="0 0 420 330" role="img" aria-label="Árbol de la plantilla del checklist de reparación con los pasos recorridos resaltados"></svg>
   </div>
 </div>
 <div class="readout texto" id="f7b-out" aria-live="polite" style="margin-top:10px"></div>
@@ -347,34 +347,34 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   const {$}=window.Lab;
   // nodos: q = pregunta (ops: [texto, destino]), f = fin
   const N={
-    luces:{q:'¿Qué luces muestra la ONT?',ops:[['Todo apagado','energia'],['LOS en rojo','roseta'],['PON parpadea','olt'],['PON fija, sin LOS','vel']],x:180,y:22},
-    energia:{q:'¿Llega energía al enchufe? Prueba con otro aparato.',ops:[['No','fElec'],['Sí','fuente']],fotos:['ONT apagada'],x:40,y:92},
-    fuente:{q:'Cambia la fuente de la ONT. ¿Enciende?',ops:[['Sí','fFuente'],['No','fOnt']],x:40,y:162},
-    roseta:{q:'Mide la potencia en la roseta con el medidor.',ops:[['−24 dBm o más','latig'],['Entre −24 y −27 dBm','nap'],['Menos de −27 o sin luz','nap2']],med:'potencia en la roseta',fotos:['pantalla del medidor'],x:150,y:92},
-    latig:{q:'Revisa el latiguillo de la roseta a la ONT. ¿Está dañado o pisado?',ops:[['Sí','fLatig'],['No','limpiar']],x:110,y:162},
-    limpiar:{q:'Inspecciona y limpia el conector de la ONT. ¿Se apagó la luz LOS?',ops:[['Sí','fLimpio'],['No','fOnt']],fotos:['conector en el microscopio'],x:110,y:232},
-    nap:{q:'Mide en el puerto de la caja NAP. ¿Llega −23 dBm o más?',ops:[['Sí','fAcom'],['No','fPlanta']],med:'potencia en la caja NAP',fotos:['puerto de la caja NAP'],x:180,y:162},
-    nap2:{q:'¿Hay luz en el puerto de la caja NAP?',ops:[['Sí','fCorte'],['No','vecinos']],fotos:['puerto de la caja NAP'],x:240,y:162},
-    vecinos:{q:'En la app: ¿los vecinos de la misma caja tienen servicio?',ops:[['Sí','fPuerto'],['No','fMasiva']],x:250,y:232},
-    olt:{q:'Consulta en la app el estado de la ONT en la OLT.',ops:[['No aparece','roseta'],['Aparece sin autorizar','serial'],['En operación','vel']],x:250,y:92},
-    serial:{q:'¿El serial de la orden coincide con el de la etiqueta de la ONT?',ops:[['No','fSerial'],['Sí','fAltas']],escanear:true,x:310,y:162},
-    vel:{q:'Prueba de velocidad por cable, con la computadora del técnico.',ops:[['Llega al plan','wifi'],['Muy por debajo','fRemoto']],med:'velocidad por cable',x:330,y:92},
-    wifi:{q:'¿El cliente se queja del Wi-Fi en algún cuarto?',ops:[['Sí','fWifi'],['No','fSinFalla']],x:330,y:232},
-    fElec:{f:'Sin falla de red: problema eléctrico de la casa.',fotos:['enchufe sin energía'],x:20,y:232},
-    fFuente:{f:'Fuente de la ONT dañada: reemplazada.',fotos:['ONT encendida con luces'],mat:'fuente nueva',x:40,y:300},
-    fOnt:{f:'ONT dañada: cambio de equipo.',fotos:['ONT nueva con luces'],escanear:true,mat:'ONT nueva (serial instalado y retirado)',med:'potencia en la ONT nueva',x:90,y:300},
-    fLatig:{f:'Latiguillo dañado: reemplazado.',fotos:['latiguillo dañado','ONT con luces'],mat:'latiguillo nuevo',med:'potencia en la ONT',x:140,y:232},
-    fLimpio:{f:'Conector sucio: limpieza.',fotos:['ONT con luces'],med:'potencia en la ONT',x:140,y:300},
-    fAcom:{f:'Acometida o roseta degradada: rehecha.',fotos:['roseta nueva'],mat:'acometida y roseta',med:'potencia nueva en la roseta',x:190,y:232},
-    fPlanta:{f:'Escalar a planta: la caja NAP o la distribución pierden luz.',esc:true,x:200,y:300},
-    fCorte:{f:'Acometida cortada: tendida de nuevo.',fotos:['acometida dañada','acometida nueva'],mat:'acometida',med:'potencia nueva en la roseta',x:230,y:232},
-    fPuerto:{f:'Puerto de la caja dañado: escalar a planta.',esc:true,x:250,y:300},
-    fMasiva:{f:'Posible avería masiva: escalar al NOC; esta orden se suspende.',esc:true,x:300,y:300},
-    fSerial:{f:'Serial mal cargado en la orden: corregido; se pide la activación otra vez.',x:290,y:232},
+    luces:{q:'¿Qué luces muestra la ONT?',ops:[['Todo apagado','energia'],['LOS en rojo','roseta'],['PON parpadea','olt'],['PON fija, sin LOS','vel']],x:210,y:22},
+    energia:{q:'¿Llega energía al enchufe? Prueba con otro aparato.',ops:[['No','fElec'],['Sí','fuente']],fotos:['ONT apagada'],x:50,y:92},
+    fuente:{q:'Cambia la fuente de la ONT. ¿Enciende?',ops:[['Sí','fFuente'],['No','fOnt']],x:60,y:162},
+    roseta:{q:'Mide la potencia en la roseta con el medidor.',ops:[['−24 dBm o más','latig'],['Entre −24 y −27 dBm','nap'],['Menos de −27 o sin luz','nap2']],med:'potencia en la roseta',fotos:['pantalla del medidor'],x:160,y:92},
+    latig:{q:'Revisa el latiguillo de la roseta a la ONT. ¿Está dañado o pisado?',ops:[['Sí','fLatig'],['No','limpiar']],x:115,y:162},
+    limpiar:{q:'Inspecciona y limpia el conector de la ONT. ¿Se apagó la luz LOS?',ops:[['Sí','fLimpio'],['No','fOnt']],fotos:['conector en el microscopio'],x:90,y:232},
+    nap:{q:'Mide en el puerto de la caja NAP. ¿Llega −23 dBm o más?',ops:[['Sí','fAcom'],['No','fPlanta']],med:'potencia en la caja NAP',fotos:['puerto de la caja NAP'],x:175,y:162},
+    nap2:{q:'¿Hay luz en el puerto de la caja NAP?',ops:[['Sí','fCorte'],['No','vecinos']],fotos:['puerto de la caja NAP'],x:230,y:162},
+    vecinos:{q:'En la app: ¿los vecinos de la misma caja tienen servicio?',ops:[['Sí','fPuerto'],['No','fMasiva']],x:245,y:232},
+    olt:{q:'Consulta en la app el estado de la ONT en la OLT.',ops:[['No aparece','roseta'],['Aparece sin autorizar','serial'],['En operación','vel']],x:280,y:92},
+    serial:{q:'¿El serial de la orden coincide con el de la etiqueta de la ONT?',ops:[['No','fSerial'],['Sí','fAltas']],escanear:true,x:295,y:162},
+    vel:{q:'Prueba de velocidad por cable, con la computadora del técnico.',ops:[['Llega al plan','wifi'],['Muy por debajo','fRemoto']],med:'velocidad por cable',x:370,y:92},
+    wifi:{q:'¿El cliente se queja del Wi-Fi en algún cuarto?',ops:[['Sí','fWifi'],['No','fSinFalla']],x:365,y:232},
+    fElec:{f:'Sin falla de red: problema eléctrico de la casa.',fotos:['enchufe sin energía'],x:15,y:162},
+    fFuente:{f:'Fuente de la ONT dañada: reemplazada.',fotos:['ONT encendida con luces'],mat:'fuente nueva',x:25,y:232},
+    fOnt:{f:'ONT dañada: cambio de equipo.',fotos:['ONT nueva con luces'],escanear:true,mat:'ONT nueva (serial instalado y retirado)',med:'potencia en la ONT nueva',x:70,y:300},
+    fLatig:{f:'Latiguillo dañado: reemplazado.',fotos:['latiguillo dañado','ONT con luces'],mat:'latiguillo nuevo',med:'potencia en la ONT',x:125,y:232},
+    fLimpio:{f:'Conector sucio: limpieza.',fotos:['ONT con luces'],med:'potencia en la ONT',x:110,y:300},
+    fAcom:{f:'Acometida o roseta degradada: rehecha.',fotos:['roseta nueva'],mat:'acometida y roseta',med:'potencia nueva en la roseta',x:155,y:232},
+    fPlanta:{f:'Escalar a planta: la caja NAP o la distribución pierden luz.',esc:true,x:185,y:300},
+    fCorte:{f:'Acometida cortada: tendida de nuevo.',fotos:['acometida dañada','acometida nueva'],mat:'acometida',med:'potencia nueva en la roseta',x:205,y:232},
+    fPuerto:{f:'Puerto de la caja dañado: escalar a planta.',esc:true,x:230,y:300},
+    fMasiva:{f:'Posible avería masiva: escalar al NOC; esta orden se suspende.',esc:true,x:265,y:300},
+    fSerial:{f:'Serial mal cargado en la orden: corregido; se pide la activación otra vez.',x:280,y:232},
     fAltas:{f:'Escalar a la oficina de altas: autorización pendiente.',esc:true,x:310,y:300},
-    fRemoto:{f:'Escalar a soporte remoto: perfil o sesión del cliente.',esc:true,x:350,y:162},
-    fWifi:{f:'Wi-Fi: cobertura; se recomienda otra ubicación o un repetidor.',x:340,y:300},
-    fSinFalla:{f:'Sin falla encontrada: orientación al cliente.',x:350,y:300}
+    fRemoto:{f:'Escalar a soporte remoto: perfil o sesión del cliente.',esc:true,x:400,y:162},
+    fWifi:{f:'Wi-Fi: cobertura; se recomienda otra ubicación o un repetidor.',x:345,y:300},
+    fSinFalla:{f:'Sin falla encontrada: orientación al cliente.',x:390,y:300}
   };
   // aristas para el dibujo
   const ED=[];Object.keys(N).forEach(k=>{(N[k].ops||[]).forEach(o=>{if(!ED.some(e=>e[0]===k&&e[1]===o[1]))ED.push([k,o[1]]);});});

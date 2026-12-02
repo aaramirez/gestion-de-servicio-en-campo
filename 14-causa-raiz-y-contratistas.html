@@ -34,7 +34,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 [id="14-lab-1"] svg{min-width:540px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
 [id="14-lab-1"] svg .eje{stroke:var(--line);stroke-width:1}
 [id="14-lab-1"] svg .tx{fill:var(--muted);font-size:12px}
-[id="14-lab-1"] svg .tv{fill:var(--ink);font:700 12px var(--f-mono)}
+[id="14-lab-1"] svg .tv{fill:var(--ink);font:700 12px var(--f-mono);stroke:var(--card);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
 [id="14-lab-1"] svg .bar{fill:var(--accent)}
 [id="14-lab-1"] svg .bar.top{fill:var(--warm)}
 [id="14-lab-1"] svg .acum{fill:none;stroke:var(--ink);stroke-width:2}
@@ -48,7 +48,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <label>Técnico<select id="f14a-tec" aria-label="Filtrar por técnico"></select></label>
   <label>Modelo de ONT<select id="f14a-mod" aria-label="Filtrar por modelo de ONT"><option value="">Todos</option><option>A-210</option><option>B-310</option><option>C-120</option></select></label>
 </div>
-<div class="lab-desliza" style="overflow-x:auto"><svg id="f14a-svg" viewBox="0 0 640 300" role="img" aria-label="Diagrama de Pareto de las reincidencias con su línea acumulada"></svg></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f14a-svg" viewBox="0 0 640 340" role="img" aria-label="Diagrama de Pareto de las reincidencias con su línea acumulada"></svg></div>
 <div class="readout texto" id="f14a-out" aria-live="polite"></div>
 <p class="hint">Las 61 visitas repetidas del código de ejemplo, con la misma definición de la práctica: ventana de 30 días, cualquier causa, sin la avería masiva y sin causas de la casa del cliente, para órdenes de origen completadas en octubre y noviembre. La caja y el modelo son los de la casa que volvió. Las barras muestran hasta diez categorías.</p></div><div class="prose"><h3>Los cinco porqués: bajar desde una falla</h3><p>Los <b>cinco porqués</b> (<i>five whys</i>) son una técnica que viene de la industria automotriz japonesa: se toma una falla concreta y se pregunta «¿por qué?» hasta llegar a algo que se pueda corregir y que no sea «alguien se equivocó». Cinco es una costumbre, no una regla: a veces bastan tres y a veces hacen falta siete.</p><p>Un ejemplo con una reincidencia de la manzana 22 de Las Acacias, la de la caja <code>NAP-ACA-22</code>:</p><ol class="steps"><li><span><b>¿Por qué volvimos a la casa?</b> Porque la ONT perdió la señal a los nueve días de la instalación.</span></li><li><span><b>¿Por qué perdió la señal?</b> Porque la potencia bajó de −21,5 a −29 dBm: entró agua en el conector de la caja de la manzana.</span></li><li><span><b>¿Por qué entró agua?</b> Porque el puerto de la caja quedó sin su tapa de goma.</span></li><li><span><b>¿Por qué quedó sin tapa?</b> Porque las cajas de ese lote traen la tapa suelta y se cae al abrir la puerta de la caja.</span></li><li><span><b>¿Por qué nadie lo vio?</b> Porque el checklist de cierre pide la foto de la roseta, pero no la del puerto de la caja.</span></li></ol><p>La causa inmediata era el agua; la raíz son dos: un material (la tapa suelta del lote) y un método (el checklist sin la foto del puerto). Ninguna de las dos se arregla regañando al técnico. Fíjate en la regla de oro: <b>si la respuesta a un porqué es «el técnico se equivocó», hay que preguntar uno más</b>: ¿por qué fue posible equivocarse?, ¿qué lo habría evitado?</p></div><figure class="fig fig-flujo" id="14-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 560" style="min-width:740px" role="img" aria-label="Cinco porqués de una falla temprana, en una columna de cajas unidas por flechas hacia abajo. La falla: volvimos a la casa a los nueve días. Por qué uno: la ONT perdió la señal, menos 29 dBm. Por qué dos: entró agua en el conector de la caja de la manzana. Por qué tres: el puerto quedó sin su tapa de goma. Por qué cuatro: las cajas de ese lote traen la tapa suelta. Por qué cinco: el checklist no pide la foto del puerto. Las dos últimas son causas raíz, una de material y otra de método. A la derecha, en gris, la respuesta que habría cortado el análisis antes de tiempo: el técnico no cerró bien la caja.">
   <defs>
@@ -136,20 +136,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   
   <line x1="110" y1="420" x2="210" y2="240" class="ln" style="stroke-width:2"/>
   <text x="40" y="446" class="t t-b">Material</text>
-  <text x="174" y="326" class="t t-s">tapas de goma sueltas</text>
-  <text x="148" y="374" class="t t-s">en un lote de cajas</text>
+  <text x="182" y="326" class="t t-s">tapas de goma sueltas</text>
+  <text x="156" y="374" class="t t-s">en un lote de cajas</text>
 
   <line x1="330" y1="420" x2="430" y2="240" class="ln" style="stroke-width:2"/>
   <text x="270" y="446" class="t t-b">Medición</text>
-  <text x="400" y="316" class="t t-s">potencia medida en la ONT</text>
-  <text x="391" y="332" class="t t-s">y no en la roseta</text>
-  <text x="364" y="380" class="t t-s">umbral −24 dBm sin revisar</text>
+  <text x="408" y="316" class="t t-s">potencia medida en la ONT</text>
+  <text x="399" y="332" class="t t-s">y no en la roseta</text>
+  <text x="372" y="380" class="t t-s">umbral −24 dBm sin revisar</text>
 
   <line x1="550" y1="420" x2="650" y2="240" class="ln s-warm" style="stroke-width:3.5"/>
   <text x="500" y="446" class="t t-b k-warm">Lugar ★</text>
-  <text x="620" y="316" class="t t-s">una caja de manzana</text>
-  <text x="611" y="332" class="t t-s">que junta agua</text>
-  <text x="584" y="380" class="t t-s">acometida que roza un árbol</text>
+  <text x="628" y="316" class="t t-s">una caja de manzana</text>
+  <text x="619" y="332" class="t t-s">que junta agua</text>
+  <text x="592" y="380" class="t t-s">acometida que roza un árbol</text>
 
   <text x="760" y="340" class="t t-s k-warm t-b">★ las que señaló</text>
   <text x="760" y="356" class="t t-s k-warm t-b">el Pareto del mes</text>
@@ -433,7 +433,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const g=grupo(rows,d),N=rows.length;
     const svg=q('#f14a-svg');
     if(!N){svg.innerHTML='<text x="20" y="40" class="tx">No hay reincidencias con este filtro.</text>';q('#f14a-out').innerHTML='<span>Sin reincidencias con este filtro.</span>';return;}
-    const G=g.slice(0,10),x0=50,x1=590,y0=240,y1=30,bw=(x1-x0)/G.length,mx=G[0][1];
+    const G=g.slice(0,10),x0=90,x1=590,y0=240,y1=30,bw=(x1-x0)/G.length,mx=G[0][1];
     let h='<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="eje"/><line x1="'+x1+'" y1="'+y1+'" x2="'+x1+'" y2="'+y0+'" class="eje"/>';
     [50,80].forEach(p=>{const y=y0-(y0-y1)*p/100;h+='<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" class="ref"/><text x="'+(x1+4)+'" y="'+(y+4)+'" class="reft">'+p+' %</text>';});
     let ac=0,pts=[],k50=0;
@@ -441,8 +441,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const hgt=(y0-y1)*v/mx*0.9,x=x0+i*bw+bw*0.12;
       h+='<rect x="'+x.toFixed(1)+'" y="'+(y0-hgt).toFixed(1)+'" width="'+(bw*0.76).toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="2" class="bar'+(i===0?' top':'')+'"/>';
       h+='<text x="'+(x+bw*0.38).toFixed(1)+'" y="'+(y0-hgt-5).toFixed(1)+'" text-anchor="middle" class="tv">'+v+'</text>';
-      const lab=nombre(d,k);const sh=lab.length>11&&G.length>5?lab.slice(0,10)+'…':lab;
-      h+='<text transform="translate('+(x+bw*0.38).toFixed(1)+','+(y0+14)+') rotate('+(G.length>5?-22:0)+')" text-anchor="'+(G.length>5?'end':'middle')+'" class="tx">'+sh+'</text>';
+      const sh=nombre(d,k);
+      h+='<text transform="translate('+(x+bw*0.38).toFixed(1)+','+(y0+14)+') rotate('+(G.length>5?-35:0)+')" text-anchor="'+(G.length>5?'end':'middle')+'" class="tx">'+sh+'</text>';
       ac+=v;pts.push([x0+i*bw+bw/2,y0-(y0-y1)*ac/N]);if(!k50&&ac/N>=0.5)k50=i+1;
     });
     h+='<polyline points="'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'" class="acum"/>'+pts.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" class="pto"/>').join('');

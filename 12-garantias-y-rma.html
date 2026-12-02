@@ -382,7 +382,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // línea de tiempo: desde la instalación (día 0) hasta el día 640
     const T=640, X=t=>40+t/T*570;
     let h='<line x1="30" y1="120" x2="620" y2="120" style="stroke:var(--line);stroke-width:2"/>';
-    const xf=X(d);h+='<line x1="'+xf+'" y1="28" x2="'+xf+'" y2="128" style="stroke:var(--warm);stroke-width:3"/>';
+    const xf=X(d);h+='<line x1="'+xf+'" y1="92" x2="'+xf+'" y2="128" style="stroke:var(--warm);stroke-width:3"/>';
     // ventana equipo
     const fe=365;
     h+='<rect x="'+X(0)+'" y="36" width="'+(X(fe)-X(0))+'" height="20" rx="4" style="fill:var(--c-red-s);stroke:var(--c-red);fill-opacity:.7"/><text x="'+(X(0)+6)+'" y="50" class="f12a-tb">equipo: 365 días</text>';

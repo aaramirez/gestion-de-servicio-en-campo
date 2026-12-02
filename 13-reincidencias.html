@@ -42,7 +42,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <text x="20" y="112" class="t t-s t-m">¿el arreglo aguantó?</text>
   <line x1="300" y1="100" x2="760" y2="100" class="ln"/>
   <circle cx="300" cy="100" r="10" class="c-apl" style="fill:var(--c-apl)"/>
-  <text x="300" y="76" text-anchor="middle" class="t t-s">reparación (Raúl)</text>
+  <text x="300" y="132" text-anchor="middle" class="t t-s">reparación (Raúl)</text>
   <circle cx="377" cy="100" r="10" class="c-apl" style="stroke-width:3"/>
   <text x="392" y="132" class="t t-s">reparación, día 5</text>
   <path d="M310 88 Q340 64 368 88" class="ln s-apl" style="stroke-width:2"/>
@@ -54,7 +54,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <text x="20" y="222" class="t t-s t-m">¿la instalación quedó bien?</text>
   <line x1="300" y1="210" x2="760" y2="210" class="ln"/>
   <circle cx="300" cy="210" r="10" class="c-enl" style="fill:var(--c-enl)"/>
-  <text x="300" y="186" text-anchor="middle" class="t t-s">instalación (Jorge)</text>
+  <text x="300" y="242" text-anchor="middle" class="t t-s">instalación (Jorge)</text>
   <circle cx="438" cy="210" r="10" class="c-apl" style="stroke-width:3"/>
   <text x="453" y="242" class="t t-s">reparación, día 9</text>
   <path d="M310 198 Q370 160 428 198" class="ln s-apl" style="stroke-width:2"/>
@@ -66,7 +66,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <text x="20" y="332" class="t t-s t-m">¿cuántas veces fuimos?</text>
   <line x1="300" y1="320" x2="760" y2="320" class="ln"/>
   <circle cx="300" cy="320" r="10" class="c-enl" style="fill:var(--c-enl)"/>
-  <text x="300" y="296" text-anchor="middle" class="t t-s">instalación</text>
+  <text x="300" y="352" text-anchor="middle" class="t t-s">instalación</text>
   <circle cx="484" cy="320" r="10" class="c-tra" style="stroke-width:3"/>
   <text x="499" y="352" class="t t-s">cambio de equipo, día 12</text>
   <path d="M310 308 Q392 262 474 308" class="ln s-tra" style="stroke-width:2"/>
@@ -269,7 +269,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <label><input type="checkbox" id="f13a-ev"> Excluir por vínculo (la orden lleva PS-3108)</label>
   <label><input type="checkbox" id="f13a-et"> Excluir por tiempo y lugar (casa afectada, durante la avería + margen)</label>
 </div>
-<div class="lab-desliza" style="overflow-x:auto"><svg class="f13a-tl" id="f13a-tl" viewBox="0 0 640 120" role="img" aria-label="Línea de tiempo de octubre y noviembre con la avería y las órdenes de reparación que genera"></svg></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg class="f13a-tl" id="f13a-tl" viewBox="0 0 640 130" role="img" aria-label="Línea de tiempo de octubre y noviembre con la avería y las órdenes de reparación que genera"></svg></div>
 <div class="lab-desliza" style="overflow-x:auto"><svg class="f13a-bars" id="f13a-bars" viewBox="0 0 640 260" role="img" aria-label="Reincidencias por técnico: reales y falsas por la avería"></svg></div>
 <div class="legend"><span><i style="background:var(--accent)"></i>reincidencias reales</span><span><i style="background:var(--warm)"></i>reincidencias falsas (por la avería)</span></div>
 <div class="readout texto" id="f13a-out" aria-live="polite"></div>
@@ -401,13 +401,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // línea de tiempo
     const x0=40,x1=620,A=14*1440,B=61*1440,X=m=>x0+(m-A)/(B-A)*(x1-x0);
     let g='<line x1="'+x0+'" y1="70" x2="'+x1+'" y2="70" class="eje"/>';
-    [[14,'15 oct'],[24,'25 oct'],[31,'1 nov'],[41,'11 nov'],[51,'21 nov'],[60,'30 nov']].forEach(([d,l])=>{g+='<line x1="'+X(d*1440)+'" y1="64" x2="'+X(d*1440)+'" y2="76" class="eje"/><text x="'+X(d*1440)+'" y="94" text-anchor="middle" class="tx">'+l+'</text>';});
+    [[14,'15 oct'],[24,'25 oct'],[31,'1 nov'],[41,'11 nov'],[51,'21 nov'],[60,'30 nov']].forEach(([d,l])=>{g+='<line x1="'+X(d*1440)+'" y1="64" x2="'+X(d*1440)+'" y2="76" class="eje"/><text x="'+X(d*1440)+'" y="103" text-anchor="middle" class="tx">'+l+'</text>';});
     if(alc!=='n'){
       g+='<rect x="'+X(s-W)+'" y="40" width="'+(X(s)-X(s-W))+'" height="14" rx="3" class="fondo"/><text x="'+X(s-W)+'" y="34" class="tx">reparaciones que la avería puede tocar ('+W/1440+' días)</text>';
       if(et)g+='<rect x="'+X(e)+'" y="56" width="'+Math.max(2,X(e+mg)-X(e))+'" height="28" class="marg"/>';
-      g+='<rect x="'+X(s)+'" y="56" width="'+Math.max(3,X(e)-X(s))+'" height="28" class="aver"/><line x1="'+X(s)+'" y1="52" x2="'+X(s)+'" y2="88" class="aver-b"/>';
+      g+='<rect x="'+X(s)+'" y="56" width="'+Math.max(3,X(e)-X(s))+'" height="28" class="aver"/><line x1="'+X(s)+'" y1="52" x2="'+X(s)+'" y2="86" class="aver-b"/>';
       av.forEach((o,k)=>{g+='<circle cx="'+X(o.m).toFixed(1)+'" cy="'+(62+(k%4)*5)+'" r="3" class="pt'+(o.fuera?' fuera':'')+'"/>';});
-      g+='<text x="'+Math.min(X(s)+6,560)+'" y="112" class="tx">avería: '+fecha(s)+' '+hhmm(s)+' a '+hhmm(e)+' · '+av.length+' órdenes</text>';
+      g+='<text x="'+Math.min(X(s)+6,560)+'" y="123" class="tx">avería: '+fecha(s)+' '+hhmm(s)+' a '+hhmm(e)+' · '+av.length+' órdenes</text>';
     }else g+='<text x="40" y="34" class="tx">Sin avería: solo las reincidencias reales</text>';
     q('#f13a-tl').innerHTML=g;
     // barras

@@ -54,7 +54,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <path d="M90 45H200V57.65H460V288.65H580V306.25H700V315.05H760" class="ln" style="stroke-width:2.4;stroke:var(--ink);fill:none"/>
   <circle cx="760" cy="315.6" r="6" style="fill:var(--ink)"/>
 
-  <g class="t t-s">
+  <g class="t t-s halo">
     <text x="145" y="38" text-anchor="middle" class="t-b">fibra 4,6 km</text>
     <text x="145" y="74" text-anchor="middle">−1,15 dB</text>
     <text x="335" y="160" text-anchor="middle" class="t-b">splitters 1:8 × 1:8</text>
@@ -65,7 +65,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <text x="645" y="332" text-anchor="middle">−0,8 dB</text>
     <text x="90" y="18" class="t-m">OLT-NORTE-1: +3 dBm</text>
   </g>
-  <text x="772" y="312" class="t t-b">roseta: −21,6 dBm</text>
+  <text x="772" y="312" class="t t-b halo">roseta: −21,6 dBm</text>
 
   
   <line x1="70" y1="342" x2="900" y2="342" class="ln s-enl" style="stroke-width:2;stroke-dasharray:7 4"/>
@@ -444,6 +444,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       h+='<text x="'+Math.max(4,Math.min(596,xm))+'" y="'+(y-4)+'" text-anchor="middle" class="f8b-mt '+(c==='x'?'x':'')+'">'+(i+1)+'. '+s[2]+'</text>';
     }
     $('#f8b-svg').innerHTML=h;
+    // que ningún rótulo de mensaje se salga por los costados
+    $('#f8b-svg').querySelectorAll('.f8b-mt').forEach(t=>{try{const b=t.getBBox(),x=+t.getAttribute('x');if(!b.width)return;if(b.x<4)t.setAttribute('x',x+4-b.x);else if(b.x+b.width>596)t.setAttribute('x',x-(b.x+b.width-596));}catch(e){}});
   }
   function pintar(){
     dibujar();
@@ -460,7 +462,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     } else o+='<span>Orden de la activación: primero la OLT; después, a la vez, RADIUS y el ACS; al final, la verificación.</span>';
     $('#f8b-out').innerHTML=o;
   }
-  function reset(){pasos=armar();k=0;pintar();}
+  function reset(){pasos=armar();k=1;pintar();}
   R.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{
     modo=b.dataset.modo;R.querySelectorAll('[data-modo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     const inp=$('#f8b-ser');
