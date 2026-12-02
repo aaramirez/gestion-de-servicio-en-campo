@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda y capacidad · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="agenda-y-capacidad">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 18</span><h1>Agenda y capacidad: ventanas, cupos y citas que se cumplen</h1><p class="lede">Cuando la página le ofrece al cliente «jueves de 8 a 11», le está haciendo una promesa. Este capítulo muestra de dónde salen esas franjas: cuántas visitas caben por zona, por habilidad y por día, cuánto se guarda para lo urgente, cómo elige el cliente su cita y qué pasa cuando no abre la puerta.</p></header>
+<section><div class="prose"><p>Un domingo a las nueve de la noche, una vecina de la manzana 4 de Las Acacias contrata Hogar 500 desde su teléfono. La página le muestra las franjas libres para la instalación: el lunes no hay nada, el martes solo queda la de 14 a 17 y el miércoles están las tres. Elige el martes. Nadie le explica por qué el lunes estaba vacío, pero hay una razón concreta: el lunes, en la zona norte del barrio, solo instalan Jorge y la mitad del día de Ramón, porque Camila no trabaja los lunes, y sus horas ya estaban vendidas.</p><p>Esa pantalla con franjas es la cara visible de la <b>agenda</b> (<i>scheduling</i>) del FSM. Detrás hay una cuenta que se hace cada vez que alguien pide una cita: cuántas horas de técnico hay en esa zona, ese día y con esa habilidad, cuántas ya están tomadas y cuántas se guardan para lo que no se puede agendar. Si la cuenta está bien hecha, la franja que se ofrece es una promesa que se cumple. Si está mal, el técnico llega tarde, o no llega, y el cliente lo recuerda.</p></div></section>
+<section><h2>El consultorio médico</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un consultorio con tres médicos. La recepcionista no inventa los turnos: sabe que cada médico atiende de 8 a 13, que una consulta dura veinte minutos y que hay que dejar un hueco por la mañana para las urgencias. Con eso sabe cuántos turnos puede dar cada día. Si un médico se va de vacaciones, desaparecen sus turnos; si las consultas de control duran el doble, caben la mitad. Y si un paciente no viene, el turno se pierde, salvo que alguien llame el día antes para confirmar y se lo pueda dar a otro.</p></div><div class="prose"><p>El FSM hace el trabajo de esa recepcionista. Cada franja que ofrece es un <b>cupo</b> (<i>slot</i> o <i>booking slot</i>): un lugar en la agenda de una zona, para una habilidad, en un día y una ventana. Los cupos no se inventan: salen de los turnos de los técnicos, de lo que dura cada tipo de orden y de cuánto se guarda para urgencias. La pantalla del cliente solo muestra los que todavía están libres.</p></div></section>
+<section><h2>Ventanas de cita: cuánto se promete</h2><div class="prose"><p>La <b>ventana de cita</b> (<i>appointment window</i>) es el intervalo en que el técnico se compromete a llegar. Se promete una ventana y no una hora exacta porque el trabajo de campo tiene incertidumbre: la visita anterior puede alargarse, un conector puede estar sucio, el tránsito cambia. Lo que se elige es su ancho, y cada ancho tiene un costo distinto para cada lado.</p><ul><li><b>La mañana o la tarde entera</b> (de 8 a 12 o de 13 a 17). Para el operador es lo más cómodo: casi cualquier atraso cabe. Para el cliente es lo peor: pierde media jornada esperando.</li><li><b>Tres horas</b> (de 8 a 11, de 11 a 14 o de 14 a 17). Es lo que usa Fibra Ejemplo, y es habitual en el mercado: el cliente organiza su día y al despacho le queda margen.</li><li><b>Dos horas o una.</b> Al cliente le encanta; al operador le cuesta. Con una hora de ventana, un atraso de veinte minutos en la primera visita del día rompe las promesas de las siguientes.</li></ul></div><figure class="fig fig-comparacion" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:680px" role="img" aria-label="Lo que cuesta cada promesa, para instalaciones de 90 minutos. Mañana o tarde, el cliente espera hasta 4 horas; el técnico llega tarde en el 3,0 por ciento de las citas sin reserva y en el 0,9 con una reserva del 15 por ciento. Tres horas: 5,7 y 0,9 por ciento. Dos horas: 10,3 y 1,6. Una hora: 20,6 y 3,5. Valores del modelo del laboratorio.">
+<text x="20" y="30" class="t t-xs t-b t-m">VENTANA</text><text x="210" y="30" class="t t-xs t-b t-m">EL CLIENTE ESPERA HASTA</text><text x="420" y="30" class="t t-xs t-b t-m">CITAS EN QUE EL TÉCNICO LLEGA TARDE</text>
+<line x1="10" y1="40" x2="850" y2="40" class="ln"/>
+<text x="20" y="80" class="t t-b">Mañana o tarde</text>
+<rect x="210" y="66" width="160" height="20" rx="4" class="d-casa"/><text x="376" y="81" class="t">4 h</text>
+<rect x="420" y="60" width="42" height="16" rx="3" class="caja" style="fill:var(--grid)"/><text x="468" y="73" class="t t-s">3,0 % sin reserva</text>
+<rect x="420" y="80" width="13" height="16" rx="3" class="c-red"/><text x="439" y="93" class="t t-s k-red">0,9 % con 15 % de reserva</text>
+<text x="20" y="142" class="t t-b">Tres horas</text>
+<rect x="210" y="128" width="120" height="20" rx="4" class="d-casa"/><text x="336" y="143" class="t">3 h</text>
+<rect x="420" y="122" width="80" height="16" rx="3" class="caja" style="fill:var(--grid)"/><text x="506" y="135" class="t t-s">5,7 % sin reserva</text>
+<rect x="420" y="142" width="13" height="16" rx="3" class="c-red"/><text x="439" y="155" class="t t-s k-red">0,9 % con 15 % de reserva</text>
+<text x="20" y="204" class="t t-b">Dos horas</text>
+<rect x="210" y="190" width="80" height="20" rx="4" class="d-casa"/><text x="296" y="205" class="t">2 h</text>
+<rect x="420" y="184" width="144" height="16" rx="3" class="caja" style="fill:var(--grid)"/><text x="570" y="197" class="t t-s">10,3 % sin reserva</text>
+<rect x="420" y="204" width="22" height="16" rx="3" class="c-red"/><text x="448" y="217" class="t t-s k-red">1,6 % con 15 % de reserva</text>
+<text x="20" y="266" class="t t-b">Una hora</text>
+<rect x="210" y="252" width="40" height="20" rx="4" class="d-casa"/><text x="256" y="267" class="t">1 h</text>
+<rect x="420" y="246" width="288" height="16" rx="3" class="caja" style="fill:var(--grid)"/><text x="714" y="259" class="t t-s">20,6 % sin reserva</text>
+<rect x="420" y="266" width="49" height="16" rx="3" class="c-red"/><text x="475" y="279" class="t t-s k-red">3,5 % con 15 % de reserva</text>
+<text x="20" y="314" class="t t-s t-m">Instalaciones de 90 minutos y 15 de traslado, con urgencias durante el día. Modelo del laboratorio «Llena la agenda».</text>
+</svg></div><figcaption><b>Lo que cuesta cada promesa.</b> Cuatro filas, una por ancho de ventana: mañana o tarde (4 horas), 3 horas, 2 horas y 1 hora. A la izquierda, lo que puede esperar el cliente como máximo. A la derecha, dos barras con el porcentaje de citas en que el técnico llega después de la ventana, para instalaciones de 90 minutos: la gris sin reserva y la azul con una reserva del 15 % del día. Con cuatro horas y reserva se incumple menos del 1 % de las citas; con una hora, el 3,5 % aun con reserva y más del 20 % sin ella. Los números salen del modelo del laboratorio siguiente.</figcaption></figure><div class="prose"><p>Fíjate en que la ventana angosta no es mala por sí misma. Hay clientes que la pagan, como una pyme que no puede cerrar su local toda la mañana, y operadores que la ofrecen solo para ciertas órdenes. Lo que no funciona es prometer ventanas de una hora con la misma agenda que se armó para ventanas de tres.</p></div></section>
+<section><h2>Capacidad por zona, por habilidad y por día</h2><div class="prose"><p>La <b>capacidad</b> (<i>capacity</i>) es cuánto trabajo se puede hacer. En un FSM se mide en minutos de técnico, y se calcula de arriba abajo:</p><ol class="steps"><li><span><b>El turno.</b> Los técnicos propios de Fibra Ejemplo trabajan de 8:00 a 17:00, nueve horas; las cuadrillas de Cuadrillas del Valle, de 7:00 a 16:00.</span></li><li><span><b>Menos el almuerzo.</b> Una hora. Quedan 480 minutos.</span></li><li><span><b>Menos la reserva.</b> Fibra Ejemplo guarda el 15 % del día para lo que no se puede agendar: reparaciones urgentes, visitas que se alargan. Quedan 408 minutos que sí se ofrecen.</span></li><li><span><b>Dividido por lo que dura cada visita más el traslado.</b> Una instalación toma unos 90 minutos en la casa y 15 de traslado dentro del barrio: 105 minutos. Caben 3,9; es decir, 3 instalaciones por técnico y por día, con algo de holgura.</span></li></ol></div><figure class="fig fig-comparacion" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:680px" role="img" aria-label="Del turno a los cupos de un técnico. El turno de 540 minutos; menos 60 de almuerzo quedan 480; menos el 15 por ciento de reserva quedan 408 minutos que se ofrecen. Con instalaciones de 90 minutos más 15 de traslado caben 3 y sobran 93 minutos. Con reparaciones de 45 más 15 caben 6 y sobran 48.">
+<rect x="200" y="20" width="756" height="30" rx="4" class="caja"/>
+<text x="20" y="40" class="t t-b">Turno 8:00 a 17:00</text><text x="964" y="40" class="t">540 min</text>
+<rect x="200" y="66" width="672" height="30" rx="4" class="caja"/>
+<text x="20" y="86" class="t t-b">Menos el almuerzo</text><text x="880" y="86" class="t">480 min (−60)</text>
+<rect x="200" y="112" width="571" height="30" rx="4" class="c-red"/>
+<text x="20" y="132" class="t t-b">Menos la reserva</text><text x="779" y="132" class="t">408 min (−15 %)</text>
+<rect x="771" y="112" width="101" height="30" rx="4" class="ln ln-d"/>
+<text x="822" y="160" text-anchor="middle" class="t t-s t-m">reserva: 72 min</text>
+<line x1="10" y1="186" x2="850" y2="186" class="ln ln-d"/>
+<text x="20" y="224" class="t t-b">Con instalaciones</text>
+<rect x="200" y="204" width="126" height="30" rx="3" class="c-red"/>
+<rect x="326" y="204" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="347" y="204" width="126" height="30" rx="3" class="c-red"/>
+<rect x="473" y="204" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="494" y="204" width="126" height="30" rx="3" class="c-red"/>
+<rect x="620" y="204" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="641" y="204" width="130" height="30" class="caja" style="fill:var(--paper)"/>
+<text x="200" y="254" class="t t-s">3 visitas de 90 min + 15 de traslado = 315 min · sobran 93 min</text>
+<text x="20" y="310" class="t t-b">Con reparaciones</text>
+<rect x="200" y="290" width="63" height="30" rx="3" class="c-apl"/>
+<rect x="263" y="290" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="284" y="290" width="63" height="30" rx="3" class="c-apl"/>
+<rect x="347" y="290" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="368" y="290" width="63" height="30" rx="3" class="c-apl"/>
+<rect x="431" y="290" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="452" y="290" width="63" height="30" rx="3" class="c-apl"/>
+<rect x="515" y="290" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="536" y="290" width="63" height="30" rx="3" class="c-apl"/>
+<rect x="599" y="290" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="620" y="290" width="63" height="30" rx="3" class="c-apl"/>
+<rect x="683" y="290" width="21" height="30" class="caja" style="fill:var(--grid)"/>
+<rect x="704" y="290" width="67" height="30" class="caja" style="fill:var(--paper)"/>
+<text x="200" y="340" class="t t-s">6 visitas de 45 min + 15 de traslado = 360 min · sobran 48 min</text>
+<text x="20" y="384" class="t t-s t-m">En gris, cada traslado; al final, en blanco, lo que no alcanza para otra visita. Los cupos de un técnico son 3 instalaciones o 6 reparaciones, no las dos cosas.</text>
+</svg></div><figcaption><b>Del turno a los cupos de un técnico.</b> Una barra que se va achicando de arriba abajo: el turno de 540 minutos; menos 60 de almuerzo, 480; menos el 15 % de reserva, 408. Abajo, dos formas de llenar esos 408 minutos: con instalaciones de 90 minutos más 15 de traslado caben 3 (y sobran 93 minutos); con reparaciones de 45 más 15, caben 6. Las piezas de colores muestran cada visita y su traslado; la gris del final, lo que sobra.</figcaption></figure><div class="prose"><p>Hasta aquí la cuenta es de un técnico. La agenda la hace por <b>zona</b>, por <b>habilidad</b> y por <b>día</b>, porque cada cliente pide una cita en un lugar, para un tipo de trabajo, en una fecha. En Las Acacias hay dos zonas de despacho, ACA-1 al norte (manzanas 1 a 16) y ACA-2 al sur (17 a 32), y cada técnico tiene las suyas:</p><div class="tbl"><table><thead><tr><th>Técnico</th><th>Empresa</th><th>Habilidades</th><th>Zona</th><th>Días</th></tr></thead><tbody><tr><td>Jorge</td><td>Fibra Ejemplo</td><td>instalación, reparación, factibilidad</td><td>ACA-1</td><td>lunes a viernes</td></tr><tr><td>Marta</td><td>Fibra Ejemplo</td><td>instalación, reparación</td><td>ACA-2</td><td>lunes a viernes</td></tr><tr><td>Raúl</td><td>Fibra Ejemplo</td><td>reparación, retiro</td><td>las dos</td><td>lunes a viernes</td></tr><tr><td>Camila</td><td>Fibra Ejemplo</td><td>instalación, reparación, retiro</td><td>ACA-1</td><td>martes a sábado</td></tr><tr><td>Ernesto</td><td>Fibra Ejemplo</td><td>reparación, planta externa</td><td>las dos</td><td>lunes a viernes</td></tr><tr><td>Lorena</td><td>Fibra Ejemplo</td><td>instalación, factibilidad</td><td>ACA-2</td><td>martes a sábado</td></tr><tr><td>Hugo</td><td>Cuadrillas del Valle</td><td>instalación, reparación, retiro</td><td>ACA-2</td><td>lunes a sábado</td></tr><tr><td>Ramón</td><td>Cuadrillas del Valle</td><td>instalación, planta externa</td><td>las dos</td><td>lunes a sábado</td></tr></tbody></table></div><p>Con esta tabla se entiende el lunes vacío de la vecina de la manzana 4. Para instalar en ACA-1 un lunes solo están Jorge y Ramón, y Ramón reparte su día entre las dos zonas. Son unos 600 minutos ofrecibles: seis instalaciones. El martes llega Camila y la capacidad casi se duplica.</p><p>Dos detalles de la cuenta que se olvidan seguido. El primero: <b>los cupos de dos habilidades no se suman.</b> Jorge puede instalar o reparar, pero sus 408 minutos son los mismos: si se llenan de instalaciones, ya no le quedan reparaciones. El segundo: <b>un técnico en dos zonas no está entero en ninguna.</b> Si Ramón figura con 408 minutos en ACA-1 y otros 408 en ACA-2, la agenda vende el doble de lo que existe.</p><p>Mueve los números y mira qué pasa.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Llena la agenda</h3></div><p class="hint">Mueve el número de técnicos de instalación, la duración de cada instalación, el ancho de la ventana y la reserva para urgencias. Mira cuántos cupos se ofrecen en cada franja de un día en Las Acacias, cuántas citas se incumplirían en promedio y cuántas reparaciones urgentes caben en la reserva sin mover a nadie.</p><style>
+[id="04-lab-1"] svg{min-width:560px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="04-lab-1"] .a1-tx{fill:var(--muted);font-size:11px}
+[id="04-lab-1"] .a1-tb{fill:var(--ink);font-size:12px;font-weight:700}
+[id="04-lab-1"] .a1-vis{fill:var(--accent);opacity:.85}
+[id="04-lab-1"] .a1-via{fill:var(--c-tra);opacity:.55}
+[id="04-lab-1"] .a1-res{fill:var(--warm-soft);stroke:var(--warm);stroke-width:1;stroke-dasharray:3 3}
+[id="04-lab-1"] .a1-alm{fill:var(--paper);stroke:var(--line)}
+[id="04-lab-1"] .a1-fr{fill:var(--paper);stroke:var(--line)}
+</style>
+<div class="ctls">
+  <label class="ctl">Técnicos de instalación en la zona <output id="a1-nv">2</output><input type="range" id="a1-n" min="1" max="6" step="1" value="2" aria-label="Técnicos de instalación en la zona"></label>
+  <label class="ctl">Duración de cada instalación <output id="a1-dv">90 min</output><input type="range" id="a1-d" min="60" max="150" step="5" value="90" aria-label="Duración de cada instalación en minutos"></label>
+  <label class="ctl">Reserva para urgencias <output id="a1-rv">15 %</output><input type="range" id="a1-r" min="0" max="40" step="5" value="15" aria-label="Reserva para urgencias, en porcentaje del día"></label>
+</div>
+<div class="btns" role="group" aria-label="Ancho de la ventana de cita">
+  <button type="button" data-w="4" aria-pressed="false">Mañana o tarde (4 h)</button><button type="button" data-w="3" aria-pressed="true">3 horas</button><button type="button" data-w="2" aria-pressed="false">2 horas</button><button type="button" data-w="1" aria-pressed="false">1 hora</button>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="a1-svg" viewBox="0 0 640 260" role="img" aria-label="El día de cada técnico de instalación, de 8:00 a 17:00, con sus visitas, traslados, almuerzo y reserva, y los cupos que se ofrecen en cada franja"></svg></div>
+<div class="legend"><span><i style="background:var(--accent)"></i>instalación</span><span><i style="background:var(--c-tra);opacity:.55"></i>traslado</span><span><i style="background:var(--warm-soft);border:1px dashed var(--warm)"></i>reserva y holgura</span><span><i style="background:var(--paper);border:1px solid var(--line)"></i>almuerzo</span></div>
+<div class="readout texto" id="a1-out" aria-live="polite"></div>
+<p class="hint">Turno de 8:00 a 17:00 con una hora de almuerzo (480 minutos), 15 minutos de traslado entre casas y reparaciones urgentes de 45 minutos más 15 de traslado. Las citas incumplidas salen de simular 3.000 días: cada instalación dura más o menos que el promedio (unos 35 minutos de variación), los traslados también varían y cada técnico recibe en promedio 0,6 urgencias por día que tiene que meter entre dos visitas. La ventana se promete alrededor de la hora en que la agenda planifica llegar; el técnico puede llegar antes dentro de la ventana, nunca antes de que empiece. Es un modelo para comparar, no un pronóstico.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Calcula los cupos de una semana</h3></div><p>El código de ejemplo del curso trae un programa que hace la cuenta de esta sección para una semana entera de Las Acacias: lee los turnos y las habilidades de <code>datos/tecnicos.csv</code>, la duración media de cada tipo de orden y las órdenes ya pedidas, y te dice qué combinación de zona, habilidad y día se queda sin cupos primero. Hazlo en la carpeta <code>fsm-ejemplo</code> del capítulo 2, con el entorno virtual activado.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap04.cupos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap04.cupos --reserva 0.30</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap04.cupos --crecimiento 2</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Con el primer comando, mira la tabla de cupos libres: una fila por zona y habilidad, una columna por día de la semana del 16 de noviembre.</span></li><li><span>Busca los ceros que no son por falta de demanda sino de técnicos: la factibilidad en ACA-2 el lunes y en ACA-1 el sábado. Compara con la tabla de técnicos de esta sección.</span></li><li><span>Lee el final: qué combinaciones están más cerca de agotarse y con cuánta más demanda se agotarían.</span></li><li><span>El segundo comando sube la reserva al 30 %. Mira cuántos cupos se pierden en la instalación de ACA-1.</span></li><li><span>El tercero simula que la demanda se duplica, como después de una campaña de ventas. Mira qué se agota primero.</span></li></ol><p><b>Qué observar:</b> la instalación en ACA-1 es la primera en apretarse, y casi siempre el lunes: es la zona con menos instaladores y el día en que Camila no trabaja. No es un problema de demanda sino de turnos, y se arregla moviendo un turno, no contratando a nadie. Los ceros de la factibilidad son del mismo tipo: Jorge no trabaja los sábados y Lorena no trabaja los lunes, así que esas franjas no deben aparecer nunca en la página. Si regeneraste los datos con otra semilla, los números cambian, pero el patrón de turnos se mantiene.</p></div></section>
+<section><h2>Cupos y reservas para urgencias y para clientes empresa</h2><div class="prose"><p>Si la agenda vendiera el cien por ciento de las horas, cualquier imprevisto rompería el día. Por eso todo FSM guarda una parte de la capacidad fuera de la venta. Hay dos clases de reserva, y conviene no confundirlas.</p><p><b>La reserva para urgencias</b> es tiempo que no se le ofrece a nadie por adelantado. Sirve para la reparación que entra a media mañana con prioridad alta, para la avería masiva que necesita una cuadrilla o para la instalación que se alarga porque la caja estaba más lejos. En Fibra Ejemplo es el 15 % del día de cada técnico. Si a las 17 horas no se usó, no se pierde del todo: el despacho la llena durante el día con órdenes sin cita, como el mantenimiento preventivo o un retiro con ventana ancha.</p><p><b>El cupo reservado para clientes empresa</b> es tiempo que sí se ofrece, pero solo a algunos. La Farmacia Las Acacias tiene un contrato que promete reparación en ocho horas, y el Colegio Los Álamos, en cuatro. Si esas promesas tuvieran que competir con las citas de los hogares, se romperían el día en que la agenda está llena. Por eso se guarda, por zona y por día, un cupo que solo pueden tomar las órdenes con ese nivel de servicio.</p><p>La reserva tiene un costo visible: son horas pagadas que la página no vende. Y tiene un beneficio que se ve menos: es el colchón que hace que las citas se cumplan. Una agenda sin reserva parece más eficiente en la planilla y es la que más promesas rompe, como mostró el laboratorio. El tamaño correcto de la reserva no se adivina: se calcula con cuántas órdenes urgentes entraron en las mismas semanas del año anterior, y se revisa cada mes.</p></div></section>
+<section><h2>Autoagendamiento: el cliente elige su cita</h2><div class="prose"><p>El <b>autoagendamiento</b> (<i>self-scheduling</i>) es que el cliente elija su cita sin hablar con nadie: en la página web, en la app o en una conversación de WhatsApp. El canal es del CRM, que es el dueño de la conversación con el cliente (el curso <a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">Sistemas CRM</a> lo trata a fondo). La agenda es del FSM. Entre los dos hay un diálogo de dos pasos que la industria tiene estandarizado.</p></div><figure class="fig fig-flujo" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 500" style="min-width:700px" role="img" aria-label="Flujo de una cita elegida por el cliente. Participantes: el cliente, el canal web o WhatsApp del CRM, el FSM y el despacho. Uno: el cliente pide una cita para su instalación. Dos: el canal le pregunta al FSM qué franjas hay para su dirección, su tipo de orden y la semana. Tres: el FSM responde solo con las franjas que tienen cupo para esa zona y esa habilidad. Cuatro: el cliente elige el martes de 14 a 17. Cinco: el canal reserva esa franja. Seis: el FSM confirma y descuenta el cupo. Siete: el CRM le manda la confirmación al cliente. Ocho: más tarde, el despacho asigna la orden a un técnico. A la derecha, las fases búsqueda, reserva, confirmación y asignación.">
+  <defs>
+    <marker id="f43-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f43-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <g class="t t-b">
+    <rect x="20" y="14" width="140" height="50" rx="10" class="d-casa"/><text x="90" y="44" text-anchor="middle">Cliente</text>
+    <rect x="200" y="14" width="150" height="50" rx="10" class="caja"/><text x="275" y="36" text-anchor="middle">Canal (CRM)</text><text x="275" y="54" text-anchor="middle" class="t-s t-m" style="font-weight:400">web o WhatsApp</text>
+    <rect x="400" y="14" width="140" height="50" rx="10" class="c-apl"/><text x="470" y="44" text-anchor="middle" class="k-apl">FSM</text>
+    <rect x="590" y="14" width="140" height="50" rx="10" class="caja"/><text x="660" y="44" text-anchor="middle">Despacho</text>
+  </g>
+  <line x1="90" y1="64" x2="90" y2="480" class="vida"/>
+  <line x1="275" y1="64" x2="275" y2="480" class="vida"/>
+  <line x1="470" y1="64" x2="470" y2="480" class="vida"/>
+  <line x1="660" y1="64" x2="660" y2="480" class="vida"/>
+
+  <line x1="90" y1="104" x2="271" y2="104" class="ln" style="stroke-width:2" marker-end="url(#f43-fl)"/>
+  <text x="98" y="96" class="t t-s">① «quiero instalar»</text>
+  <line x1="275" y1="148" x2="466" y2="148" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f43-fa)"/>
+  <text x="283" y="140" class="t t-s">② <tspan class="t-mono">searchTimeSlot</tspan></text>
+  <text x="283" y="166" class="t t-s t-m">dirección, tipo, semana</text>
+  <line x1="470" y1="198" x2="279" y2="198" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f43-fa)"/>
+  <text x="290" y="190" class="t t-s">③ franjas con cupo</text>
+  <text x="290" y="216" class="t t-s t-m">zona ACA-1, instalación</text>
+
+  <line x1="90" y1="252" x2="271" y2="252" class="ln" style="stroke-width:2" marker-end="url(#f43-fl)"/>
+  <text x="98" y="244" class="t t-s">④ martes 14 a 17</text>
+  <line x1="275" y1="290" x2="466" y2="290" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f43-fa)"/>
+  <text x="283" y="282" class="t t-s">⑤ <tspan class="t-mono">appointment</tspan> (reserva)</text>
+  <line x1="470" y1="330" x2="279" y2="330" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f43-fa)"/>
+  <text x="290" y="322" class="t t-s">⑥ confirmada, cupo −1</text>
+
+  <line x1="275" y1="376" x2="94" y2="376" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#f43-fl)"/>
+  <text x="104" y="368" class="t t-s">⑦ «su cita: martes 14 a 17»</text>
+
+  <line x1="660" y1="430" x2="474" y2="430" class="ln" style="stroke-width:2" marker-end="url(#f43-fl)"/>
+  <text x="484" y="422" class="t t-s">⑧ asigna a Jorge</text>
+  <text x="484" y="448" class="t t-s t-m">el lunes por la tarde</text>
+
+  <g class="t t-xs t-b">
+    <path d="M770 86 v140" class="ln s-apl" style="stroke-width:3"/><text x="782" y="150" class="k-apl">BÚSQUEDA</text><text x="782" y="166" class="t-m">no reserva nada</text>
+    <path d="M770 238 v104" class="ln s-apl" style="stroke-width:3"/><text x="782" y="284" class="k-apl">RESERVA</text><text x="782" y="300" class="t-m">otro pedido</text>
+    <path d="M770 356 v34" class="ln" style="stroke-width:3"/><text x="782" y="378">AVISO</text>
+    <path d="M770 404 v56" class="ln" style="stroke-width:3"/><text x="782" y="430">ASIGNACIÓN</text><text x="782" y="446" class="t-m">después</text>
+  </g>
+</svg></div><figcaption><b>Una cita elegida por el cliente, paso a paso.</b> Cuatro participantes: el cliente, el canal (web o WhatsApp, del CRM), el FSM y el despacho. En la búsqueda (① a ③), el cliente pide una cita, el canal le pregunta al FSM qué franjas hay para su dirección, su tipo de orden y la semana, y el FSM responde solo con las que tienen cupo para esa zona y esa habilidad. En la reserva (④ a ⑥), el cliente elige el martes de 14 a 17, el canal la reserva y el FSM la confirma y descuenta el cupo. En la confirmación (⑦), el CRM le manda el mensaje al cliente. Más tarde (⑧), el despacho asigna la orden a un técnico concreto. A la derecha, las fases: buscar y reservar son dos pedidos distintos, y entre uno y otro alguien más puede tomar el cupo.</figcaption></figure><div class="prose"><p>El contrato que describe ese diálogo es la <b>TMF646</b> del TM Forum (<i>Appointment Management</i>, gestión de citas), que el curso <a href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">OSS</a> usa en su práctica: una operación para buscar franjas (<code>searchTimeSlot</code>) y otra para reservar una (<code>appointment</code>). Que sean dos pasos tiene una consecuencia que todo agente conoce: la franja que el cliente vio libre puede no estarlo cuando la elige, porque otro cliente la tomó en el medio. Un buen FSM lo resuelve reservando la franja por unos minutos mientras el cliente decide, o avisando con claridad que ya no está y ofreciendo la siguiente.</p><p>Lo que el cliente nunca ve es la cuenta de la sección anterior. Ve que algunas franjas aparecen y otras no, y no sabe que una franja puede faltar por tres razones distintas: porque está llena, porque nadie con esa habilidad trabaja ese día en su zona o porque lo que queda es la reserva para urgencias. Pruébalo como cliente.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Autoagendamiento</h3></div><p class="hint">Eres un cliente de Las Acacias que pide una cita para la semana del 16 de noviembre. Elige tu zona y el tipo de trabajo, y mira qué franjas te ofrece el FSM. Toca una franja vacía para ver por qué desapareció, y una libre para reservarla y ver cómo baja el cupo. Cambia de tipo de trabajo o de zona y mira qué días aparecen y desaparecen.</p><style>
+[id="04-lab-2"] table{width:100%;border-collapse:collapse;min-width:540px;font-size:.86rem}
+[id="04-lab-2"] th{font:600 .8rem var(--f-display);color:var(--muted);padding:6px 4px;text-align:center}
+[id="04-lab-2"] th:first-child{text-align:left}
+[id="04-lab-2"] td{padding:4px;text-align:center}
+[id="04-lab-2"] td:first-child{font:600 .82rem var(--f-display);text-align:left;white-space:nowrap}
+[id="04-lab-2"] td button{width:100%;min-height:44px;font:600 .82rem var(--f-display);border-radius:6px;cursor:pointer;line-height:1.15}
+[id="04-lab-2"] td button.libre{background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink)}
+[id="04-lab-2"] td button.vacia{background:var(--paper);border:1px dashed var(--line);color:var(--muted)}
+[id="04-lab-2"] td button.sel{outline:3px solid var(--warm);outline-offset:1px}
+[id="04-lab-2"] .b2-fila{display:flex;flex-wrap:wrap;gap:8px 16px}
+</style>
+<div class="b2-fila">
+  <div class="btns" role="group" aria-label="Zona"><button type="button" data-z="ACA-1" aria-pressed="true">ACA-1 (norte)</button><button type="button" data-z="ACA-2" aria-pressed="false">ACA-2 (sur)</button></div>
+  <div class="btns" role="group" aria-label="Tipo de trabajo"><button type="button" data-t="ins" aria-pressed="true">Instalación</button><button type="button" data-t="rep" aria-pressed="false">Reparación</button><button type="button" data-t="ret" aria-pressed="false">Retiro</button><button type="button" data-t="fac" aria-pressed="false">Factibilidad</button></div>
+</div>
+<div class="tbl" style="overflow-x:auto"><table id="b2-t" aria-label="Franjas de la semana del 16 de noviembre"></table></div>
+<div class="readout texto" id="b2-out" aria-live="polite"></div>
+<div class="btns"><button type="button" id="b2-reset">Volver a la agenda inicial</button></div>
+<p class="hint">Los turnos, las zonas y las habilidades son los de los ocho técnicos de Las Acacias en <code>datos/tecnicos.csv</code>. Cada visita ocupa su duración media más 15 minutos de traslado: instalación 90, reparación 45, retiro 20 y factibilidad 30. Cada franja guarda el 15 % de su tiempo como reserva para urgencias. Quien cubre las dos zonas reparte su tiempo por mitades. Lo ya vendido de la semana es inventado para el laboratorio.</p></div></section>
+<section><h2>Reprogramaciones, confirmación el día antes y citas fallidas</h2><div class="prose"><p>Una cita agendada no es una cita cumplida. Entre el día en que se agenda y el día de la visita pasan cosas: el cliente tiene un imprevisto, se olvida, se va de viaje. Cada una de esas cosas termina en uno de dos lugares. Si el cliente avisa antes, es una <b>reprogramación</b> (<i>rescheduling</i>): la orden vuelve a «agendada» con una cita nueva, y el cupo viejo queda libre para otro. Si no avisa, el técnico va y la visita termina en «fallida», con el motivo «cliente ausente», como la de la casa 234 del capítulo 3.</p><p>La diferencia de costo es enorme. Una reprogramación con un día de aviso no cuesta casi nada: el cupo se vuelve a ofrecer. Una visita fallida cuesta el traslado, el tiempo de espera en la puerta, el cupo que no se pudo usar y una segunda visita.</p><p>Por eso casi todos los operadores hacen una <b>confirmación el día antes</b> (<i>appointment confirmation</i>). La tarde anterior, el FSM le pide al CRM que le mande al cliente un mensaje: «Mañana entre 8 y 11 lo visita un técnico de Fibra Ejemplo. Responda 1 para confirmar o 2 para cambiar la cita». Los que responden 2 se reprograman en el momento. Los que no responden quedan marcados, y el despacho puede llamarlos por la mañana o ponerlos al final de la ruta. Y si hay clientes esperando un cupo, los que se liberan se les ofrecen: una <b>lista de espera</b> (<i>waitlist</i>) convierte las ausencias anunciadas en visitas.</p></div><figure class="fig fig-flujo" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:720px" role="img" aria-label="Flujo de la confirmación del día antes y de la cita fallida. Participantes: el FSM, el CRM, el cliente, el técnico y el despacho. La víspera: uno, a las 18:00 el FSM pide el recordatorio; dos, el CRM se lo manda al cliente; tres, si el cliente responde que cambia la cita, el cupo vuelve a la agenda. El día de la visita, si el cliente no respondió y no está: cuatro, el técnico llega y marca en sitio; cinco, toca el timbre, espera diez minutos y llama; seis, la app guarda la hora, la ubicación y una foto de la puerta; siete, la orden pasa a fallida con el motivo cliente ausente. Después: ocho, el FSM avisa al CRM, que le ofrece otra cita al cliente; nueve, el despacho rellena el hueco de la ruta con una orden sin cita. A la derecha, el costo de cada camino.">
+  <defs>
+    <marker id="f44-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f44-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <g class="t t-b">
+    <rect x="20" y="14" width="120" height="50" rx="10" class="c-apl"/><text x="80" y="44" text-anchor="middle" class="k-apl">FSM</text>
+    <rect x="170" y="14" width="120" height="50" rx="10" class="caja"/><text x="230" y="44" text-anchor="middle">CRM</text>
+    <rect x="320" y="14" width="120" height="50" rx="10" class="d-casa"/><text x="380" y="44" text-anchor="middle">Cliente</text>
+    <rect x="470" y="14" width="120" height="50" rx="10" class="caja"/><text x="530" y="44" text-anchor="middle">Técnico</text>
+    <rect x="620" y="14" width="120" height="50" rx="10" class="caja"/><text x="680" y="44" text-anchor="middle">Despacho</text>
+  </g>
+  <line x1="80" y1="64" x2="80" y2="540" class="vida"/>
+  <line x1="230" y1="64" x2="230" y2="540" class="vida"/>
+  <line x1="380" y1="64" x2="380" y2="540" class="vida"/>
+  <line x1="530" y1="64" x2="530" y2="540" class="vida"/>
+  <line x1="680" y1="64" x2="680" y2="540" class="vida"/>
+
+  <line x1="80" y1="102" x2="226" y2="102" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f44-fa)"/>
+  <text x="88" y="94" class="t t-s">① 18:00 recordatorio</text>
+  <line x1="230" y1="138" x2="376" y2="138" class="ln" style="stroke-width:2" marker-end="url(#f44-fl)"/>
+  <text x="238" y="130" class="t t-s">② «responda 1 o 2»</text>
+  <line x1="380" y1="178" x2="84" y2="178" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#f44-fl)"/>
+  <text x="120" y="170" class="t t-s">③ «2: cambio la cita» → el cupo vuelve a la agenda</text>
+
+  <line x1="10" y1="206" x2="760" y2="206" class="ln ln-d"/>
+  <text x="14" y="224" class="t t-xs t-b t-m">SI NO RESPONDIÓ Y NO ESTÁ</text>
+
+  <rect x="470" y="238" width="120" height="30" rx="6" class="caja"/><text x="530" y="258" text-anchor="middle" class="t t-s">④ «en sitio» 8:13</text>
+  <line x1="530" y1="298" x2="384" y2="298" class="ln" style="stroke-width:2" marker-end="url(#f44-fl)"/>
+  <text x="394" y="290" class="t t-s">⑤ timbre, 10 min, llamada</text>
+  <rect x="440" y="318" width="180" height="46" rx="6" class="c-apl"/><text x="530" y="337" text-anchor="middle" class="t t-s">⑥ hora, ubicación</text><text x="530" y="354" text-anchor="middle" class="t t-s">y foto de la puerta</text>
+  <line x1="530" y1="394" x2="84" y2="394" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f44-fa)"/>
+  <text x="96" y="386" class="t t-s">⑦ «fallida» · <tspan class="t-mono">CLIENTE_AUSENTE</tspan></text>
+
+  <line x1="80" y1="440" x2="226" y2="440" class="ln" style="stroke-width:2" marker-end="url(#f44-fl)"/>
+  <text x="88" y="432" class="t t-s">⑧ visita fallida</text>
+  <line x1="230" y1="462" x2="376" y2="462" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#f44-fl)"/>
+  <text x="238" y="482" class="t t-s t-m">otra cita</text>
+  <line x1="680" y1="510" x2="534" y2="510" class="ln" style="stroke-width:2" marker-end="url(#f44-fl)"/>
+  <text x="544" y="502" class="t t-s">⑨ rellena el hueco</text>
+  <text x="544" y="528" class="t t-s t-m">con una orden sin cita</text>
+
+  <g class="t t-xs t-b">
+    <path d="M790 84 v104" class="ln s-enl" style="stroke-width:3"/><text x="802" y="124" class="k-enl">LA VÍSPERA</text><text x="802" y="140" class="t-m">casi sin costo:</text><text x="802" y="154" class="t-m">el cupo se reusa</text>
+    <path d="M790 232 v176" class="ln s-apl" style="stroke-width:3"/><text x="802" y="306" class="k-apl">EL DÍA</text><text x="802" y="322" class="t-m">traslado, espera</text><text x="802" y="336" class="t-m">y un cupo perdido</text>
+    <path d="M790 424 v104" class="ln" style="stroke-width:3"/><text x="802" y="464">DESPUÉS</text><text x="802" y="480" class="t-m">una segunda visita</text>
+  </g>
+</svg></div><figcaption><b>La confirmación del día antes y la cita fallida.</b> Cinco participantes: el FSM, el CRM, el cliente, el técnico y el despacho; el tiempo corre hacia abajo. La víspera (① a ③), a las 18:00, el FSM pide el recordatorio, el CRM se lo manda al cliente y el cliente responde: si cambia la cita, el cupo vuelve a la agenda. El día de la visita (④ a ⑦), si el cliente no respondió y no está, el técnico llega, toca el timbre, espera diez minutos y llama; la app guarda la hora, la ubicación y una foto de la puerta, y la orden pasa a «fallida» con el motivo «cliente ausente». Después (⑧ y ⑨), el FSM avisa al CRM, que le ofrece al cliente otra cita, y el despacho rellena el hueco de la ruta con una orden sin cita. A la derecha, el costo de cada camino: casi nada si el cliente avisa la víspera, una visita entera si no.</figcaption></figure></section>
+<section><h2>«Cliente ausente»: cómo se prueba, qué se cobra y cómo se reagenda</h2><div class="prose"><p>El motivo «cliente ausente» es delicado, porque el cliente casi siempre dice que estuvo. «Nadie tocó el timbre», «estuve toda la mañana». Si el operador no puede probar que el técnico fue, la conversación termina en un reclamo, y a veces en un crédito para el cliente. Por eso la app no deja marcar «cliente ausente» con un botón y nada más. Pide tres pruebas:</p><ul><li><b>La ubicación y la hora</b>, que el teléfono guarda al marcar «en sitio» y al marcar «fallida». Dicen que el técnico estuvo en la puerta, a qué hora y cuánto tiempo.</li><li><b>Una llamada al cliente</b> desde la app, que queda registrada con su hora y su duración, aunque nadie conteste.</li><li><b>Una foto de la puerta</b> o de la fachada, con la hora y la ubicación en sus datos.</li></ul><p>Además, el técnico tiene que esperar un tiempo mínimo, que fija el operador. En Fibra Ejemplo son diez minutos. Así se evita la visita de treinta segundos que llega, toca una vez y se va. El capítulo 7 muestra cómo la app guarda todo eso aunque no haya señal.</p><p><b>¿Se cobra?</b> Depende del operador y de lo que permita la regulación de cada país. Algunos cobran la segunda visita de una instalación cuando la primera falló por ausencia; otros no cobran nada y prefieren no pelear con un cliente nuevo. Lo que todos hacen es registrarlo: dos ausencias seguidas, en Fibra Ejemplo, cancelan la orden y la devuelven al CRM, que decide si vale la pena volver a contactar al cliente.</p><p><b>¿Cómo se reagenda?</b> Con prioridad, pero sin saltarse a nadie: la nueva cita se ofrece en las primeras franjas libres, y el CRM se la propone al cliente en el mismo mensaje que le avisa que el técnico fue. En la casa 234, la visita fallida fue a las 8:31 y la nueva cita estaba agendada a las 9:32.</p><p>Simula una semana de Las Acacias y mira cuánto cuestan las ausencias, con y sin confirmación.</p></div><div class="lab" id="04-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Cliente ausente</h3></div><p class="hint">Una semana de visitas en Las Acacias. Mueve la tasa de ausencia, activa o no la confirmación el día antes y la lista de espera, y ajusta el costo de una hora de técnico con su camioneta. Mira, día por día, cuántas visitas se completan, cuántas fallan por ausencia y cuántas se liberan a tiempo, y cuánto cuestan las fallidas en la semana y en el año.</p><style>
+[id="04-lab-3"] svg{min-width:540px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="04-lab-3"] .c3-tx{fill:var(--muted);font-size:11px}
+[id="04-lab-3"] .c3-tb{fill:var(--ink);font-size:12px;font-weight:700}
+[id="04-lab-3"] .c3-ok{fill:var(--good)}
+[id="04-lab-3"] .c3-esp{fill:var(--accent)}
+[id="04-lab-3"] .c3-lib{fill:var(--c-tra);opacity:.6}
+[id="04-lab-3"] .c3-fal{fill:var(--warm)}
+[id="04-lab-3"] .c3-fila{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 .9rem var(--f-display)}
+</style>
+<div class="ctls">
+  <label class="ctl">Clientes que no están en casa <output id="c3-av">7 %</output><input type="range" id="c3-a" min="0" max="25" step="1" value="7" aria-label="Porcentaje de clientes ausentes"></label>
+  <label class="ctl">Costo de una hora de técnico con su camioneta <output id="c3-cv">US$ 25</output><input type="range" id="c3-c" min="10" max="60" step="5" value="25" aria-label="Costo de una hora de técnico con camioneta, en dólares"></label>
+</div>
+<div class="c3-fila">
+  <label><input type="checkbox" id="c3-conf"> Confirmación el día antes</label>
+  <label><input type="checkbox" id="c3-lista"> Lista de espera</label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="c3-svg" viewBox="0 0 620 250" role="img" aria-label="Las visitas de cada día de la semana: completadas, fallidas por ausencia, liberadas a tiempo y recuperadas con la lista de espera"></svg></div>
+<div class="legend"><span><i style="background:var(--good)"></i>completada</span><span><i style="background:var(--accent)"></i>completada desde la lista de espera</span><span><i style="background:var(--c-tra);opacity:.6"></i>liberada a tiempo, sin otro cliente</span><span><i style="background:var(--warm)"></i>fallida: cliente ausente</span></div>
+<div class="readout texto" id="c3-out" aria-live="polite"></div>
+<p class="hint">Una semana de lunes a sábado con 30 visitas por día en Las Acacias. Con la confirmación, 6 de cada 10 clientes que no van a estar lo avisan la víspera. Con la lista de espera, 8 de cada 10 cupos liberados se le ofrecen a otro cliente y se usan. Una visita fallida cuesta el traslado y los diez minutos de espera en la puerta (25 minutos de técnico) más el cupo perdido: la hora y media de trabajo que ya no se puede vender, menos lo que el despacho rellena con trabajo sin cita (la mitad). Un cupo liberado a tiempo sin lista de espera pierde solo esa mitad. Los costos son de ejemplo.</p></div></section>
+<section><h2>Pronosticar la demanda para planificar técnicos</h2><div class="prose"><p>Todo lo anterior supone que la cantidad de técnicos ya está decidida. Pero alguien tiene que decidirla, y con semanas o meses de anticipación, porque un técnico nuevo no se contrata ni se capacita de un día para otro. Para eso se hace un <b>pronóstico de demanda</b> (<i>demand forecast</i>): cuántas órdenes de cada tipo van a llegar por zona y por semana.</p><p>La demanda de campo tiene patrones que se repiten y que se pueden aprovechar:</p><ul><li><b>Las instalaciones siguen a las ventas</b>, y las ventas siguen a las campañas comerciales. Si el área comercial planea una promoción en noviembre, la agenda de instalación de diciembre tiene que saberlo antes.</li><li><b>Las reparaciones siguen al clima y al calendario.</b> Las lluvias traen humedad a las cajas y los cortes de luz traen equipos que no vuelven a encender. Los lunes llegan los reclamos acumulados del fin de semana.</li><li><b>Los retiros siguen a las bajas</b>, que se pueden estimar con la tasa de bajas de cada mes.</li></ul><p>Con el pronóstico se calcula cuántas horas de técnico hacen falta, y con las horas, cuántos técnicos, en qué zonas y con qué habilidades. Es la misma lógica de la sección de capacidad, al revés: en vez de preguntar cuántas visitas caben con los técnicos que hay, se pregunta cuántos técnicos hacen falta para las visitas que vienen. Los métodos de pronóstico, de los promedios móviles a los modelos que capturan tendencia y estacionalidad, están en el curso <a href="https://aaramirez.github.io/mate-series-de-tiempo/temario.html" target="_blank" rel="noopener">Series de tiempo</a>; y la versión de este problema para los agentes de un centro de llamadas, con turnos y reductores, está en <a href="https://aaramirez.github.io/call-center/temario.html" target="_blank" rel="noopener">Cómo funciona un call center</a>.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región ofrecía en su página todas las franjas de la semana como si la capacidad fuera la misma todos los días. Los lunes, cuando llegaban los reclamos del fin de semana, las reparaciones urgentes desplazaban a las instalaciones agendadas, y los clientes nuevos recibían una llamada para mover su cita el mismo día. Al calcular los cupos por zona, por habilidad y por día con los turnos reales, y al guardar los lunes una reserva más grande para reparaciones, la página dejó de mostrar franjas que no se podían cumplir. Se vendieron menos citas los lunes y más los martes, y las reprogramaciones forzadas por el operador casi desaparecieron.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en ventas o en atención, la próxima vez que una franja no aparezca, recuerda las tres razones: está llena, nadie con esa habilidad trabaja ese día en esa zona o es la reserva. Ofrecer «por favor, déjenme meterla igual» es pedirle al sistema que rompa una promesa. Si trabajas en despacho, mira cada mañana las citas sin confirmar: son las que tienen más probabilidad de terminar en «cliente ausente», y conviene llamarlas antes de que salga la camioneta. Y si trabajas en finanzas o en planificación, la reserva no es tiempo perdido: es lo que hace que las citas se cumplan, y su tamaño se discute con datos de urgencias, no con la planilla.</p></div><div class="prose"><p>La idea con la que cierra este capítulo es la del consultorio: <b>la agenda ofrece solo los turnos que los médicos pueden atender, y guarda siempre un hueco para el que llega sin turno.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿De qué tres cosas salen los cupos que el FSM le ofrece a un cliente?</summary><p>De los turnos de los técnicos de esa zona con esa habilidad, de lo que dura cada tipo de orden (más el traslado) y de cuánto se guarda como reserva para urgencias.</p></details><details><summary>Un técnico trabaja de 8 a 17 con una hora de almuerzo y una reserva del 15 %. ¿Cuántas reparaciones de 45 minutos más 15 de traslado puede tener agendadas?</summary><p>540 − 60 = 480 minutos; menos el 15 %, 408. Divididos por 60, son 6,8: seis reparaciones.</p></details><details><summary>¿Por qué no se pueden sumar los cupos de instalación y de reparación de un mismo técnico?</summary><p>Porque salen de los mismos minutos: si Jorge llena su día de instalaciones, ya no le queda tiempo para reparaciones.</p></details><details><summary>¿Por qué el lunes no hay franjas de instalación en ACA-1 aunque el martes haya muchas?</summary><p>Porque el lunes solo instalan ahí Jorge y la mitad del día de Ramón; Camila trabaja de martes a sábado. La capacidad del lunes es casi la mitad.</p></details><details><summary>¿Qué diferencia hay entre una reprogramación y una visita fallida por cliente ausente, y cuál cuesta más?</summary><p>En la reprogramación el cliente avisa antes y el cupo se vuelve a ofrecer. En la fallida el técnico va y no hay nadie: se pierden el traslado, la espera y el cupo, y hace falta otra visita. Cuesta mucho más la fallida.</p></details><details><summary>¿Qué pruebas guarda la app antes de dejar marcar «cliente ausente»?</summary><p>La hora y la ubicación al llegar y al marcar la falla, una llamada al cliente registrada y una foto de la puerta, además de un tiempo mínimo de espera.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la ley de Little y qué relación hay entre la cantidad de órdenes que esperan, las que llegan por día y el tiempo de espera?<small>Pista: busca «ley de Little L = λW».</small></li><li>¿Qué es el <i>overbooking</i> de las aerolíneas y por qué podría o no podría usarse en una agenda de técnicos?<small>Pista: busca «overbooking gestión de ingresos aerolíneas».</small></li><li>¿Qué es la distribución normal y por qué los atrasos que se acumulan a lo largo del día se parecen a ella?<small>Pista: busca «teorema central del límite suma de tiempos».</small></li><li>¿Qué dice la regulación de protección al consumidor de tu país sobre las visitas técnicas incumplidas por el operador?<small>Pista: busca el reglamento de servicios de telecomunicaciones de tu regulador.</small></li><li>¿Cómo funcionan los mensajes con botones de WhatsApp que usan las empresas para confirmar citas, y qué es una plantilla aprobada?<small>Pista: busca «WhatsApp Business plantillas de mensajes».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://github.com/tmforum-apis/TMF646_AppointmentManagement" target="_blank" rel="noopener">TMF646 Appointment Management: especificación en GitHub (TM Forum, inglés) <small>norma</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">La fuerza de trabajo en campo, capítulo 9 del curso OSS: agendamiento y ventanas <small>lectura</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Previsi%C3%B3n_de_la_demanda" target="_blank" rel="noopener">Previsión de la demanda (Wikipedia) <small>lectura</small></a><a class="vid" href="https://github.com/OCA/field-service/tree/18.0/fieldservice_availability" target="_blank" rel="noopener">Disponibilidad y calendario en el FSM de la OCA para Odoo (GitHub, inglés) <small>código</small></a></div><div class="prose"><p>Lo que te llevas: <b>una cita es una promesa: se ofrece solo la capacidad que existe, y se guarda un margen para lo que no se puede agendar.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="04-lab-1"]');const q=s=>R.querySelector(s);
+  const f=(x,d)=>(+x).toFixed(d||0).replace('.',',');
+  const hm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
+  const VENT={4:[[480,720],[780,1020]],3:[[480,660],[660,840],[840,1020]],2:[[480,600],[600,720],[780,900],[900,1020]],1:[[480,540],[540,600],[600,660],[660,720],[780,840],[840,900],[900,960],[960,1020]]};
+  let W=3;
+  function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+  function normal(r){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());}
+  function visitas(d,res){return Math.max(1,Math.floor(480*(1-res)/(d+15)));}
+  function planes(m,d){const esp=480/m,off=Math.max(0,(esp-d-15)/2),p=[];for(let k=0;k<m;k++){let t=480+k*esp+off;if(t>=720)t+=60;p.push(t);}return p;}
+  // Porcentaje de citas en que el técnico llega después de la ventana
+  function tarde(d,Wv,res){
+    const r=rng(2026),m=visitas(d,res),P=planes(m,d);let tar=0,tot=0;
+    for(let it=0;it<3000;it++){
+      let nu=0;{const L=Math.exp(-0.6);let p=1;do{nu++;p*=r();}while(p>L);nu--;}
+      const urg=[];for(let i=0;i<nu;i++)urg.push(480+r()*420);urg.sort((a,b)=>a-b);
+      let t=465,alm=false;
+      for(let k=0;k<m;k++){
+        const plan=P[k];
+        while(urg.length&&urg[0]<=t){urg.shift();t+=60*Math.exp(0.3*normal(r)-0.045);}
+        if(!alm&&t>=720){t+=60;alm=true;}
+        const vi=plan-Wv*30, vf=plan+Wv*30;   // la ventana se promete alrededor de la hora planificada
+        const llega=Math.max(t+15*Math.exp(0.4*normal(r)-0.08),vi);
+        if(llega>vf)tar++;tot++;
+        t=llega+d*Math.exp(0.4*normal(r)-0.08);
+      }
+    }
+    return 100*tar/tot;
+  }
+  function calc(){
+    const n=+q('#a1-n').value,d=+q('#a1-d').value,res=+q('#a1-r').value/100;
+    q('#a1-nv').textContent=n;q('#a1-dv').textContent=d+' min';q('#a1-rv').textContent=f(res*100)+' %';
+    const m=visitas(d,res),P=planes(m,d),ofrece=Math.round(480*(1-res)),cupos=n*m;
+    const enCurso=P.filter(p=>p<720).map(p=>p+d).filter(e=>e>720), alm=enCurso.length?Math.max(...enCurso):720;
+    const V=VENT[W],porV=V.map(v=>n*P.filter(p=>p>=v[0]&&p<v[1]).length);
+    const X=t=>70+(t-480)/540*550, H=24, y0=34;
+    let h='<text x="10" y="18" class="a1-tb">El día de cada técnico</text>';
+    [480,600,720,840,960,1020].forEach(t=>{h+='<text x="'+X(t)+'" y="'+(y0-6)+'" text-anchor="middle" class="a1-tx">'+hm(t)+'</text>';});
+    for(let i=0;i<n;i++){
+      const y=y0+i*(H+6);
+      h+='<text x="10" y="'+(y+16)+'" class="a1-tx">técnico '+(i+1)+'</text>';
+      h+='<rect x="'+X(480)+'" y="'+y+'" width="'+(X(1020)-X(480))+'" height="'+H+'" rx="3" class="a1-res"/>';
+      h+='<rect x="'+X(alm)+'" y="'+y+'" width="'+(X(alm+60)-X(alm))+'" height="'+H+'" class="a1-alm"/>';
+      P.forEach(p=>{const seg=(s,e,c)=>{s=Math.max(s,480);if(e>s)h+='<rect x="'+X(s)+'" y="'+y+'" width="'+(X(Math.min(e,1020))-X(s))+'" height="'+H+'" class="'+c+'"/>';};
+        seg(p-15,p,'a1-via');seg(p,p+d,'a1-vis');});
+    }
+    const yf=y0+n*(H+6)+14;
+    h+='<text x="10" y="'+(yf+16)+'" class="a1-tb">Cupos</text>';
+    V.forEach((v,i)=>{h+='<rect x="'+(X(v[0])+1)+'" y="'+yf+'" width="'+(X(v[1])-X(v[0])-2)+'" height="30" rx="4" class="a1-fr"/>';
+      h+='<text x="'+((X(v[0])+X(v[1]))/2)+'" y="'+(yf+13)+'" text-anchor="middle" class="a1-tx">'+(W>2?hm(v[0])+'–'+hm(v[1]):(v[0]/60)+' a '+(v[1]/60))+'</text>';
+      h+='<text x="'+((X(v[0])+X(v[1]))/2)+'" y="'+(yf+26)+'" text-anchor="middle" class="a1-tb">'+porV[i]+'</text>';});
+    const alto=yf+44;
+    q('#a1-svg').setAttribute('viewBox','0 0 640 '+alto);q('#a1-svg').innerHTML=h;
+    const pt=tarde(d,W,res),p0=tarde(d,W,0),urg=Math.floor(n*480*res/60);
+    let o='<span class="big">'+cupos+' cupos de instalación por día ('+m+' por técnico) · '+f(pt,1)+' % de citas incumplidas</span>';
+    o+='<span>Cada técnico ofrece '+ofrece+' de sus 480 minutos. Cada instalación ocupa '+(d+15)+' minutos con el traslado.</span>';
+    o+='<span>Cupos por franja: '+V.map((v,i)=>hm(v[0])+'–'+hm(v[1])+': '+porV[i]).join(' · ')+'.</span>';
+    o+='<span>En la reserva caben '+urg+' reparaciones urgentes por día sin mover ninguna cita.</span>';
+    if(res>0)o+='<span>Sin reserva habría '+n*visitas(d,0)+' cupos, pero se incumplirían el '+f(p0,1)+' % de las citas.</span>';
+    if(pt>=15)o+='<span class="warn">Más de una cita de cada siete llega tarde: la promesa es más angosta de lo que la agenda puede cumplir.</span>';
+    if(d+15>480*(1-res))o+='<span class="warn">Una sola instalación ya no cabe en el tiempo ofrecible.</span>';
+    q('#a1-out').innerHTML=o;
+  }
+  R.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{W=+b.dataset.w;R.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));calc();}));
+  ['#a1-n','#a1-d','#a1-r'].forEach(s=>q(s).addEventListener('input',calc));
+  calc();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="04-lab-2"]');const q=s=>R.querySelector(s);
+  const DIAS=['lun 16','mar 17','mié 18','jue 19','vie 20','sáb 21'];
+  const FR=['8 a 11','11 a 14','14 a 17'];
+  const TIPO={ins:['instalación',90,'instalacion'],rep:['reparación',45,'reparacion'],ret:['retiro',20,'retiro'],fac:['factibilidad',30,'factibilidad']};
+  // id, nombre, habilidades, zonas, días que trabaja (0 = lunes), contratista
+  const TEC=[['T01','Jorge',['instalacion','reparacion','factibilidad'],['ACA-1'],[0,1,2,3,4],0],
+    ['T02','Marta',['instalacion','reparacion'],['ACA-2'],[0,1,2,3,4],0],
+    ['T03','Raúl',['reparacion','retiro'],['ACA-1','ACA-2'],[0,1,2,3,4],0],
+    ['T04','Camila',['instalacion','reparacion','retiro'],['ACA-1'],[1,2,3,4,5],0],
+    ['T05','Ernesto',['reparacion','planta_externa'],['ACA-1','ACA-2'],[0,1,2,3,4],0],
+    ['T06','Lorena',['instalacion','factibilidad'],['ACA-2'],[1,2,3,4,5],0],
+    ['T07','Hugo',['instalacion','reparacion','retiro'],['ACA-2'],[0,1,2,3,4,5],1],
+    ['T08','Ramón',['instalacion','planta_externa'],['ACA-1','ACA-2'],[0,1,2,3,4,5],1]];
+  const RES=0.15, CARGA=[0.97,0.8,0.3,0.6,0.55,0.75], PESO=[1.05,1,0.85];
+  // Lo ya vendido (inventado): martes en ACA-1, las dos primeras franjas llenas y la tarde con lugar
+  const AJUSTE={'T01|1|2':0.2,'T04|1|2':0.3,'T01|1|0':1,'T01|1|1':1,'T04|1|0':1,'T04|1|1':1};
+  function h(s){let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619);}return ((x>>>0)%1000)/1000;}
+  let zona='ACA-1',tipo='ins',sel=null,extra={};
+  // Cuántas visitas de u minutos pueden empezar en cada franja: el día ofrecible se reparte en llegadas parejas
+  function llegadas(t,u,res){
+    const parte=t[3].length>1?0.5:1, ini=t[5]?420:480, m=Math.floor(480*(1-res)*parte/u), n=[0,0,0];
+    if(!m)return n;const esp=480/m;
+    for(let k=0;k<m;k++){let a=ini+k*esp+(esp-u)/2;if(a>=720)a+=60;n[a<660?0:a<840?1:2]++;}
+    return n;
+  }
+  function libre(t,z,d,f,u){          // visitas que todavía se pueden vender (con y sin tocar la reserva)
+    if(!t[3].includes(z)||!t[4].includes(d))return null;
+    const k=t[0]+'|'+z+'|'+d+'|'+f, S=llegadas(t,u,RES)[f], S0=llegadas(t,u,0)[f];
+    let fr=AJUSTE[t[0]+'|'+d+'|'+f];
+    if(fr===undefined)fr=Math.min(1,CARGA[d]*PESO[f]*(0.8+0.4*h(t[0]+z+d+f)));
+    const vendidas=Math.round(fr*S)+Math.ceil((extra[k]||0)/u);
+    return {t,k,libre:Math.max(0,S-vendidas),conReserva:Math.max(0,S0-vendidas)};
+  }
+  function celda(d,f){
+    const [nom,dur,hab]=TIPO[tipo],u=dur+15;
+    const L=TEC.filter(t=>t[2].includes(hab)).map(t=>libre(t,zona,d,f,u)).filter(Boolean);
+    if(!L.length)return {cupos:0,razon:'nadie'};
+    const cupos=L.reduce((a,x)=>a+x.libre,0);
+    if(cupos>0)return {cupos,L};
+    return {cupos:0,razon:L.some(x=>x.conReserva>0)?'reserva':'llena',L};
+  }
+  function nombres(d){const hab=TIPO[tipo][2];return TEC.filter(t=>t[2].includes(hab)&&t[3].includes(zona)&&t[4].includes(d)).map(t=>t[1]);}
+  function dibujar(msg){
+    let h='<tr><th>Franja</th>'+DIAS.map(d=>'<th>'+d+'</th>').join('')+'</tr>',ofrecidas=0;
+    FR.forEach((fr,f)=>{h+='<tr><td>'+fr+'</td>';DIAS.forEach((_,d)=>{const c=celda(d,f);if(c.cupos)ofrecidas++;
+      const s=sel&&sel[0]===d&&sel[1]===f?' sel':'';
+      h+='<td><button type="button" class="'+(c.cupos?'libre':'vacia')+s+'" data-d="'+d+'" data-f="'+f+'" aria-label="'+DIAS[d]+' de '+fr+': '+(c.cupos?c.cupos+' cupos':'sin franja')+'">'+(c.cupos?c.cupos+(c.cupos===1?' cupo':' cupos'):'—')+'</button></td>';});h+='</tr>';});
+    q('#b2-t').innerHTML=h;
+    const [nom]=TIPO[tipo];
+    let o='<span class="big">El FSM te ofrece '+ofrecidas+' de 18 franjas de '+nom+' en '+zona+'</span>';
+    o+=msg||'<span>Toca una franja: si está libre, la reservas; si aparece vacía, ves por qué.</span>';
+    q('#b2-out').innerHTML=o;
+  }
+  function tocar(d,f){
+    sel=[d,f];const c=celda(d,f),[nom,dur]=TIPO[tipo],donde=DIAS[d]+' de '+FR[f];let m;
+    if(c.cupos){
+      const t=c.L.filter(x=>x.libre>0).sort((a,b)=>b.libre-a.libre)[0];extra[t.k]=(extra[t.k]||0)+dur+15;
+      const n=celda(d,f).cupos;
+      m='<span>Reservaste '+nom+' el '+donde+'. El FSM descontó '+(dur+15)+' minutos del tiempo de '+t.t[1]+(t.t[3].length>1?' (que reparte su día entre las dos zonas)':'')+'. '+(n===1?'Queda 1 cupo':'Quedan '+n+' cupos')+' en esa franja.</span>';
+      if(!n)m+='<span class="warn">Era el último: la franja desaparece para el próximo cliente que busque.</span>';
+    }else if(c.razon==='nadie'){
+      m='<span class="warn">'+donde+': nadie que haga '+nom+' trabaja ese día en '+zona+'.</span><span>No es que esté llena: esa franja no existe, y la página no debe mostrarla nunca.</span>';
+    }else if(c.razon==='reserva'){
+      m='<span class="warn">'+donde+': queda tiempo, pero es la reserva para urgencias.</span><span>Trabajan '+nombres(d).join(', ')+'. Lo que les queda en esa franja es el 15 % guardado para lo que no se puede agendar.</span>';
+    }else{
+      m='<span class="warn">'+donde+': llena.</span><span>Trabajan '+nombres(d).join(', ')+', y sus minutos de esa franja ya están vendidos, reserva incluida.</span>';
+    }
+    dibujar(m);
+  }
+  q('#b2-t').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)tocar(+b.dataset.d,+b.dataset.f);});
+  R.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{zona=b.dataset.z;sel=null;R.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));dibujar();}));
+  R.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{tipo=b.dataset.t;sel=null;R.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));dibujar();}));
+  q('#b2-reset').addEventListener('click',()=>{extra={};sel=null;dibujar();});
+  dibujar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="04-lab-3"]');const q=s=>R.querySelector(s);
+  const f=(x,d)=>{const [e,c]=(+x).toFixed(d||0).split('.');return e.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(c?','+c:'');};
+  const DIAS=['lun','mar','mié','jue','vie','sáb'], N=30;
+  function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+  const r=rng(2026), V=DIAS.map(()=>Array.from({length:N},()=>[r(),r(),r()]));   // cada visita: ausente, avisa, lista
+  function calc(){
+    const aus=+q('#c3-a').value/100,cost=+q('#c3-c').value,conf=q('#c3-conf').checked,lista=q('#c3-lista').checked;
+    q('#c3-av').textContent=f(aus*100)+' %';q('#c3-cv').textContent='US$ '+cost;
+    const dia=V.map(vs=>{const c={ok:0,esp:0,lib:0,fal:0};vs.forEach(([a,b,w])=>{
+      if(a>=aus){c.ok++;return;}
+      if(conf&&b<0.6){if(lista&&w<0.8)c.esp++;else c.lib++;}else c.fal++;});return c;});
+    const T=dia.reduce((s,c)=>({ok:s.ok+c.ok,esp:s.esp+c.esp,lib:s.lib+c.lib,fal:s.fal+c.fal}),{ok:0,esp:0,lib:0,fal:0});
+    const hora=cost/60, cFal=25*hora+90*hora*0.5, cLib=90*hora*0.5;
+    const sem=T.fal*cFal+T.lib*cLib;
+    const X=k=>90+k*(500/N),H=26;
+    let h='<text x="90" y="16" class="c3-tx">0</text><text x="'+X(N/2)+'" y="16" text-anchor="middle" class="c3-tx">15</text><text x="'+X(N)+'" y="16" text-anchor="end" class="c3-tx">30 visitas</text>';
+    dia.forEach((c,i)=>{const y=26+i*(H+8);let x=0;
+      h+='<text x="12" y="'+(y+17)+'" class="c3-tb">'+DIAS[i]+'</text>';
+      [['ok','c3-ok'],['esp','c3-esp'],['lib','c3-lib'],['fal','c3-fal']].forEach(([k,cl])=>{if(!c[k])return;h+='<rect x="'+X(x)+'" y="'+y+'" width="'+(X(x+c[k])-X(x)-1)+'" height="'+H+'" rx="3" class="'+cl+'"/>';if(k!=='ok'&&c[k]*(500/N)>12)h+='<text x="'+((X(x)+X(x+c[k]))/2)+'" y="'+(y+17)+'" text-anchor="middle" class="c3-tb" style="fill:var(--card)">'+c[k]+'</text>';x+=c[k];});
+      h+='<text x="'+(X(N)+8)+'" y="'+(y+17)+'" class="c3-tx">'+(c.ok+c.esp)+' hechas</text>';});
+    q('#c3-svg').setAttribute('viewBox','0 0 660 '+(26+DIAS.length*(H+8)+4));q('#c3-svg').innerHTML=h;
+    const hechas=T.ok+T.esp, tot=N*DIAS.length;
+    let o='<span class="big">'+hechas+' de '+tot+' visitas completadas · '+T.fal+' fallidas por ausencia · US$ '+f(sem)+' perdidos en la semana</span>';
+    o+='<span>En un año, a este ritmo: US$ '+f(sem*52)+'. Cada fallida cuesta US$ '+f(cFal,2)+'; cada cupo liberado a tiempo y no recuperado, US$ '+f(cLib,2)+'.</span>';
+    if(conf)o+='<span>La confirmación detectó '+(T.lib+T.esp)+' ausencias la víspera'+(lista?', y la lista de espera convirtió '+T.esp+' en visitas.':'. Sin lista de espera, esos cupos se rellenan a medias con trabajo sin cita.')+'</span>';
+    else if(T.fal)o+='<span>Sin confirmación, las '+T.fal+' ausencias se descubren con el técnico ya en la puerta.</span>';
+    if(T.fal&&!conf)o+='<span class="warn">Prueba activar la confirmación: las ausencias no desaparecen, pero se avisan antes y cuestan mucho menos.</span>';
+    q('#c3-out').innerHTML=o;
+  }
+  ['#c3-a','#c3-c'].forEach(s=>q(s).addEventListener('input',calc));
+  ['#c3-conf','#c3-lista'].forEach(s=>q(s).addEventListener('change',calc));
+  calc();
+})();
+</script>
+</body>
+</html>

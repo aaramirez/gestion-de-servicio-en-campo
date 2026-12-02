@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tipos de orden de trabajo · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="tipos-de-orden">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 18</span><h1>Los tipos de orden de trabajo y los datos que lleva cada una</h1><p class="lede">Una instalación, una reparación y un retiro se parecen en el mapa, pero no en lo que piden: otra habilidad, otra duración, otros materiales y otro dueño del costo. Este capítulo recorre los tipos de orden de un operador de fibra y los datos que necesita cada uno.</p></header>
+<section><div class="prose"><p>El lunes del capítulo 1, Ismael tenía 31 puntos en el mapa de Las Acacias. Vistos de lejos eran iguales: una dirección y una hora. Vistos de cerca, no se parecían en nada. Una instalación pedía una hora y media, una ONT nueva, doscientos metros de fibra y un técnico que supiera conectorizar. Un retiro pedía veinte minutos, una bolsa y una etiqueta. La avería de las manzanas 7 y 8 no tenía ni casa ni cliente: tenía una caja en la calle y una cuadrilla con fusionadora.</p><p>Si el FSM los tratara a todos igual, mandaría al técnico equivocado, reservaría el tiempo equivocado y le cobraría a quien no corresponde. Por eso la primera decisión que toma el sistema con cada pedido es <b>qué tipo de orden crear</b>. Este capítulo recorre los tipos de un operador de fibra, qué cambia entre ellos y qué datos necesita cada uno para que la visita salga bien.</p></div></section>
+<section><h2>El taller mecánico</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un taller mecánico. No es lo mismo el servicio de los 10.000 km que una grúa a medianoche. El servicio se agenda con días, dura dos horas, usa un filtro y un aceite que se saben de antemano y lo paga el dueño del auto. La grúa no se agenda: sale ya, no se sabe qué va a encontrar y, si el auto está en garantía, la paga la marca. En el mostrador, antes de mover un dedo, el recepcionista escribe en la orden qué tipo de trabajo es, porque de eso depende quién lo hace, cuánto tiempo bloquea en el taller y a quién se le factura.</p></div><div class="prose"><p>En un FSM, el <b>tipo de orden</b> (<i>work order type</i>) cumple el papel de esa línea que escribe el recepcionista. Es una <b>plantilla</b> (<i>template</i>): cuando el sistema crea una orden de un tipo, ya sabe qué campos tienen que estar llenos, qué <b>habilidad</b> (<i>skill</i>) debe tener el técnico, cuánto dura en promedio, qué materiales se prevén y quién paga. El despachador no tiene que recordar nada de eso; lo trae el tipo.</p><p>En Fibra Ejemplo hay nueve tipos. La figura los pone lado a lado.</p></div><figure class="fig fig-comparacion" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 840 424" style="min-width:700px" role="img" aria-label="Los nueve tipos de orden de Fibra Ejemplo con quién los pide, la habilidad, la duración promedio y quién paga. Instalación: la pide OSS: alta, habilidad instalación, 90 minutos, paga cliente (cargo); Reparación: la pide tickets, habilidad reparación, 45 minutos, paga operador; Garantía: la pide tickets, habilidad reparación, 45 minutos, paga el responsable; Traslado: la pide OSS: mudanza, habilidad instalación, 90 minutos, paga cliente; Cambio de plan con visita: la pide OSS: cambio, habilidad instalación, 30 minutos, paga cliente; Visita comercial: la pide CRM: ventas, habilidad factibilidad, 30 minutos, paga operador; Cambio de equipo: la pide OSS o tickets, habilidad reparación, 30 minutos, paga operador; Preventivo: la pide calendario, habilidad planta externa, 60 minutos, paga operador; Retiro: la pide OSS: baja, habilidad retiro, 20 minutos, paga operador. Las seis primeras filas las pide un cliente; las tres últimas nacen dentro del operador.">
+<text x="16" y="40" class="t t-xs t-b t-m">TIPO</text>
+<text x="236" y="40" class="t t-xs t-b t-m">QUIÉN LA PIDE</text>
+<text x="376" y="40" class="t t-xs t-b t-m">HABILIDAD</text>
+<text x="512" y="40" class="t t-xs t-b t-m">DURACIÓN EN LA CASA</text>
+<text x="690" y="40" class="t t-xs t-b t-m">QUIÉN PAGA</text>
+<line x1="10" y1="48" x2="830" y2="48" class="ln"/>
+<rect x="10" y="60" width="820" height="32" rx="6" class="d-casa" style="opacity:0.55"/>
+<text x="18" y="81" class="t t-b">Instalación</text>
+<text x="236" y="81" class="t">OSS: alta</text>
+<text x="376" y="81" class="t t-mono" style="font-size:12px">instalación</text>
+<rect x="512" y="69" width="108" height="14" rx="3" class="c-red"/><text x="628" y="81" class="t">90 min</text>
+<text x="690" y="81" class="t t-b k-apl">cliente (cargo)</text>
+<rect x="10" y="96" width="820" height="32" rx="6" class="d-casa" style="opacity:0.55"/>
+<text x="18" y="117" class="t t-b">Reparación</text>
+<text x="236" y="117" class="t">tickets</text>
+<text x="376" y="117" class="t t-mono" style="font-size:12px">reparación</text>
+<rect x="512" y="105" width="54" height="14" rx="3" class="c-red"/><text x="574" y="117" class="t">45 min</text>
+<text x="690" y="117" class="t">operador</text>
+<rect x="10" y="132" width="820" height="32" rx="6" class="d-casa" style="opacity:0.55"/>
+<text x="18" y="153" class="t t-b">Garantía</text>
+<text x="236" y="153" class="t">tickets</text>
+<text x="376" y="153" class="t t-mono" style="font-size:12px">reparación</text>
+<rect x="512" y="141" width="54" height="14" rx="3" class="c-red"/><text x="574" y="153" class="t">45 min</text>
+<text x="690" y="153" class="t t-b k-apl">el responsable</text>
+<rect x="10" y="168" width="820" height="32" rx="6" class="d-casa" style="opacity:0.55"/>
+<text x="18" y="189" class="t t-b">Traslado</text>
+<text x="236" y="189" class="t">OSS: mudanza</text>
+<text x="376" y="189" class="t t-mono" style="font-size:12px">instalación</text>
+<rect x="512" y="177" width="108" height="14" rx="3" class="c-red"/><text x="628" y="189" class="t">90 min</text>
+<text x="690" y="189" class="t t-b k-apl">cliente</text>
+<rect x="10" y="204" width="820" height="32" rx="6" class="d-casa" style="opacity:0.55"/>
+<text x="18" y="225" class="t t-b">Cambio de plan con visita</text>
+<text x="236" y="225" class="t">OSS: cambio</text>
+<text x="376" y="225" class="t t-mono" style="font-size:12px">instalación</text>
+<rect x="512" y="213" width="36" height="14" rx="3" class="c-red"/><text x="556" y="225" class="t">30 min</text>
+<text x="690" y="225" class="t t-b k-apl">cliente</text>
+<rect x="10" y="240" width="820" height="32" rx="6" class="d-casa" style="opacity:0.55"/>
+<text x="18" y="261" class="t t-b">Visita comercial</text>
+<text x="236" y="261" class="t">CRM: ventas</text>
+<text x="376" y="261" class="t t-mono" style="font-size:12px">factibilidad</text>
+<rect x="512" y="249" width="36" height="14" rx="3" class="c-red"/><text x="556" y="261" class="t">30 min</text>
+<text x="690" y="261" class="t">operador</text>
+<rect x="10" y="276" width="820" height="32" rx="6" class="caja" style="opacity:1"/>
+<text x="18" y="297" class="t t-b">Cambio de equipo</text>
+<text x="236" y="297" class="t">OSS o tickets</text>
+<text x="376" y="297" class="t t-mono" style="font-size:12px">reparación</text>
+<rect x="512" y="285" width="36" height="14" rx="3" class="c-red"/><text x="556" y="297" class="t">30 min</text>
+<text x="690" y="297" class="t">operador</text>
+<rect x="10" y="312" width="820" height="32" rx="6" class="caja" style="opacity:1"/>
+<text x="18" y="333" class="t t-b">Preventivo</text>
+<text x="236" y="333" class="t">calendario</text>
+<text x="376" y="333" class="t t-mono" style="font-size:12px">planta externa</text>
+<rect x="512" y="321" width="72" height="14" rx="3" class="c-red"/><text x="592" y="333" class="t">60 min</text>
+<text x="690" y="333" class="t">operador</text>
+<rect x="10" y="348" width="820" height="32" rx="6" class="caja" style="opacity:1"/>
+<text x="18" y="369" class="t t-b">Retiro</text>
+<text x="236" y="369" class="t">OSS: baja</text>
+<text x="376" y="369" class="t t-mono" style="font-size:12px">retiro</text>
+<rect x="512" y="357" width="24" height="14" rx="3" class="c-red"/><text x="544" y="369" class="t">20 min</text>
+<text x="690" y="369" class="t">operador</text>
+<text x="16" y="406" class="t t-s t-m">En color, las órdenes que pide un cliente; en blanco, las que nacen dentro del operador. En rosado, los tipos que no paga el operador.</text>
+</svg></div><figcaption><b>Los nueve tipos de orden de Fibra Ejemplo.</b> Una fila por tipo y cuatro columnas: quién pide la orden, qué habilidad exige, cuánto dura en promedio en la casa (la barra azul) y quién paga. Las filas en color son las que pide un cliente; las blancas, las que nacen dentro del operador. Fíjate en la última columna: los cuatro tipos en rosado no los paga el operador. La instalación y el traslado tienen un cargo para el cliente, el cambio de plan con visita también, y la garantía la paga quien hizo mal el trabajo anterior o el fabricante del equipo.</figcaption></figure><div class="prose"><p>Los números de duración son de ejemplo, pero no al azar: son los promedios que un FSM aprende de las órdenes cerradas y que usa la agenda del capítulo 4 para calcular cuántas visitas caben en un día.</p></div></section>
+<section><h2>Instalación: la primera visita</h2><div class="prose"><p>La <b>instalación</b> (<i>installation</i>) es la visita que convierte una venta en un cliente navegando. Es la orden más larga, la que más materiales lleva y la que más pasos tiene, y por eso es la que más se estudia.</p><p>La pide el OSS. Cuando una venta llega como <b>orden de servicio</b> (<i>service order</i>) de alta y el inventario dice que la casa no tiene fibra, el OSS le pide al FSM una orden de trabajo de instalación (el curso <a href="https://aaramirez.github.io/oss/temario.html" target="_blank" rel="noopener">OSS</a> cuenta ese paso desde su lado). La orden llega con datos que el técnico no tiene que buscar: el plan contratado, la caja NAP de la manzana y el puerto reservado, y la ventana que eligió el cliente.</p><p>En la casa, el trabajo sigue siempre el mismo orden: revisar la caja y el puerto, tender la <b>acometida</b> (<i>drop</i>), que es el último tramo de fibra de la caja a la casa, fijar la <b>roseta óptica</b> (<i>optical outlet</i>) en la pared, <b>medir la potencia</b> que llega, conectar la ONT, escanear su número de serie, esperar a que la red la active y probar el servicio con el cliente. Cada paso deja un dato.</p></div><figure class="fig fig-flujo" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 620" style="min-width:700px" role="img" aria-label="Flujo de la instalación de Elena entre cuatro participantes: Jorge, su app, la activación del OSS y Elena. Uno: Jorge marca en sitio. Dos: la app guarda la hora y la ubicación. Tres y cuatro: Jorge tiende la acometida y fija la roseta. Cinco: mide menos 21,3 dBm, por encima del umbral de menos 24, y la app lo deja seguir. Seis: escanea el serial EJMP0001A2B3. Siete: la app manda el serial y el puerto 0/5/3/1 al OSS. Ocho: el OSS autoriza la ONT en la OLT y confirma que está en línea. Nueve: Jorge prueba la velocidad por cable con Elena, 194 megas. Diez: saca las fotos y Elena firma. Once: la orden pasa a completada y el resultado sale hacia el OSS y el CRM. A la derecha, las fases: llegada, trabajo físico, activación y cierre, con su duración aproximada.">
+  <defs>
+    <marker id="f22-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f22-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f22-ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+  </defs>
+  <g class="t t-b">
+    <rect x="20" y="14" width="140" height="50" rx="10" class="caja"/><text x="90" y="44" text-anchor="middle">Jorge</text>
+    <rect x="200" y="14" width="140" height="50" rx="10" class="c-apl"/><text x="270" y="44" text-anchor="middle" class="k-apl">App (FSM)</text>
+    <rect x="380" y="14" width="160" height="50" rx="10" class="caja"/><text x="460" y="44" text-anchor="middle">Activación (OSS)</text>
+    <rect x="580" y="14" width="140" height="50" rx="10" class="d-casa"/><text x="650" y="44" text-anchor="middle">Elena</text>
+  </g>
+  <line x1="90" y1="64" x2="90" y2="590" class="vida"/>
+  <line x1="270" y1="64" x2="270" y2="590" class="vida"/>
+  <line x1="460" y1="64" x2="460" y2="590" class="vida"/>
+  <line x1="650" y1="64" x2="650" y2="590" class="vida"/>
+
+  
+  <line x1="90" y1="104" x2="266" y2="104" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f22-fa)"/>
+  <text x="98" y="96" class="t t-s">① «en sitio»</text>
+  <rect x="210" y="118" width="120" height="30" rx="6" class="c-apl"/>
+  <text x="270" y="138" text-anchor="middle" class="t t-s">② hora y ubicación</text>
+
+  
+  <rect x="24" y="176" width="132" height="34" rx="6" class="c-fis"/><text x="90" y="198" text-anchor="middle" class="t t-s">③ tiende la acometida</text>
+  <rect x="24" y="222" width="132" height="34" rx="6" class="c-fis"/><text x="90" y="244" text-anchor="middle" class="t t-s">④ fija la roseta</text>
+  <line x1="90" y1="290" x2="266" y2="290" class="ln s-fis" style="stroke-width:2.2" marker-end="url(#f22-ff)"/>
+  <text x="98" y="282" class="t t-s">⑤ −21,3 dBm ≥ −24 ✓</text>
+
+  
+  <line x1="90" y1="334" x2="266" y2="334" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f22-fa)"/>
+  <text x="98" y="326" class="t t-s">⑥ escanea <tspan class="t-mono">EJMP0001A2B3</tspan></text>
+  <line x1="270" y1="370" x2="456" y2="370" class="ln" style="stroke-width:2" marker-end="url(#f22-fl)"/>
+  <text x="278" y="362" class="t t-s">⑦ serial + <tspan class="t-mono">0/5/3/1</tspan></text>
+  <line x1="460" y1="408" x2="274" y2="408" class="ln" style="stroke-width:2" marker-end="url(#f22-fl)"/>
+  <text x="290" y="400" class="t t-s">⑧ ONT autorizada, en línea</text>
+
+  
+  <line x1="90" y1="456" x2="646" y2="456" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#f22-fl)"/>
+  <text x="300" y="448" class="t t-s">⑨ prueba por cable con Elena: 194 Mbps</text>
+  <line x1="650" y1="500" x2="274" y2="500" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f22-fa)"/>
+  <text x="380" y="492" class="t t-s">⑩ fotos y firma de Elena</text>
+  <line x1="270" y1="548" x2="456" y2="548" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f22-fa)"/>
+  <text x="278" y="540" class="t t-s">⑪ completada →</text>
+  <text x="278" y="570" class="t t-s t-m">resultado al OSS y al CRM</text>
+
+  <g class="t t-xs t-b">
+    <path d="M760 86 v66" class="ln s-apl" style="stroke-width:3"/><text x="772" y="112" class="k-apl">LLEGADA</text><text x="772" y="128" class="t-m">≈ 5 min</text>
+    <path d="M760 170 v130" class="ln s-fis" style="stroke-width:3"/><text x="772" y="226" class="k-fis">TRABAJO</text><text x="772" y="240" class="k-fis">FÍSICO</text><text x="772" y="256" class="t-m">≈ 60 min</text>
+    <path d="M760 318 v100" class="ln" style="stroke-width:3"/><text x="772" y="360">ACTIVACIÓN</text><text x="772" y="376" class="t-m">≈ 5 min</text>
+    <path d="M760 436 v140" class="ln s-apl" style="stroke-width:3"/><text x="772" y="500" class="k-apl">CIERRE</text><text x="772" y="516" class="t-m">≈ 20 min</text>
+  </g>
+</svg></div><figcaption><b>La instalación de Elena, paso a paso.</b> Cuatro participantes: Jorge, su app, la activación del OSS y Elena; el tiempo corre hacia abajo. En la llegada (① y ②), Jorge marca «en sitio» y la app guarda la hora y la ubicación. En el trabajo físico (③ a ⑤), tiende la acometida, fija la roseta y mide −21,3 dBm, por encima del umbral de −24 dBm, así que la app lo deja seguir. En la activación (⑥ a ⑧), escanea el serial <code>EJMP0001A2B3</code>, la app lo manda y el OSS autoriza la ONT en la OLT y confirma. En el cierre (⑨ a ⑪), prueba la velocidad por cable, saca las fotos, Elena firma y la orden se cierra. A la derecha, cuánto dura cada fase: el trabajo físico se lleva casi toda la hora y media.</figcaption></figure><div class="prose"><p>Hay un número en la figura que todo el curso usa: el <b>umbral de aceptación</b>. La potencia óptica se mide en <b>dBm</b> (decibelios referidos a un milivatio), y una ONT de clase B+ funciona entre −8 y −27 dBm según la norma UIT-T G.984.2. Pero instalar justo en el borde es comprar una falla para el mes siguiente: basta un conector que se ensucia para salirse del rango. Por eso cada operador fija un umbral más exigente para aceptar una instalación. <b>El de Fibra Ejemplo es −24 dBm medidos en la roseta.</b> En Las Acacias las casas reciben entre −21,2 y −21,6 dBm, así que una medición de −25 dBm no es mala suerte: es un conector sucio o una fibra doblada que hay que corregir antes de irse. El capítulo 8 vuelve sobre la medición; los cursos <a href="https://aaramirez.github.io/gpon/temario.html" target="_blank" rel="noopener">GPON</a> y <a href="https://aaramirez.github.io/ont/temario.html" target="_blank" rel="noopener">ONT</a> explican de dónde salen esos números.</p></div></section>
+<section><h2>Reparación por avería y reparación por garantía</h2><div class="prose"><p>La <b>reparación</b> (<i>repair</i>) es la visita que vuelve a dejar funcionando un servicio que falló. La pide el sistema de tickets cuando el diagnóstico a distancia dice que hace falta ir: la ONT no ve luz, un conector se rompió, un latiguillo está pisado. La luz roja de Carmen, a los tres meses de su instalación, fue una reparación: el latiguillo había quedado bajo el sillón.</p><p>La <b>reparación por garantía</b> (<i>warranty repair</i>) es exactamente el mismo trabajo, pero con otro dueño del costo. Si la ONT de una casa instalada hace seis días deja de funcionar porque el conector de la roseta quedó mal armado, la falla no es mala suerte del cliente ni desgaste de la red: es un trabajo mal terminado. Esa visita la paga quien instaló, si fue un contratista, o queda registrada contra el técnico propio, si fue de la casa. Y si lo que falló fue el equipo, dentro del plazo que da el fabricante, el costo del equipo se le reclama al fabricante.</p></div><figure class="fig fig-esquema" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 840 470" style="min-width:680px" role="img" aria-label="Árbol de decisión: avería o garantía. Primera pregunta: hubo una instalación o reparación en esta casa dentro del plazo de garantía. Si no, es una reparación por avería y paga el operador. Si sí, segunda pregunta: la causa es del trabajo o del equipo. Si es del trabajo, como un conector o una acometida mal fijada, es garantía de mano de obra y paga quien hizo la visita anterior. Si es del equipo, tercera pregunta: está dentro del plazo del fabricante. Si sí, el operador cambia la ONT y se la reclama al fabricante; si no, paga el operador. Abajo, lo que nunca es garantía: el daño del cliente, como el latiguillo pisado de Carmen.">
+  <defs>
+    <marker id="f23-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="250" y="16" width="340" height="56" rx="10" class="caja" style="stroke-width:1.8"/>
+  <text x="420" y="40" text-anchor="middle" class="t t-b">¿Hubo una visita en esta casa</text>
+  <text x="420" y="60" text-anchor="middle" class="t t-b">dentro del plazo de garantía?</text>
+
+  <path d="M300 72 L170 120" class="ln" marker-end="url(#f23-fl)"/><text x="206" y="94" class="t t-s t-m">no</text>
+  <path d="M540 72 L620 120" class="ln" marker-end="url(#f23-fl)"/><text x="590" y="94" class="t t-s t-m">sí</text>
+
+  <rect x="30" y="124" width="250" height="64" rx="10" class="c-red"/>
+  <text x="155" y="150" text-anchor="middle" class="t t-b k-red">Reparación por avería</text>
+  <text x="155" y="172" text-anchor="middle" class="t">paga el operador</text>
+
+  <rect x="470" y="124" width="300" height="56" rx="10" class="caja" style="stroke-width:1.8"/>
+  <text x="620" y="148" text-anchor="middle" class="t t-b">¿La causa es del trabajo</text>
+  <text x="620" y="168" text-anchor="middle" class="t t-b">o del equipo?</text>
+
+  <path d="M530 180 L420 232" class="ln" marker-end="url(#f23-fl)"/><text x="466" y="200" text-anchor="end" class="t t-s t-m">del trabajo</text>
+  <path d="M700 180 L720 232" class="ln" marker-end="url(#f23-fl)"/><text x="718" y="206" class="t t-s t-m">del equipo</text>
+
+  <rect x="250" y="236" width="300" height="80" rx="10" class="c-apl"/>
+  <text x="400" y="262" text-anchor="middle" class="t t-b k-apl">Garantía de mano de obra</text>
+  <text x="400" y="284" text-anchor="middle" class="t">conector, acometida, roseta</text>
+  <text x="400" y="304" text-anchor="middle" class="t">paga quien hizo la visita anterior</text>
+
+  <rect x="580" y="236" width="240" height="56" rx="10" class="caja" style="stroke-width:1.8"/>
+  <text x="700" y="260" text-anchor="middle" class="t t-b">¿Dentro del plazo</text>
+  <text x="700" y="280" text-anchor="middle" class="t t-b">del fabricante?</text>
+  <path d="M650 292 L600 344" class="ln" marker-end="url(#f23-fl)"/><text x="604" y="320" class="t t-s t-m">sí</text>
+  <path d="M760 292 L790 344" class="ln" marker-end="url(#f23-fl)"/><text x="786" y="320" class="t t-s t-m">no</text>
+  <rect x="470" y="348" width="210" height="64" rx="10" class="c-apl"/>
+  <text x="575" y="374" text-anchor="middle" class="t t-b k-apl">Garantía del equipo</text>
+  <text x="575" y="396" text-anchor="middle" class="t">se reclama al fabricante</text>
+  <rect x="694" y="348" width="136" height="64" rx="10" class="c-red"/>
+  <text x="762" y="374" text-anchor="middle" class="t t-b k-red">Avería</text>
+  <text x="762" y="396" text-anchor="middle" class="t">paga el operador</text>
+
+  <rect x="30" y="348" width="400" height="64" rx="10" class="caja" style="fill:var(--grid)"/>
+  <text x="46" y="374" class="t t-b">Nunca es garantía: el daño del cliente</text>
+  <text x="46" y="396" class="t">el latiguillo de Carmen, pisado bajo el sillón</text>
+  <text x="420" y="450" text-anchor="middle" class="t t-s t-m">Para decidir, el FSM necesita la fecha, el técnico y el serial de la orden anterior, y el código de causa de la actual.</text>
+</svg></div><figcaption><b>¿Avería o garantía?</b> Un árbol de tres preguntas, de arriba abajo. La primera: ¿hubo una instalación o una reparación en esta casa dentro del plazo de garantía? Si no, es una reparación por avería y paga el operador. Si sí, la segunda: ¿la causa es del equipo o del trabajo? Si es del trabajo (un conector, una acometida mal fijada), paga quien hizo la visita anterior. Si es del equipo, la tercera: ¿está dentro del plazo del fabricante? Si sí, el operador cambia la ONT y le reclama al fabricante; si no, paga el operador. Abajo, en gris, lo que nunca es garantía: el daño del cliente, como el latiguillo pisado de Carmen.</figcaption></figure><div class="prose"><p>Para el técnico en la casa no hay diferencia: va, encuentra la falla y la arregla. La diferencia está en los datos. En Fibra Ejemplo, una falla de la instalación dentro de los 30 días siguientes es garantía. Para saber si una reparación lo es, el FSM necesita tres cosas de la orden anterior: <b>la fecha</b>, <b>quién la hizo</b> y <b>qué serial dejó</b>. Y necesita una cuarta de la orden actual: <b>el código de causa</b>, que dice qué tenía la falla. Sin esos datos, el sistema no puede decidir, y por defecto paga el operador. El capítulo 10 diseña los códigos de causa y el capítulo 12 trata las garantías a fondo.</p></div></section>
+<section><h2>Traslado, cambio de equipo y cambio de plan con visita</h2><div class="prose"><p>Tres tipos nacen de un cambio comercial que necesita manos.</p><p><b>El traslado</b> (<i>relocation</i>) es la mudanza del servicio. Un año después de su instalación, Carmen se muda de Las Acacias al barrio Los Pinos, que atiende la central Sur. Para el CRM es un solo pedido; para el OSS, la orden de servicio <code>OS-88210</code>, con una reserva nueva en la caja <code>NAP-PIN-06</code>, puerto 3. Para el FSM son <b>dos visitas en dos lugares</b>: un retiro en la casa 214, donde el técnico desconecta la ONT <code>EJMP0002D214</code> y deja registrado que salió de esa casa, y la orden de traslado en Los Pinos, que instala esa misma ONT, porque viaja con Carmen. Las dos órdenes van enlazadas y suelen hacerse el mismo día: cuanto más tiempo pasa entre una y otra, más tiempo pasa Carmen sin servicio.</p></div><figure class="fig fig-esquema" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 820 380" style="min-width:660px" role="img" aria-label="Un traslado son dos visitas. Arriba, la orden de servicio OS-88210 del OSS, la mudanza de Carmen de Las Acacias a Los Pinos. Debajo, dos órdenes de trabajo del FSM: a la izquierda, un retiro en la casa 214 de Las Acacias, caja NAP-ACA-14, donde se desconecta la ONT EJMP0002D214; a la derecha, un traslado en Los Pinos, caja NAP-PIN-06 puerto 3, central Sur, que instala la misma ONT. Entre las dos, una flecha: mismo día, después del retiro. Abajo, el puerto viejo se libera en el inventario cuando la ONT aparece en línea en la casa nueva.">
+  <defs>
+    <marker id="f24-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f24-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <rect x="220" y="14" width="380" height="64" rx="10" class="d-sis"/>
+  <text x="410" y="40" text-anchor="middle" class="t t-b">Orden de servicio <tspan class="t-mono">OS-88210</tspan> (OSS)</text>
+  <text x="410" y="62" text-anchor="middle" class="t">mudanza de Carmen: Las Acacias → Los Pinos</text>
+  <path d="M330 78 L210 132" class="ln" marker-end="url(#f24-fl)"/>
+  <path d="M490 78 L610 132" class="ln" marker-end="url(#f24-fl)"/>
+  <text x="410" y="112" text-anchor="middle" class="t t-s t-m">crea dos órdenes de trabajo en el FSM</text>
+
+  <rect x="30" y="136" width="330" height="140" rx="12" class="c-apl"/>
+  <text x="48" y="162" class="t t-xs t-b k-apl">ORDEN 1 · RETIRO</text>
+  <text x="48" y="186" class="t t-b">Casa 214, Las Acacias</text>
+  <text x="48" y="208" class="t">caja <tspan class="t-mono">NAP-ACA-14</tspan> · central Norte</text>
+  <text x="48" y="230" class="t">desconecta <tspan class="t-mono">EJMP0002D214</tspan></text>
+  <text x="48" y="254" class="t t-s t-m">habilidad: retiro · 20 min</text>
+
+  <rect x="460" y="136" width="330" height="140" rx="12" class="c-apl"/>
+  <text x="478" y="162" class="t t-xs t-b k-apl">ORDEN 2 · TRASLADO</text>
+  <text x="478" y="186" class="t t-b">Casa nueva, Los Pinos</text>
+  <text x="478" y="208" class="t"><tspan class="t-mono">NAP-PIN-06</tspan>, puerto 3 · central Sur</text>
+  <text x="478" y="230" class="t">instala la misma ONT</text>
+  <text x="478" y="254" class="t t-s t-m">habilidad: instalación · 90 min</text>
+
+  <path d="M360 206 H456" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f24-fa)"/>
+  <text x="408" y="196" text-anchor="middle" class="t t-s k-apl">mismo día,</text>
+  <text x="408" y="226" text-anchor="middle" class="t t-s k-apl">después de</text>
+
+  <rect x="30" y="300" width="760" height="56" rx="10" class="caja" style="fill:var(--grid)"/>
+  <text x="410" y="324" text-anchor="middle" class="t">La ONT viaja con Carmen. El puerto viejo de la <tspan class="t-mono">NAP-ACA-14</tspan> se libera en el inventario</text>
+  <text x="410" y="344" text-anchor="middle" class="t">recién cuando la ONT aparece en línea en Los Pinos.</text>
+</svg></div><figcaption><b>Un traslado son dos visitas.</b> Arriba, la orden de servicio <code>OS-88210</code> del OSS: la mudanza de Carmen de Las Acacias a Los Pinos. Debajo, las dos órdenes de trabajo que crea en el FSM: a la izquierda, el retiro en la casa 214 de Las Acacias (caja <code>NAP-ACA-14</code>), donde se desconecta la ONT <code>EJMP0002D214</code>; a la derecha, el traslado en Los Pinos (caja <code>NAP-PIN-06</code>, puerto 3, central Sur), que instala esa misma ONT. La flecha entre las dos dice «mismo día, después de»: la ONT viaja con Carmen, y el puerto viejo se libera en el inventario recién cuando la ONT aparece en línea en la casa nueva.</figcaption></figure><div class="prose"><p><b>El cambio de equipo</b> (<i>equipment swap</i>) reemplaza un equipo que funciona por otro, por una razón que no es una falla del cliente: un lote antiguo que el fabricante dejó de actualizar, un equipo con un problema de seguridad o un cliente que pide un Wi-Fi mejor. Es corto, una media hora, y siempre mueve dos seriales: el que entra y el que sale.</p><p><b>El cambio de plan con visita</b> existe porque la mayoría de los cambios de plan no la necesitan. Cuando Elena pasó de 200 a 500 Mbps (la orden <code>OS-80455</code>), nadie fue a su casa: el OSS le pidió a la OLT un perfil nuevo y a RADIUS una política nueva, y en minutos navegaba más rápido. Pero si un cliente con Hogar 200 contrata Hogar 500 + Voz y su ONT no tiene puerto de teléfono, alguien tiene que ir a cambiarla. La orden lleva el plan anterior, el nuevo y el equipo que hay que dejar.</p><p>La regla que conviene recordar: <b>el FSM solo recibe la parte de un cambio comercial que necesita manos</b>. Si el OSS puede hacerlo a distancia, no debe haber orden de trabajo, porque cada orden innecesaria es una camioneta que no está donde hace falta.</p></div></section>
+<section><h2>Mantenimiento preventivo: órdenes sin cliente que llama</h2><div class="prose"><p>El <b>mantenimiento preventivo</b> (<i>preventive maintenance</i>) son las visitas que nadie pidió por teléfono. Las genera un calendario: revisar cada caja NAP una vez por trimestre, limpiar los conectores del armario <code>ARM-ACA-01</code> dos veces al año, verificar que los cierres de empalme no tengan humedad antes de la temporada de lluvias.</p><p>Estas órdenes tienen tres diferencias con las demás. <b>No tienen cliente</b>: el lugar es un elemento de la red (una caja, un armario, un tramo de cable), y sus datos vienen del inventario de planta. <b>No tienen ventana de cita</b>: se pueden mover dentro de la semana para llenar los huecos de la agenda. Y <b>las hace otra cuadrilla</b>: la de planta externa, con habilidad de empalme y equipos que un instalador de casas no lleva.</p><p>Su valor se ve en lo que evitan. Una caja NAP con la tapa rota que se revisa en marzo es una orden de cuarenta minutos; la misma caja llena de agua en mayo son dieciséis clientes sin servicio, una avería masiva y una noche de trabajo. El mantenimiento preventivo es la orden que compite peor por la agenda, porque nadie llama para pedirla, y por eso los FSM le reservan cupo propio.</p></div></section>
+<section><h2>Retiro y recuperación: la orden que el cliente no pidió</h2><div class="prose"><p>El <b>retiro</b> (<i>equipment recovery</i>) es la visita para recuperar un equipo del operador cuando el servicio termina. En casi todos los operadores de fibra, la ONT se entrega en <b>comodato</b> (<i>loan</i>): es del operador, el cliente la usa mientras paga y la devuelve al irse.</p><p>El retiro tiene una dificultad que ninguna otra orden tiene: <b>el cliente no la pidió y no gana nada con ella</b>. Se dio de baja o lo cortaron por falta de pago; abrirle la puerta al técnico no está entre sus prioridades. Por eso los retiros tienen más visitas fallidas que cualquier otro tipo, y por eso muchos operadores ofrecen alternativas: dejar el equipo en una tienda o en un punto de entrega.</p><p>Lo que justifica la visita es el valor del equipo y la cuenta del inventario. Cada ONT que no vuelve es un equipo que hay que comprar de nuevo y un serial que el inventario sigue marcando «en casa del cliente». La orden de retiro lleva el serial esperado, y el técnico tiene que escanear el que realmente recupera: no siempre coinciden. Raúl, en Fibra Ejemplo, hace los retiros de Las Acacias, y el capítulo 9 sigue a esos equipos hasta la bodega.</p></div></section>
+<section><h2>Visita comercial y de factibilidad: mirar antes de vender</h2><div class="prose"><p>La <b>visita de factibilidad</b> (<i>site survey</i>) es la que se hace antes de vender, cuando el sistema no alcanza para responder si se puede dar el servicio. En la mayoría de las casas no hace falta: el inventario del OSS sabe si hay una caja con puertos libres cerca y la factibilidad se responde sola, en segundos (el curso <a href="https://aaramirez.github.io/oss/temario.html" target="_blank" rel="noopener">OSS</a> lo explica en su capítulo de factibilidad).</p><p>Hace falta ir cuando el mapa no alcanza. Un edificio de seis pisos en el borde del barrio: ¿hay ducto para entrar?, ¿dónde se pone el equipo del edificio?, ¿lo permite la administración? Un local comercial que pide una instalación especial. Una casa a 300 metros de la caja más cercana, más lejos de lo que permite una acometida normal.</p><p>Esta orden es corta y no lleva materiales, pero lleva algo que las otras no: un <b>resultado</b> que no es «hecho» sino «factible» o «no factible», con fotos y un croquis. Ese resultado vuelve al CRM, que decide si la venta sigue. Algunas empresas la hace un técnico; otras, un vendedor con formación técnica, y en el FSM la diferencia es solo la habilidad que pide la orden.</p><p>Ahora que conoces los nueve tipos, elige uno y mira cómo cambia la orden.</p></div><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Arma la orden</h3></div><p class="hint">Elige un tipo de orden y mira qué campos se vuelven obligatorios, qué habilidad pide, cuánto dura en promedio, qué materiales lleva y quién paga. Marca después si el cliente es una empresa o si la casa ya tiene acometida, y mira qué cambia en la prioridad y en la duración.</p><style>
+[id="02-lab-1"] .a2-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:6px;margin:8px 0}
+[id="02-lab-1"] .a2-f{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card);font:500 .82rem var(--f-display);color:var(--muted);display:grid;gap:2px}
+[id="02-lab-1"] .a2-f b{font-family:var(--f-mono);font-weight:600;color:var(--ink);font-size:.8rem;word-break:break-all}
+[id="02-lab-1"] .a2-f.sie{border:2px solid var(--accent);background:var(--accent-soft)}
+[id="02-lab-1"] .a2-f.cie{border:2px solid var(--warm);background:var(--warm-soft)}
+[id="02-lab-1"] .a2-f.no{opacity:.5}
+[id="02-lab-1"] .a2-mat{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+[id="02-lab-1"] .a2-mat span{border-radius:999px;padding:2px 10px;background:var(--paper);border:1px solid var(--line);font:500 .8rem var(--f-display)}
+[id="02-lab-1"] .a2-dur{height:14px;border-radius:7px;background:var(--grid);overflow:hidden;max-width:420px}
+[id="02-lab-1"] .a2-dur i{display:block;height:100%;background:var(--c-red);transition:width .3s}
+[id="02-lab-1"] .a2-chk{display:flex;flex-wrap:wrap;gap:14px;font:500 .86rem var(--f-display)}
+[id="02-lab-1"] .a2-chk label{display:flex;gap:6px;align-items:center}
+</style>
+<div class="opciones">
+  <label>Tipo de orden
+    <select id="a2-tipo" aria-label="Tipo de orden">
+      <option value="instalacion">Instalación</option>
+      <option value="reparacion">Reparación</option>
+      <option value="garantia">Reparación por garantía</option>
+      <option value="traslado">Traslado</option>
+      <option value="cambio_equipo">Cambio de equipo</option>
+      <option value="cambio_plan">Cambio de plan con visita</option>
+      <option value="preventivo">Mantenimiento preventivo</option>
+      <option value="retiro">Retiro</option>
+      <option value="visita_comercial">Visita comercial y de factibilidad</option>
+    </select>
+  </label>
+</div>
+<div class="a2-chk" style="margin-top:8px">
+  <label><input type="checkbox" id="a2-pyme"> Cliente empresa (pyme)</label>
+  <label><input type="checkbox" id="a2-acom"> La casa ya tiene acometida</label>
+  <label><input type="checkbox" id="a2-cerr"> La orden se está cerrando como completada</label>
+</div>
+<div class="a2-form" id="a2-form" aria-label="Campos de la orden"></div>
+<div class="legend"><span><i style="background:var(--accent)"></i>obligatorio siempre</span><span><i style="background:var(--warm)"></i>obligatorio al cerrar</span><span><i style="background:var(--line)"></i>opcional o no aplica</span></div>
+<div class="readout texto" id="a2-out" aria-live="polite"></div>
+<p class="hint">Las plantillas son las de <code>modelo/tipos.py</code> del código de ejemplo. La duración es el promedio en la casa, sin el traslado.</p></div></section>
+<section><h2>Los datos de cada orden</h2><div class="prose"><p>Todas las órdenes, de cualquier tipo, comparten un esqueleto. La diferencia entre tipos está en qué partes del esqueleto son obligatorias.</p></div><figure class="fig fig-esquema" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 840 420" style="min-width:680px" role="img" aria-label="La anatomía de una orden de trabajo: la instalación de Elena en seis bloques. Identidad: número de orden, tipo instalación y la orden de servicio del alta que la originó. Cliente y lugar: cliente 48211, casa 14 de la calle Los Sauces, latitud y longitud. Tiempo: ventana de 8 a 11, prioridad normal, 90 minutos previstos. Trabajo: habilidad instalación y materiales previstos, ONT, roseta, acometida y conectores. Red y equipos: plan Hogar 200, puerto 0/5/3/1 y serial a instalar EJMP0001A2B3. Resultado, que llena el técnico al cerrar: potencia menos 21,3 dBm, serial instalado, fotos, firma y código de cierre.">
+  <text x="20" y="28" class="t t-xs t-b t-m">LO LLENA QUIEN PIDE LA ORDEN</text>
+  <g class="t">
+    <rect x="20" y="40" width="390" height="100" rx="10" class="caja"/>
+    <text x="36" y="64" class="t-b">Identidad</text>
+    <text x="36" y="88">orden <tspan class="t-mono">OT-20114</tspan> · tipo <tspan class="t-mono">instalacion</tspan></text>
+    <text x="36" y="110">origen: la orden de servicio del alta</text>
+    <text x="36" y="128" class="t-s t-m">la crea el OSS</text>
+
+    <rect x="430" y="40" width="390" height="100" rx="10" class="d-casa"/>
+    <text x="446" y="64" class="t-b">Cliente y lugar</text>
+    <text x="446" y="88">cliente <tspan class="t-mono">48211</tspan> · Elena Paredes</text>
+    <text x="446" y="110">casa 14, calle Los Sauces · lat y lon</text>
+    <text x="446" y="128" class="t-s t-m">las coordenadas son las que usan las rutas</text>
+
+    <rect x="20" y="152" width="390" height="100" rx="10" class="caja"/>
+    <text x="36" y="176" class="t-b">Tiempo</text>
+    <text x="36" y="200">ventana de 8 a 11 · prioridad normal</text>
+    <text x="36" y="222">duración prevista: 90 min</text>
+    <text x="36" y="240" class="t-s t-m">la duración sale del tipo, no se escribe a mano</text>
+
+    <rect x="430" y="152" width="390" height="100" rx="10" class="caja"/>
+    <text x="446" y="176" class="t-b">Trabajo</text>
+    <text x="446" y="200">habilidad: <tspan class="t-mono">instalacion</tspan></text>
+    <text x="446" y="222">materiales: ONT, roseta, acometida, conectores</text>
+    <text x="446" y="240" class="t-s t-m">lo que la camioneta debería llevar</text>
+
+    <rect x="20" y="264" width="800" height="56" rx="10" class="c-red"/>
+    <text x="36" y="288" class="t-b k-red">Red y equipos</text>
+    <text x="36" y="308">plan Hogar 200 (<tspan class="t-mono">PLAN-200</tspan>) · puerto <tspan class="t-mono">0/5/3/1</tspan> · serial a instalar <tspan class="t-mono">EJMP0001A2B3</tspan> · los da el OSS</text>
+  </g>
+  <line x1="20" y1="338" x2="820" y2="338" class="ln ln-d"/>
+  <text x="20" y="358" class="t t-xs t-b k-apl">LO LLENA EL TÉCNICO AL CERRAR</text>
+  <rect x="20" y="366" width="800" height="44" rx="10" class="c-apl"/>
+  <text x="36" y="394" class="t"><tspan class="t-b k-apl">Resultado</tspan> · −21,3 dBm · serial instalado <tspan class="t-mono">EJMP0001A2B3</tspan> · fotos · firma · <tspan class="t-mono">COMPLETADA</tspan></text>
+</svg></div><figcaption><b>La anatomía de una orden de trabajo.</b> La orden de instalación de Elena, abierta en seis bloques. Identidad: el número de orden, el tipo y la orden de servicio que la originó. Cliente y lugar: el cliente, la dirección y las coordenadas. Tiempo: la ventana, la prioridad y la duración prevista. Trabajo: la habilidad requerida y los materiales previstos. Red y equipos: el servicio, el plan, el puerto <code>0/5/3/1</code> y el serial a instalar. Resultado: lo que se llena al cerrar, con la potencia, el serial instalado, las fotos y el código de cierre. Los bloques de arriba los llena quien pide la orden; el de abajo, el técnico.</figcaption></figure><div class="prose"><p>Uno por uno:</p><ul><li><b>Cliente.</b> El número de cliente que comparten todos los sistemas, no un nombre escrito a mano. Si el FSM usa el mismo identificador que el CRM y el OSS, cualquier sistema puede unir la visita con el reclamo y con la factura. Las órdenes de mantenimiento preventivo no tienen cliente; tienen un elemento de la red.</li><li><b>Dirección y coordenadas.</b> La dirección sirve a las personas; las <b>coordenadas</b> (<i>coordinates</i>), latitud y longitud, sirven a las rutas y a la app, que calcula los traslados y comprueba que el técnico marcó «en sitio» cerca de la casa. Una dirección sin coordenadas es una orden que el optimizador del capítulo 6 no puede ubicar.</li><li><b>Ventana.</b> La franja que el cliente eligió o que el sistema asignó. Los retiros y el preventivo pueden tener ventanas anchas o ninguna.</li><li><b>Prioridad.</b> Cuánto puede esperar. La reparación de la Farmacia Las Acacias, un cliente pyme con reparación comprometida en ocho horas, pasa delante de un retiro. La avería masiva pasa delante de todo.</li><li><b>Habilidad requerida.</b> Lo que debe saber hacer el técnico: instalar, reparar, empalmar, retirar. Es el primer filtro del despacho.</li><li><b>Materiales previstos.</b> Lo que la camioneta debería llevar: la ONT, metros de acometida, conectores, la roseta. No es lo que se usará, sino lo que se espera usar, para que el técnico no tenga que volver a la bodega.</li><li><b>Servicio y equipos.</b> El servicio del cliente, el plan, el puerto en la red y los seriales: el que se va a instalar, el que se va a retirar o el que está fallando. Estos datos los da el OSS y el FSM no los inventa.</li><li><b>Resultado.</b> Lo que se llena al cerrar: el serial que de verdad quedó, la potencia medida, las fotos, la firma y los códigos de cierre y de causa. Es la parte que vuelve a los otros sistemas.</li></ul></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía un solo tipo de orden, «visita técnica», con un campo de texto libre para describir el trabajo. Las instalaciones, las reparaciones y los retiros se agendaban con la misma duración y se asignaban a cualquier técnico disponible. Los técnicos llegaban a reparar sin conectores de repuesto, a instalar sin ONT y a retirar sin saber qué serial buscar. Cuando separó la orden en tipos con campos obligatorios, duraciones propias y materiales previstos, bajaron de inmediato las visitas que terminaban en «falta material», y por primera vez pudo calcular cuánto le costaba una instalación frente a una reparación.</p></div><div class="prose"><h3>Modelar los tipos en código</h3><p><i>Esta parte es para quien programa; si no es tu caso, puedes saltar al laboratorio siguiente.</i></p><p>En Python, un tipo de orden se modela bien con una <b>clase de datos</b> (<i>dataclass</i>), una forma corta de declarar una estructura con campos y tipos. La orden base tiene los campos comunes, que son las columnas del archivo de órdenes. Cada tipo hereda esos campos y cambia solo sus reglas, marcadas con <code>ClassVar</code> para que no sean columnas sino datos de la plantilla: la habilidad, la duración, lo obligatorio al crear y lo obligatorio al cerrar. Así se ve, resumido, en el código de ejemplo del curso:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from dataclasses import dataclass</span>
+<span class="ln">from typing import ClassVar, Optional</span>
+<span class="ln"></span>
+<span class="ln">@dataclass</span>
+<span class="ln">class Orden:</span>
+<span class="ln">    orden: str</span>
+<span class="ln">    casa: Optional[int] = None</span>
+<span class="ln">    ventana_inicio: Optional[str] = None</span>
+<span class="ln">    estado_final: Optional[str] = None</span>
+<span class="ln">    serial_instalado: Optional[str] = None</span>
+<span class="ln">    serial_retirado: Optional[str] = None</span>
+<span class="ln"></span>
+<span class="ln">    # reglas del tipo: iguales para todas las órdenes del mismo tipo</span>
+<span class="ln">    habilidad: ClassVar[str] = ""</span>
+<span class="ln">    duracion_min: ClassVar[int] = 0</span>
+<span class="ln">    obligatorios: ClassVar[tuple] = ("casa", "ventana_inicio")</span>
+<span class="ln">    al_cerrar: ClassVar[tuple] = ()</span>
+<span class="ln"></span>
+<span class="ln">    def faltantes(self):</span>
+<span class="ln">        campos = list(self.obligatorios)</span>
+<span class="ln">        if self.estado_final == "completada":</span>
+<span class="ln">            campos += list(self.al_cerrar)</span>
+<span class="ln">        return [c for c in campos if getattr(self, c) in (None, "")]</span>
+<span class="ln"></span>
+<span class="ln">@dataclass</span>
+<span class="ln">class Instalacion(Orden):</span>
+<span class="ln">    habilidad: ClassVar[str] = "instalacion"</span>
+<span class="ln">    duracion_min: ClassVar[int] = 90</span>
+<span class="ln">    al_cerrar: ClassVar[tuple] = ("serial_instalado",)</span>
+<span class="ln"></span>
+<span class="ln">@dataclass</span>
+<span class="ln">class Retiro(Orden):</span>
+<span class="ln">    habilidad: ClassVar[str] = "retiro"</span>
+<span class="ln">    duracion_min: ClassVar[int] = 20</span>
+<span class="ln">    al_cerrar: ClassVar[tuple] = ("serial_retirado",)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 35 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El validador lee un archivo de órdenes, crea el objeto del tipo que corresponde a cada fila y junta los campos que faltan. Fíjate en que una instalación completada sin <code>serial_instalado</code> es un error, pero un retiro sin ese campo no lo es. La gracia es que las reglas viven en un solo lugar: si mañana la instalación exige un campo más, se cambia la clase y todas las órdenes se validan igual, vengan del OSS, del CRM o de un archivo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Valida un archivo de órdenes con dataclasses</h3></div><p>Vas a descargar el código de ejemplo del curso, mirar las plantillas de los nueve tipos de orden y correr el validador sobre un archivo de dieciséis órdenes con errores sembrados. Necesitas Python 3.11 o más nuevo. Todo queda en la carpeta <code>fsm-ejemplo</code>, dentro de un entorno virtual que puedes borrar al terminar. Los datos de Las Acacias ya vienen generados en <code>datos/</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -L -o fsm-ejemplo.zip https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tar -xf fsm-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fsm-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02.validar --tipos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02.validar</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02.validar datos/ordenes.csv</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -L -o fsm-ejemplo.zip https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip fsm-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fsm-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02.validar --tipos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02.validar</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap02.validar datos/ordenes.csv</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Con <code>--tipos</code>, lee la plantilla de cada tipo: su habilidad, su duración, lo obligatorio siempre, lo obligatorio al cerrar y quién paga. Compárala con la figura del principio del capítulo.</span></li><li><span>Sin argumentos, el validador revisa <code>cap02/ordenes_para_validar.csv</code>. Lee el resumen (cuántas órdenes leyó, cuántas aceptó y cuántas rechazó) y la lista de rechazos: cada una dice el número de orden y qué tiene mal.</span></li><li><span>Abre ese archivo en una hoja de cálculo o en un editor de texto, busca <code>OT-90002</code> y <code>OT-90005</code> y comprueba a mano el campo que falta.</span></li><li><span>Con <code>datos/ordenes.csv</code>, valida las órdenes del barrio que trae el generador: deberían pasar todas.</span></li><li><span>Si quieres ver el código, abre <code>modelo/tipos.py</code> (las plantillas) y <code>modelo/validador.py</code> (las reglas).</span></li></ol><p><b>Qué observar:</b> las órdenes rechazadas no fallan al azar: a cada una le falta justo lo que su tipo exige. Una instalación completada sin <code>serial_instalado</code>, una reparación sin <code>codigo_causa</code>, un retiro sin <code>serial_retirado</code>, un preventivo sin <code>nap</code>. El mismo campo vacío es un error en un tipo y no en otro: un retiro no instala nada, así que no necesita <code>serial_instalado</code>, y un preventivo no tiene casa. Fíjate también en <code>OT-90016</code>: alguien escribió el tipo «mudanza», que no existe; en el catálogo se llama <code>traslado</code>. Ese es el valor de la plantilla: las reglas dependen del tipo y viven en un solo lugar.</p></div></section>
+<section><h2>Pedido, tipo y consecuencia</h2><div class="prose"><p>Elegir el tipo de orden parece un trámite, pero cada error tiene un costo concreto. Si una reparación por garantía se crea como reparación común, el operador paga una visita que debía pagar el contratista. Si un cambio de plan que se podía hacer a distancia se crea como visita, una camioneta pierde una hora. Si un traslado se crea como instalación suelta, nadie va a buscar la ONT de la casa vieja.</p></div><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Clasifica los pedidos</h3></div><p class="hint">Llegan doce pedidos de clientes de Las Acacias. Para cada uno, elige qué tipo de orden crea el FSM, o si no hace falta visita. Aprieta «Revisar» y mira qué pasa con los que elegiste mal: quién termina pagando, cuánto tiempo de agenda se pierde y qué técnico habría ido.</p><style>
+[id="02-lab-2"] .c2-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+[id="02-lab-2"] .c2-it{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);display:grid;gap:6px}
+[id="02-lab-2"] .c2-it.bien{border-color:var(--good);background:var(--good-soft)}
+[id="02-lab-2"] .c2-it.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="02-lab-2"] .c2-p{font:500 .92rem var(--f-body);color:var(--ink)}
+[id="02-lab-2"] .c2-it select{max-width:100%;font-size:.86rem}
+[id="02-lab-2"] .c2-r{font-size:.86rem;color:var(--ink);display:none}
+[id="02-lab-2"] .c2-it.bien .c2-r,[id="02-lab-2"] .c2-it.mal .c2-r{display:block}
+</style>
+<ul class="c2-lista" id="c2-lista"></ul>
+<div class="btns" style="margin-top:10px"><button type="button" class="primary" id="c2-rev">Revisar</button><button type="button" id="c2-sol">Ver la solución</button><button type="button" id="c2-reset">Empezar de nuevo</button></div>
+<div class="readout texto" id="c2-out" aria-live="polite"></div>
+<p class="hint">Duraciones y dueños del costo de las plantillas de Fibra Ejemplo. «Sin visita» quiere decir que el pedido se resuelve a distancia y no debe crear una orden de trabajo.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención o en ventas, eres muchas veces quien decide el tipo de orden sin saberlo: la opción que eliges en la pantalla del CRM («falla», «mudanza», «cambio de plan») es la que crea la orden. Elegir «falla» para un cliente que se muda manda a un reparador a una casa que se queda vacía. Si trabajas en finanzas, el tipo de orden es la llave del costo: sin él no hay forma de separar lo que cuesta instalar de lo que cuesta reparar, ni de cobrarle al contratista las garantías. Y si trabajas en campo, una orden que llega con el tipo equivocado se nota en la puerta: falta el material o falta la habilidad. Avisa al despacho antes de improvisar, porque la orden mal tipificada también ensucia los indicadores.</p></div><div class="prose"><p>La idea con la que cierra este capítulo es la del recepcionista del taller: <b>antes de mover un dedo, se escribe qué tipo de trabajo es, porque de eso dependen quién va, cuánto tarda, qué lleva y quién paga.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué define un tipo de orden en un FSM?</summary><p>Es una plantilla: dice qué campos son obligatorios, qué habilidad debe tener el técnico, cuánto dura en promedio, qué materiales se prevén y quién paga.</p></details><details><summary>¿En qué se diferencian una reparación por avería y una por garantía?</summary><p>El trabajo es el mismo; cambia el dueño del costo. En la de garantía, la falla se debe a una instalación o reparación reciente (o al equipo dentro de su plazo), y paga quien hizo el trabajo anterior o el fabricante.</p></details><details><summary>El cambio de plan de Elena de 200 a 500 Mbps, ¿generó una orden de trabajo? ¿Por qué?</summary><p>No. Se hizo a distancia: el OSS cambió el perfil en la OLT y la política en RADIUS. Solo hay orden de trabajo cuando el cambio necesita manos, por ejemplo cambiar una ONT sin puerto de voz.</p></details><details><summary>¿Por qué el traslado de Carmen son dos órdenes de trabajo?</summary><p>Porque son dos visitas en dos lugares: un retiro en la casa 214, donde se desconecta la ONT, y el traslado en Los Pinos, donde se instala esa misma ONT. Van enlazadas y el mismo día, para que Carmen pase el menor tiempo posible sin servicio.</p></details><details><summary>¿Qué tienen de distinto las órdenes de mantenimiento preventivo?</summary><p>No tienen cliente (el lugar es un elemento de la red), no tienen ventana de cita fija y las hace la cuadrilla de planta externa, con habilidad de empalme.</p></details><details><summary>Una instalación en Las Acacias mide −25 dBm en la roseta. ¿Se acepta?</summary><p>No. Está dentro del rango de la ONT B+ (−8 a −27 dBm), pero por debajo del umbral de aceptación de Fibra Ejemplo, −24 dBm. Las casas del barrio reciben entre −21,2 y −21,6 dBm, así que hay un conector sucio o una fibra doblada que corregir.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un contrato de comodato y qué dice la ley de tu país sobre quién responde si el equipo prestado se pierde o se daña?<small>Pista: busca «comodato» en el código civil de tu país.</small></li><li>¿Qué es una fusionadora de fibra y por qué un empalme por fusión pierde menos que uno mecánico?<small>Pista: busca «empalme por fusión frente a empalme mecánico».</small></li><li>¿Qué es la herencia de clases en programación orientada a objetos y qué problema resuelve?<small>Pista: busca «herencia programación orientada a objetos».</small></li><li>¿Qué es un CSV y por qué un archivo abierto y guardado en una hoja de cálculo puede cambiar sus datos sin avisar?<small>Pista: busca «CSV ceros a la izquierda Excel».</small></li><li>¿Cómo hacen los operadores de televisión por cable para recuperar los decodificadores cuando un cliente se da de baja?<small>Pista: busca «recuperación de equipos en comodato operadores».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/telco/40-una-instalacion-sin-tocar-nada.html" target="_blank" rel="noopener">Una instalación sin tocar nada, capítulo 40 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">La fuerza de trabajo en campo, capítulo 9 del curso OSS <small>lectura</small></a><a class="vid" href="https://docs.python.org/es/3/library/dataclasses.html" target="_blank" rel="noopener">dataclasses: clases de datos (documentación de Python) <small>referencia</small></a><a class="vid" href="https://docs.erpnext.com/docs/user/manual/en/maintenance-visit" target="_blank" rel="noopener">Visitas de mantenimiento en ERPNext (documentación, inglés) <small>referencia</small></a></div><div class="prose"><p>Lo que te llevas: <b>cada tipo de orden es una plantilla: define qué datos pide, qué habilidad exige, cuánto dura y quién paga.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const T={
+    instalacion:{n:'Instalación',pide:'el OSS (orden de servicio de alta)',hab:'instalacion',dur:90,paga:'el cliente (cargo de instalación)',pri:'normal',obl:['casa','ventana_inicio','ventana_fin'],cie:['serial_instalado'],mat:['ONT','roseta óptica','acometida (hasta 200 m)','conectores','grapas','latiguillo'],nota:'La primera visita: la más larga y la que más pasos tiene. Sin serial instalado no se puede cerrar, porque la activación lo necesita.'},
+    reparacion:{n:'Reparación',pide:'el sistema de tickets (ticket técnico)',hab:'reparacion',dur:45,paga:'el operador',pri:'alta',obl:['casa','ventana_inicio','ventana_fin'],cie:['codigo_causa'],mat:['conectores','latiguillo','ONT de reemplazo (por si acaso)'],nota:'Sin código de causa no se puede cerrar: es el dato que después dice si la falla era de la red, del equipo, de la instalación o de la casa.'},
+    garantia:{n:'Reparación por garantía',pide:'el sistema de tickets, cuando la casa tuvo una visita en los últimos 30 días',hab:'reparacion',dur:45,paga:'el responsable: el contratista que instaló o el fabricante',pri:'alta',obl:['casa','ventana_inicio','ventana_fin'],cie:['codigo_causa'],mat:['conectores','latiguillo','ONT de reemplazo'],nota:'El mismo trabajo que una reparación, con otro dueño del costo. Para decidirlo hacen falta la fecha, el técnico y el serial de la orden anterior.'},
+    traslado:{n:'Traslado',pide:'el OSS (orden de servicio de mudanza)',hab:'instalacion',dur:90,paga:'el cliente',pri:'normal',obl:['casa','ventana_inicio','ventana_fin'],cie:['serial_instalado'],mat:['acometida','roseta óptica','conectores','la misma ONT del cliente'],nota:'Va enlazado con un retiro en la casa vieja, el mismo día. La ONT viaja con el cliente.'},
+    cambio_equipo:{n:'Cambio de equipo',pide:'el OSS o el sistema de tickets (un lote viejo, un equipo inseguro)',hab:'reparacion',dur:30,paga:'el operador',pri:'normal',obl:['casa','ventana_inicio','ventana_fin'],cie:['serial_instalado','serial_retirado'],mat:['ONT nueva','bolsa y etiqueta para la vieja'],nota:'Siempre mueve dos seriales: el que entra y el que sale. Si falta uno, el inventario queda mal.'},
+    cambio_plan:{n:'Cambio de plan con visita',pide:'el OSS, cuando el plan nuevo necesita manos',hab:'instalacion',dur:30,paga:'el cliente',pri:'normal',obl:['casa','ventana_inicio','ventana_fin'],cie:[],mat:['ONT con puerto de voz o Wi-Fi mejor','cable de red'],nota:'La mayoría de los cambios de plan no la necesitan: el de Elena, de 200 a 500 Mbps, se hizo a distancia.'},
+    preventivo:{n:'Mantenimiento preventivo',pide:'un calendario de la planta externa',hab:'planta_externa',dur:60,paga:'el operador',pri:'baja',obl:['nap'],cie:[],mat:['kit de limpieza de conectores','cierres y etiquetas'],nota:'No tiene cliente ni ventana de cita: el lugar es una caja de la red. Lo hace quien sabe empalmar.'},
+    retiro:{n:'Retiro',pide:'el OSS (baja del servicio)',hab:'retiro',dur:20,paga:'el operador',pri:'baja',obl:['casa','ventana_inicio','ventana_fin'],cie:['serial_retirado'],mat:['bolsa','etiqueta'],nota:'La orden que el cliente no pidió: la que más visitas fallidas tiene. Se cierra con el serial que de verdad se recuperó.'},
+    visita_comercial:{n:'Visita comercial y de factibilidad',pide:'el CRM (ventas), cuando el mapa no alcanza',hab:'factibilidad',dur:30,paga:'el operador (área comercial)',pri:'normal',obl:['casa','ventana_inicio','ventana_fin'],cie:[],mat:['ninguno: cámara y metro'],nota:'Su resultado no es «hecho» sino «factible» o «no factible», con fotos y un croquis que vuelven al CRM.'}
+  };
+  const CAMPOS=[['orden','OT-90017'],['tipo',''],['creada','2026-11-16 10:12'],['prioridad',''],['casa','301'],['nap','NAP-ACA-19'],['ventana_inicio','2026-11-19 08:00'],['ventana_fin','2026-11-19 11:00'],['tecnico','T02'],['estado_final',''],['codigo_cierre',''],['codigo_causa','INST-CONECTOR-SUCIO'],['serial_instalado','EJMP0004A1C2'],['serial_retirado','EJMP0006B7D0']];
+  const SIEMPRE=['orden','tipo','creada','prioridad'];
+  function calc(){
+    const k=$('#a2-tipo').value, t=T[k], pyme=$('#a2-pyme').checked, acom=$('#a2-acom').checked, cerr=$('#a2-cerr').checked;
+    const conAcom=(k==='instalacion'||k==='traslado');
+    $('#a2-acom').disabled=!conAcom; $('#a2-pyme').disabled=(k==='preventivo');
+    let dur=t.dur, mat=t.mat.slice();
+    if(conAcom&&acom){dur=60;mat=mat.filter(m=>!m.startsWith('acometida'));}
+    let pri=t.pri;
+    if(pyme&&k!=='preventivo')pri=(k==='reparacion'||k==='garantia')?'urgente':'alta';
+    const obl=SIEMPRE.concat(t.obl), cie=cerr?t.cie:[];
+    const vals={tipo:k,prioridad:pri,estado_final:cerr?'completada':'(abierta)',codigo_cierre:cerr?'COMPLETADA':''};
+    $('#a2-form').innerHTML=CAMPOS.map(([c,v])=>{
+      const cls=obl.includes(c)?'sie':cie.includes(c)?'cie':(t.cie.includes(c)||c==='tecnico'||c==='estado_final'||(c==='codigo_cierre'&&cerr)||(c==='nap'&&k!=='preventivo')||(c==='casa'&&k!=='preventivo')||c.startsWith('ventana'))?'':'no';
+      const val=vals[c]!==undefined?vals[c]:(cls==='no'?'—':v);
+      return '<div class="a2-f '+cls+'"><span>'+c+'</span><b>'+(val||'—')+'</b></div>';
+    }).join('');
+    const nObl=obl.length+cie.length;
+    $('#a2-out').innerHTML='<span class="big">'+t.n+': '+nObl+' campos obligatorios'+(cerr?' al cerrar':' al crear')+'</span>'+
+      '<span>La pide: '+t.pide+'.</span>'+
+      '<span>Habilidad: <b>'+t.hab+'</b> · prioridad: <b>'+pri+'</b>'+(pyme&&k!=='preventivo'?' (cliente empresa: pasa delante)':'')+' · paga: <b>'+t.paga+'</b></span>'+
+      '<span>Duración en la casa: <b>'+dur+' min</b>'+(conAcom&&acom?' (sin tender acometida: 30 minutos menos)':'')+'</span>'+
+      '<span class="a2-dur" aria-hidden="true"><i style="width:'+(dur/90*100)+'%"></i></span>'+
+      '<span>Materiales previstos:</span><span class="a2-mat">'+mat.map(m=>'<span>'+m+'</span>').join('')+'</span>'+
+      (cerr&&t.cie.length?'<span class="warn">Para cerrarla como completada hace falta además: '+t.cie.join(' y ')+'.</span>':'')+
+      (cerr&&!t.cie.length?'<span>Este tipo no pide campos extra al cerrar, solo el código de cierre.</span>':'')+
+      '<span>'+t.nota+'</span>';
+  }
+  ['#a2-tipo','#a2-pyme','#a2-acom','#a2-cerr'].forEach(s=>$(s).addEventListener('change',calc));
+  calc();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const raiz=document.querySelector('[id="02-lab-2"]');
+  const TIP={
+    instalacion:['Instalación','instalacion',90,'el cliente'],reparacion:['Reparación','reparacion',45,'el operador'],
+    garantia:['Reparación por garantía','reparacion',45,'el responsable de la visita anterior'],traslado:['Traslado (con su retiro)','instalacion',110,'el cliente'],
+    cambio_equipo:['Cambio de equipo','reparacion',30,'el operador'],cambio_plan:['Cambio de plan con visita','instalacion',30,'el cliente'],
+    preventivo:['Mantenimiento preventivo','planta_externa',60,'el operador'],retiro:['Retiro','retiro',20,'el operador'],
+    visita_comercial:['Visita de factibilidad','factibilidad',30,'el operador'],sin:['Sin visita (se resuelve a distancia)','',0,'nadie']
+  };
+  const P=[
+    ['La casa 301 contrató Hogar 200 por la web; el inventario dice que no tiene acometida.','instalacion','Una casa sin fibra necesita la primera visita completa.'],
+    ['Carmen (casa 214) llama: la luz de su ONT está roja desde que movió el sillón.','reparacion','Es una avería: el latiguillo quedó pisado. Es daño del cliente, así que no es garantía aunque la instalación sea reciente.'],
+    ['Una casa de la manzana 23 instalada hace seis días por Cuadrillas del Valle se quedó sin señal: el conector de la roseta quedó mal armado.','garantia','Falla del trabajo dentro de los 30 días: es garantía de mano de obra y se carga al contratista que instaló.'],
+    ['Carmen se muda a Los Pinos y quiere llevarse el servicio (OS-88210).','traslado','Un traslado: la instalación en Los Pinos con su misma ONT y, enlazado, el retiro en la casa 214.'],
+    ['Elena pide pasar de Hogar 200 a Hogar 500 (OS-80455).','sin','El OSS cambia el perfil de la OLT y la política de RADIUS a distancia. Mandar un técnico sería una camioneta perdida.'],
+    ['La ONT de la marca C de la casa 9 ya no recibe actualizaciones del fabricante; Fibra Ejemplo la reemplaza.','cambio_equipo','Un cambio de equipo por un lote viejo: entra un serial y sale otro.'],
+    ['Toca la revisión trimestral de la caja NAP-ACA-22.','preventivo','Nadie llamó: la genera el calendario de planta externa. No tiene cliente ni ventana.'],
+    ['El cliente de la casa 147 se dio de baja; la ONT es de Fibra Ejemplo, en comodato.','retiro','Hay que recuperar el equipo: un retiro, con el serial esperado.'],
+    ['Un edificio de seis pisos en el borde del barrio quiere el servicio; el mapa no muestra por dónde entrar.','visita_comercial','El inventario no alcanza para decidir: hace falta mirar antes de vender.'],
+    ['La Farmacia Las Acacias (pyme, reparación en 8 horas) se quedó sin Internet.','reparacion','Una reparación, con prioridad alta por ser cliente empresa: pasa delante en la agenda.'],
+    ['La casa 166 pasa a Hogar 500 + Voz y su ONT no tiene puerto de teléfono.','cambio_plan','El cambio comercial necesita manos: cambiar la ONT por una con puerto de voz.'],
+    ['Marcos (casa 37) no pagó su factura y corresponde suspenderlo.','sin','El corte por falta de pago lo hace el BNG a distancia, con un cambio de política. Nadie va a la casa.']
+  ];
+  let r=new Array(P.length).fill('');
+  function pintar(){
+    $('#c2-lista').innerHTML=P.map((p,i)=>'<li class="c2-it" id="c2-it'+i+'"><span class="c2-p">'+(i+1)+'. '+p[0]+'</span>'+
+      '<select data-i="'+i+'" aria-label="Tipo de orden para el pedido '+(i+1)+'"><option value="">Elige el tipo…</option>'+
+      Object.keys(TIP).map(k=>'<option value="'+k+'"'+(r[i]===k?' selected':'')+'>'+TIP[k][0]+'</option>').join('')+'</select><span class="c2-r"></span></li>').join('');
+  }
+  function consecuencia(el,ok){
+    const a=TIP[el], b=TIP[ok], c=[];
+    if(ok==='sin')return 'Mandas una camioneta para algo que se resolvía a distancia: '+a[2]+' minutos de técnico y una cita que el cliente no necesitaba.';
+    if(el==='sin')return 'No se crea ninguna orden y el trabajo no se hace: el cliente vuelve a llamar.';
+    if(a[3]!==b[3])c.push('el costo lo paga '+a[3]+' en lugar de '+b[3]);
+    if(a[2]!==b[2])c.push('la agenda reserva '+a[2]+' minutos en lugar de '+b[2]);
+    if(a[1]!==b[1])c.push('puede ir un técnico con habilidad «'+a[1]+'» cuando hace falta «'+b[1]+'»');
+    if(ok==='traslado')c.push('nadie va a buscar la ONT a la casa vieja');
+    return c.length?('Si la creas así: '+c.join('; ')+'.').replace(/ de el /g,' del '):'Se parece, pero los datos que pide no son los mismos.';
+  }
+  function revisar(sol){
+    let ok=0,falta=0,min=0;
+    P.forEach((p,i)=>{
+      if(sol)r[i]=p[1];
+      const li=$('#c2-it'+i), sp=li.querySelector('.c2-r');li.classList.remove('bien','mal');
+      li.querySelector('select').value=r[i];
+      if(!r[i]){falta++;return;}
+      if(r[i]===p[1]){ok++;li.classList.add('bien');sp.textContent='✓ '+p[2];}
+      else{li.classList.add('mal');sp.textContent='✗ Era: '+TIP[p[1]][0]+'. '+p[2]+' '+consecuencia(r[i],p[1]);
+        if(p[1]==='sin')min+=TIP[r[i]][2];}
+    });
+    $('#c2-out').innerHTML=(falta?'<span class="warn">Te faltan '+falta+' pedidos.</span>':'')+
+      '<span class="big">'+ok+' de '+P.length+' bien clasificados</span>'+
+      (min?'<span class="warn">Minutos de técnico gastados en visitas que no hacían falta: '+min+'.</span>':'')+
+      '<span>Dos pedidos no crean orden: el cambio de plan de Elena y la suspensión de Marcos. Y dos se confunden siempre: la garantía (paga el contratista) y la avería por daño del cliente (paga el operador).</span>';
+  }
+  raiz.addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;r[+s.dataset.i]=s.value;$('#c2-it'+s.dataset.i).classList.remove('bien','mal');});
+  $('#c2-rev').addEventListener('click',()=>revisar(false));
+  $('#c2-sol').addEventListener('click',()=>revisar(true));
+  $('#c2-reset').addEventListener('click',()=>{r.fill('');pintar();$('#c2-out').innerHTML='<span>Elige un tipo para cada pedido y aprieta «Revisar».</span>';});
+  pintar();$('#c2-out').innerHTML='<span>Elige un tipo para cada pedido y aprieta «Revisar».</span>';
+})();
+</script>
+</body>
+</html>

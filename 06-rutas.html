@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rutas · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="rutas">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 18</span><h1>Optimizar rutas: el problema de ruteo de vehículos en la calle</h1><p class="lede">Jorge tiene doce visitas. ¿En qué orden las hace? Parece una pregunta para resolver con sentido común, y tiene casi quinientos millones de respuestas posibles. Este capítulo explica por qué ordenar visitas es un problema difícil, cómo lo resuelven los programas sin probarlo todo y por qué la mejor ruta no siempre es la más corta.</p></header>
+<section><div class="prose"><p>En el <a href="05-asignacion-y-despacho.html">capítulo 5</a>, Ismael, el despachador de la central Norte, decidió <b>quién</b> hace cada orden: a Jorge le tocaron doce visitas en la zona norte de Las Acacias. Ahora falta decidir <b>en qué orden</b>. Jorge sale de la central Norte, a unos tres kilómetros de la entrada del barrio, y tiene que pasar por doce casas, cada una con su ventana de cita, su duración y, algunas, con una condición especial: la clienta de la casa 190 solo puede de tarde.</p><p>Si Jorge las visita en el orden en que aparecen en la lista, maneja de un extremo al otro del barrio varias veces. Si va siempre a la casa más cercana, mejora, pero puede llegar tarde a una cita que estaba del otro lado. Lo que el FSM le propone cada mañana en la app es una ruta calculada por un programa que resuelve uno de los problemas más estudiados de la matemática aplicada. Este capítulo lo cuenta sin fórmulas: qué es, por qué es difícil, cómo lo resuelven los programas y qué hace falta para que la ruta sirva en la calle y no solo en el papel.</p></div></section>
+<section><h2>El cartero y su reparto</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un cartero con cien cartas para una mañana. Si las reparte en el orden en que vienen en la bolsa, cruza el barrio diez veces. Si las ordena antes de salir, calle por calle, hace el mismo reparto en la mitad del tiempo. El cartero con experiencia ni lo piensa: tiene el orden en la cabeza. Pero si un día le agregan veinte cartas certificadas que hay que entregar en mano, unas antes del mediodía y otras después de las tres, su orden de memoria deja de servir y tiene que sentarse a planear. Y si un vecino lo llama a media mañana para que pase de nuevo, planea otra vez, ya en la calle.</p></div><div class="prose"><p>El cartero sin certificadas resuelve un problema de <b>orden</b>: qué casa va antes de cuál. El cartero con certificadas resuelve un problema de <b>orden con horarios</b>. Y si en lugar de un cartero son cuatro, que se reparten las cartas, el problema es de <b>reparto, orden y horarios</b> a la vez. Esas tres versiones tienen nombre y son, en ese orden, cada vez más difíciles. Un FSM resuelve casi siempre la tercera.</p></div></section>
+<section><h2>Del viajante al ruteo de vehículos con ventanas de tiempo</h2><div class="prose"><p>La versión más simple se llama el <b>problema del viajante</b> (<i>traveling salesman problem</i>, <b>TSP</b>): una persona tiene que visitar una lista de lugares, una vez cada uno, y volver al punto de partida recorriendo la menor distancia posible. Es el cartero sin certificadas, o Jorge si solo le importara manejar poco.</p><p>Cuando hay varios vehículos que salen del mismo lugar y se reparten las visitas, el problema se llama <b>ruteo de vehículos</b> (<i>vehicle routing problem</i>, <b>VRP</b>). Ya no se decide solo el orden: también qué visitas le tocan a cada vehículo. En un FSM, cada técnico con su camioneta es un vehículo, y el punto de partida es la central o la bodega.</p><p>Cuando cada visita tiene una franja horaria en la que hay que llegar, el problema es un <b>ruteo de vehículos con ventanas de tiempo</b> (<i>vehicle routing problem with time windows</i>, <b>VRPTW</b>). Es el que resuelve un FSM todos los días: la cita de Elena es de 9:00 a 12:00, la de Carmen de 12:00 a 15:00, y llegar antes de la ventana significa esperar en la puerta, mientras que llegar después significa una cita incumplida.</p></div><figure class="fig fig-mapa" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:760px" role="img" aria-label="Las mismas doce visitas de Jorge en la zona norte de Las Acacias, con dos rutas. Arriba, en el orden en que llegaron las órdenes: la línea cruza el barrio de punta a punta varias veces y se cruza consigo misma; 5,36 kilómetros dentro del barrio. Abajo, la ruta optimizada: una vuelta sin cruces de 2,33 kilómetros. Las dos salen y vuelven por la entrada del barrio, que da a la central Norte.">
+  <defs>
+    <marker id="f61-ma" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f61-mb" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+<text x="40" y="24" class="t t-b">Orden en que llegaron las órdenes</text>
+<rect x="52.0" y="52.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="160.0" y="52.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="268.0" y="52.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="376.0" y="52.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="484.0" y="52.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="592.0" y="52.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="700.0" y="52.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="808.0" y="52.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="52.0" y="112.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="160.0" y="112.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="268.0" y="112.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="376.0" y="112.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="484.0" y="112.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="592.0" y="112.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="700.0" y="112.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="808.0" y="112.0" width="96" height="48" rx="3" class="caja"/>
+<polyline points="472.0,40.0 286.0,154.0 118.0,94.0 754.0,118.0 538.0,94.0 562.0,118.0 226.0,94.0 106.0,154.0 442.0,58.0 658.0,118.0 754.0,58.0 442.0,154.0 898.0,58.0 472.0,40.0" class="ln s-apl" style="stroke-width:2.4;fill:none" marker-mid="url(#f61-ma)"/>
+<rect x="442.0" y="24.0" width="60" height="14" rx="3" class="c-fis"/><text x="472.0" y="35.0" text-anchor="middle" class="t t-xs t-b">ENTRADA</text>
+<circle cx="286.0" cy="154.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="286.0" y="158.0" text-anchor="middle" class="t t-xs t-mono t-b">170</text>
+<circle cx="118.0" cy="94.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="118.0" y="98.0" text-anchor="middle" class="t t-xs t-mono t-b">14</text>
+<circle cx="754.0" cy="118.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="754.0" y="122.0" text-anchor="middle" class="t t-xs t-mono t-b">229</text>
+<circle cx="538.0" cy="94.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="538.0" y="98.0" text-anchor="middle" class="t t-xs t-mono t-b">77</text>
+<circle cx="562.0" cy="118.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="562.0" y="122.0" text-anchor="middle" class="t t-xs t-mono t-b">199</text>
+<circle cx="226.0" cy="94.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="226.0" y="98.0" text-anchor="middle" class="t t-xs t-mono t-b">30</text>
+<circle cx="106.0" cy="154.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="106.0" y="158.0" text-anchor="middle" class="t t-xs t-mono t-b">141</text>
+<circle cx="442.0" cy="58.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="442.0" y="62.0" text-anchor="middle" class="t t-xs t-mono t-b">54</text>
+<circle cx="658.0" cy="118.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="658.0" y="122.0" text-anchor="middle" class="t t-xs t-mono t-b">214</text>
+<circle cx="754.0" cy="58.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="754.0" y="62.0" text-anchor="middle" class="t t-xs t-mono t-b">101</text>
+<circle cx="442.0" cy="154.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="442.0" y="158.0" text-anchor="middle" class="t t-xs t-mono t-b">190</text>
+<circle cx="898.0" cy="58.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="898.0" y="62.0" text-anchor="middle" class="t t-xs t-mono t-b">120</text>
+<text x="920" y="24" text-anchor="end" class="t t-s"><tspan class="t-b">5,36 km</tspan> en el barrio · 52 min de manejo y estacionar</text>
+<text x="40" y="224" class="t t-b">Ruta optimizada</text>
+<rect x="52.0" y="252.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="160.0" y="252.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="268.0" y="252.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="376.0" y="252.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="484.0" y="252.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="592.0" y="252.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="700.0" y="252.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="808.0" y="252.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="52.0" y="312.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="160.0" y="312.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="268.0" y="312.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="376.0" y="312.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="484.0" y="312.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="592.0" y="312.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="700.0" y="312.0" width="96" height="48" rx="3" class="caja"/>
+<rect x="808.0" y="312.0" width="96" height="48" rx="3" class="caja"/>
+<polyline points="472.0,240.0 442.0,258.0 442.0,354.0 286.0,354.0 106.0,354.0 118.0,294.0 226.0,294.0 538.0,294.0 562.0,318.0 658.0,318.0 754.0,318.0 754.0,258.0 898.0,258.0 472.0,240.0" class="ln s-enl" style="stroke-width:2.4;fill:none" marker-mid="url(#f61-mb)"/>
+<rect x="442.0" y="224.0" width="60" height="14" rx="3" class="c-fis"/><text x="472.0" y="235.0" text-anchor="middle" class="t t-xs t-b">ENTRADA</text>
+<circle cx="442.0" cy="258.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="442.0" y="262.0" text-anchor="middle" class="t t-xs t-mono t-b">54</text>
+<circle cx="442.0" cy="354.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="442.0" y="358.0" text-anchor="middle" class="t t-xs t-mono t-b">190</text>
+<circle cx="286.0" cy="354.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="286.0" y="358.0" text-anchor="middle" class="t t-xs t-mono t-b">170</text>
+<circle cx="106.0" cy="354.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="106.0" y="358.0" text-anchor="middle" class="t t-xs t-mono t-b">141</text>
+<circle cx="118.0" cy="294.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="118.0" y="298.0" text-anchor="middle" class="t t-xs t-mono t-b">14</text>
+<circle cx="226.0" cy="294.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="226.0" y="298.0" text-anchor="middle" class="t t-xs t-mono t-b">30</text>
+<circle cx="538.0" cy="294.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="538.0" y="298.0" text-anchor="middle" class="t t-xs t-mono t-b">77</text>
+<circle cx="562.0" cy="318.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="562.0" y="322.0" text-anchor="middle" class="t t-xs t-mono t-b">199</text>
+<circle cx="658.0" cy="318.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="658.0" y="322.0" text-anchor="middle" class="t t-xs t-mono t-b">214</text>
+<circle cx="754.0" cy="318.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="754.0" y="322.0" text-anchor="middle" class="t t-xs t-mono t-b">229</text>
+<circle cx="754.0" cy="258.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="754.0" y="262.0" text-anchor="middle" class="t t-xs t-mono t-b">101</text>
+<circle cx="898.0" cy="258.0" r="11" class="caja" style="stroke-width:1.6;stroke:var(--ink)"/><text x="898.0" y="262.0" text-anchor="middle" class="t t-xs t-mono t-b">120</text>
+<text x="920" y="224" text-anchor="end" class="t t-s"><tspan class="t-b">2,33 km</tspan> en el barrio · 43 min de manejo y estacionar</text>
+  <text x="480" y="408" text-anchor="middle" class="t t-s t-m">Distancia por las calles (sin diagonales), 20 km/h y 3 minutos para estacionar en cada casa. La ida y vuelta a la central (unos 6 km) es igual en las dos.</text>
+</svg></div><figcaption><b>Las mismas doce visitas, dos rutas.</b> Dos veces el mapa de la zona norte de Las Acacias, con sus 16 manzanas en dos filas de ocho y la entrada del barrio arriba, por donde llega la camioneta desde la central Norte. Doce casas marcadas con su número. Arriba, la ruta en el orden en que llegaron las órdenes: la línea cruza el barrio de punta a punta varias veces y se cruza consigo misma. Abajo, la ruta optimizada: recorre las casas en una vuelta sin cruces. Junto a cada título, los kilómetros dentro del barrio (5,36 contra 2,33) y los minutos de manejo y estacionamiento, con la regla de 20 km/h y 3 minutos para estacionar en cada casa.</figcaption></figure><div class="prose"><p>La teoría de estos problemas, sus formulaciones y los métodos para resolverlos son del curso <a href="https://aaramirez.github.io/investigacion-de-operaciones/temario.html" target="_blank" rel="noopener">Investigación de operaciones</a>, que les dedica sus capítulos de rutas, de programación entera y de heurísticas. Aquí importa lo que el despacho y el técnico necesitan saber: qué datos entran, qué sale, por qué el resultado no es siempre el mismo y qué hace que una ruta calculada falle en la calle.</p><p>Lo que entra al programa de rutas, en un FSM, son cinco cosas:</p><ol class="steps"><li><span><b>Las visitas</b>: dónde está cada casa, cuánto dura el trabajo (una instalación de Fibra Ejemplo, una hora y media; una reparación, unos 45 minutos; un retiro, 20) y su ventana de cita.</span></li><li><span><b>Los técnicos</b>: dónde empieza y termina cada uno, su turno, su almuerzo y sus habilidades.</span></li><li><span><b>La matriz de tiempos</b>: cuánto se tarda de cada lugar a cada otro (una sección más abajo).</span></li><li><span><b>Las reglas duras</b>: lo que no se puede violar, como «la reparación de fibra solo la hace quien tiene equipo de empalme».</span></li><li><span><b>El objetivo</b>: qué se quiere minimizar. Casi nunca son solo los kilómetros: suele ser una suma de manejo, citas incumplidas (con un costo muy alto) y horas extra.</span></li></ol><p>Y lo que sale es, para cada técnico, la lista ordenada de sus visitas con la hora estimada de llegada a cada una. Esa lista es la que Jorge ve en su app a las 8:30 (<a href="07-app-del-tecnico.html">capítulo 7</a>).</p></div></section>
+<section><h2>Por qué no se prueban todas las combinaciones</h2><div class="prose"><p>Si el problema es elegir un orden, ¿por qué no probar todos los órdenes posibles y quedarse con el mejor? Porque son demasiados.</p><p>Con tres visitas hay seis órdenes posibles: A-B-C, A-C-B, B-A-C, B-C-A, C-A-B y C-B-A. Con cuatro, 24. Cada visita nueva multiplica: la cantidad de órdenes con <i>n</i> visitas es el <b>factorial</b> de <i>n</i> (se escribe <i>n</i>!), el producto 1 × 2 × 3 × … × <i>n</i>. Crece así:</p><div class="tbl"><table><thead><tr><th>Visitas</th><th>Órdenes posibles</th><th>Probando mil millones por segundo</th></tr></thead><tbody><tr><td>4</td><td>24</td><td>instantáneo</td></tr><tr><td>8</td><td>40.320</td><td>instantáneo</td></tr><tr><td>12</td><td>479.001.600</td><td>medio segundo</td></tr><tr><td>15</td><td>unos 1,3 billones</td><td>22 minutos</td></tr><tr><td>20</td><td>unos 2,4 trillones</td><td>77 años</td></tr><tr><td>30</td><td>unos 2,7 × 10³²</td><td>mucho más que la edad del universo</td></tr></tbody></table></div><p>Las doce visitas de Jorge todavía se pueden probar todas con una computadora rápida. Pero el problema de Ismael no son las doce de Jorge: son las treinta del día repartidas entre ocho técnicos, con ventanas. Ahí hay que elegir, además del orden, qué visita va a qué técnico, y el número de combinaciones queda muy por encima de la última fila. Ninguna computadora del mundo lo prueba todo.</p></div><figure class="fig fig-comparacion" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="Cuántas rutas posibles hay, en escala logarítmica. Cuatro visitas: 24 órdenes. Ocho: 40.320. Doce: unos 479 millones. Quince: unos 1,3 billones. Veinte: unos 2,4 trillones. Treinta: unos 2,7 por diez a la 32. Una línea vertical marca lo que una computadora prueba en un minuto a mil millones de órdenes por segundo, 6 por diez a la 10: las barras de 4, 8 y 12 visitas quedan antes; las de 15, 20 y 30 la cruzan. A la derecha de cada barra, cuánto tardaría probarlas todas.">
+  
+  <line x1="150" y1="40" x2="150" y2="330" class="ln"/>
+  <g class="t t-s t-m">
+    <text x="150" y="350" text-anchor="middle">1</text>
+    <text x="210" y="350" text-anchor="middle">mil</text>
+    <text x="270" y="350" text-anchor="middle">millón</text>
+    <text x="330" y="350" text-anchor="middle">10⁹</text>
+    <text x="390" y="350" text-anchor="middle">10¹²</text>
+    <text x="450" y="350" text-anchor="middle">10¹⁵</text>
+    <text x="510" y="350" text-anchor="middle">10¹⁸</text>
+    <text x="570" y="350" text-anchor="middle">10²¹</text>
+    <text x="630" y="350" text-anchor="middle">10²⁴</text>
+    <text x="690" y="350" text-anchor="middle">10²⁷</text>
+    <text x="750" y="350" text-anchor="middle">10³⁰</text>
+    <text x="810" y="350" text-anchor="middle">10³³</text>
+  </g>
+  <g class="ln" style="stroke-dasharray:2 4">
+    <line x1="210" y1="40" x2="210" y2="330"/><line x1="270" y1="40" x2="270" y2="330"/><line x1="330" y1="40" x2="330" y2="330"/><line x1="390" y1="40" x2="390" y2="330"/><line x1="450" y1="40" x2="450" y2="330"/><line x1="510" y1="40" x2="510" y2="330"/><line x1="570" y1="40" x2="570" y2="330"/><line x1="630" y1="40" x2="630" y2="330"/><line x1="690" y1="40" x2="690" y2="330"/><line x1="750" y1="40" x2="750" y2="330"/>
+  </g>
+  <text x="480" y="372" text-anchor="middle" class="t t-s t-m">órdenes posibles (cada marca multiplica por mil)</text>
+
+  <g class="t t-s">
+    <text x="140" y="68" text-anchor="end" class="t-b">4 visitas</text>
+    <rect x="150" y="54" width="27.6" height="22" rx="3" class="c-enl"/><text x="186" y="70">24 · al instante</text>
+    <text x="140" y="112" text-anchor="end" class="t-b">8 visitas</text>
+    <rect x="150" y="98" width="92.1" height="22" rx="3" class="c-enl"/><text x="250" y="114">40.320 · al instante</text>
+    <text x="140" y="156" text-anchor="end" class="t-b">12 visitas</text>
+    <rect x="150" y="142" width="173.6" height="22" rx="3" class="c-enl"/><text x="374" y="158">479 millones · medio segundo</text>
+    <text x="140" y="200" text-anchor="end" class="t-b">15 visitas</text>
+    <rect x="150" y="186" width="242.3" height="22" rx="3" class="c-fis"/><text x="400" y="202">1,3 billones · 22 minutos</text>
+    <text x="140" y="244" text-anchor="end" class="t-b">20 visitas</text>
+    <rect x="150" y="230" width="367.7" height="22" rx="3" class="c-apl"/><text x="526" y="246">2,4 trillones · 77 años</text>
+    <text x="140" y="288" text-anchor="end" class="t-b">30 visitas</text>
+    <rect x="150" y="274" width="648.5" height="22" rx="3" class="c-apl"/><text x="806" y="290">2,7 × 10³²</text>
+    <text x="806" y="306" class="t-m">más que la edad</text><text x="806" y="320" class="t-m">del universo</text>
+  </g>
+  <line x1="365.6" y1="30" x2="365.6" y2="330" class="ln s-red" style="stroke-width:2"/>
+  <text x="372" y="34" class="t t-s t-b k-red">lo que se prueba en un minuto (6 × 10¹⁰)</text>
+</svg></div><figcaption><b>Cuántas rutas posibles hay.</b> Barras horizontales en escala logarítmica, una por cantidad de visitas (4, 8, 12, 15, 20 y 30), con la cantidad de órdenes posibles. Cada marca del eje multiplica por mil. Una línea vertical marca lo que una computadora puede probar en un minuto, a mil millones de órdenes por segundo: las barras de 4, 8 y 12 visitas quedan a la izquierda, las de 15, 20 y 30 la cruzan. A la derecha de cada barra, el tiempo que tardaría probarlas todas.</figcaption></figure><div class="prose"><p>Los matemáticos tienen una forma precisa de decir esto: el TSP y el VRP son problemas <b>NP-difíciles</b> (<i>NP-hard</i>), una familia de problemas para los que no se conoce ningún método que encuentre siempre la mejor respuesta en un tiempo razonable cuando el problema crece. No significa que no se puedan resolver bien. Significa que, para problemas grandes, se resuelven <b>casi</b> óptimamente, con métodos que no garantizan la mejor respuesta pero encuentran una muy buena en segundos.</p><p>Para problemas medianos existe además un camino intermedio: los <b>métodos exactos</b> (<i>exact methods</i>), como la programación dinámica o la ramificación y acotamiento, que evitan probar combinaciones que ya se sabe que no pueden ganar. Con ellos se resuelve exactamente un día de doce visitas en milisegundos, y un TSP de miles de ciudades con mucha paciencia. Pero en el despacho, donde el plan se rehace varias veces al día, se usan las heurísticas de la sección siguiente.</p></div></section>
+<section><h2>Heurísticas que funcionan</h2><div class="prose"><p>Una <b>heurística</b> (<i>heuristic</i>) es una regla práctica que encuentra una buena respuesta rápido, sin garantizar que sea la mejor. Los programas de rutas combinan dos tipos: las que <b>construyen</b> una ruta desde cero y las que <b>mejoran</b> una ruta que ya existe.</p></div><figure class="fig fig-esquema" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="Construir y mejorar una ruta, en tres paneles con seis casas. Primero, el vecino más cercano: desde la entrada la ruta va siempre a la casa más cercana que falta, con las flechas numeradas en el orden en que se eligen, y al final vuelve de lejos. Segundo, la inserción: una ruta de tres casas y una casa nueva que se mete en el lugar donde menos alarga el recorrido; se anotan los minutos que agregaría cada lugar posible y se elige el menor. Tercero, el 2-opt: una ruta que se cruza a sí misma, con el cruce marcado, y la misma ruta después de invertir el tramo del medio, sin cruce y más corta.">
+  <defs>
+    <marker id="f63-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+    <marker id="f63-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" style="fill:var(--c-enl)"/></marker>
+  </defs>
+  
+  <rect x="10" y="10" width="300" height="370" rx="12" class="caja"/>
+  <text x="26" y="36" class="t t-b">1 · Vecino más cercano</text>
+  <text x="26" y="54" class="t t-s t-m">construye: siempre a la más cercana</text>
+  <g class="ln s-fis" style="stroke-width:2;fill:none">
+    <path d="M160 90L120 140" marker-end="url(#f63-m)"/>
+    <path d="M120 140L90 190" marker-end="url(#f63-m)"/>
+    <path d="M90 190L150 220" marker-end="url(#f63-m)"/>
+    <path d="M150 220L210 180" marker-end="url(#f63-m)"/>
+    <path d="M210 180L250 300" marker-end="url(#f63-m)"/>
+    <path d="M250 300L60 310" marker-end="url(#f63-m)"/>
+    <path d="M60 310L160 90" style="stroke-dasharray:6 4" marker-end="url(#f63-m)"/>
+  </g>
+  <rect x="140" y="76" width="40" height="18" rx="4" class="c-fis"/><text x="160" y="89" text-anchor="middle" class="t t-xs t-b">ENTRADA</text>
+  <g class="t t-s t-b">
+    <circle cx="120" cy="140" r="9" class="caja"/><circle cx="90" cy="190" r="9" class="caja"/><circle cx="150" cy="220" r="9" class="caja"/>
+    <circle cx="210" cy="180" r="9" class="caja"/><circle cx="250" cy="300" r="9" class="caja"/><circle cx="60" cy="310" r="9" class="caja"/>
+    <text x="130" y="122" class="k-fis">①</text><text x="92" y="168" class="k-fis">②</text><text x="112" y="216" class="k-fis">③</text><text x="186" y="194" class="k-fis">④</text><text x="238" y="242" class="k-fis">⑤</text><text x="150" y="324" class="k-fis">⑥</text>
+  </g>
+  <text x="26" y="350" class="t t-s">las últimas casas quedan lejos:</text>
+  <text x="26" y="366" class="t t-s">el regreso es largo (punteado)</text>
+
+  
+  <rect x="330" y="10" width="300" height="370" rx="12" class="caja"/>
+  <text x="346" y="36" class="t t-b">2 · Inserción</text>
+  <text x="346" y="54" class="t t-s t-m">agrega cada casa donde menos alarga</text>
+  <g class="ln" style="stroke-width:2;fill:none">
+    <path d="M480 90L410 170L480 300L560 170Z"/>
+  </g>
+  <rect x="460" y="76" width="40" height="18" rx="4" class="c-fis"/><text x="480" y="89" text-anchor="middle" class="t t-xs t-b">ENTRADA</text>
+  <circle cx="410" cy="170" r="9" class="caja"/><circle cx="480" cy="300" r="9" class="caja"/><circle cx="560" cy="170" r="9" class="caja"/>
+  <circle cx="545" cy="245" r="10" class="c-apl" style="stroke-width:2"/><text x="545" y="249" text-anchor="middle" class="t t-xs t-b">N</text>
+  <g class="ln s-apl" style="stroke-width:1.6;stroke-dasharray:4 3;fill:none"><path d="M560 170L545 245L480 300"/></g>
+  <g class="t t-s">
+    <text x="420" y="124" class="t-m">+9 min</text>
+    <text x="378" y="246" class="t-m">+7 min</text>
+    <text x="574" y="214" class="k-apl t-b">+2 min ✓</text>
+    <text x="526" y="124" class="t-m">+6 min</text>
+  </g>
+  <text x="346" y="350" class="t t-s">con ventanas: solo se cuentan los</text>
+  <text x="346" y="366" class="t t-s">lugares donde todos llegan a tiempo</text>
+
+  
+  <rect x="650" y="10" width="300" height="370" rx="12" class="caja"/>
+  <text x="666" y="36" class="t t-b">3 · Búsqueda local: 2-opt</text>
+  <text x="666" y="54" class="t t-s t-m">mejora: descruza dos tramos</text>
+  
+  <text x="666" y="82" class="t t-xs t-b t-m">ANTES · CON CRUCE</text>
+  <g class="ln s-apl" style="stroke-width:2;fill:none"><path d="M700 110L860 170L700 170L860 110Z"/></g>
+  <circle cx="780" cy="140" r="7" class="c-apl" style="opacity:.8"/>
+  <g><circle cx="700" cy="110" r="8" class="caja"/><circle cx="860" cy="110" r="8" class="caja"/><circle cx="700" cy="170" r="8" class="caja"/><circle cx="860" cy="170" r="8" class="caja"/></g>
+  <text x="878" y="144" class="t t-s">la «X»</text>
+  <path d="M800 200v40" class="ln" style="stroke-width:2" marker-end="url(#f63-v)"/>
+  <text x="812" y="226" class="t t-s">invertir el tramo</text>
+  
+  <text x="666" y="262" class="t t-xs t-b t-m">DESPUÉS · SIN CRUCE</text>
+  <g class="ln s-enl" style="stroke-width:2;fill:none"><path d="M700 290L860 290L860 350L700 350Z"/></g>
+  <g><circle cx="700" cy="290" r="8" class="caja"/><circle cx="860" cy="290" r="8" class="caja"/><circle cx="700" cy="350" r="8" class="caja"/><circle cx="860" cy="350" r="8" class="caja"/></g>
+  <text x="780" y="326" text-anchor="middle" class="t t-s t-b k-enl">más corta</text>
+</svg></div><figcaption><b>Construir y mejorar.</b> Tres paneles con las mismas seis casas. En el primero, el vecino más cercano: desde la entrada, la ruta va siempre a la casa más cercana que falta, y al final tiene que volver de lejos; las flechas están numeradas en el orden en que se eligen. En el segundo, la inserción: una ruta de tres casas y una casa nueva que se mete entre las dos vecinas donde menos alarga el recorrido, con el costo de cada lugar posible anotado. En el tercero, el 2-opt: una ruta que se cruza a sí misma, la «X» marcada, y la misma ruta después de invertir el tramo del medio, sin cruce y más corta.</figcaption></figure><div class="prose"><p><b>El vecino más cercano</b> (<i>nearest neighbor</i>). Desde donde estás, ve a la casa más cercana que te falta; repite hasta terminar. Es lo que hace un técnico con experiencia sin pensarlo, y da rutas razonables, típicamente un 20 a 25 % más largas que la óptima. Su defecto es el final: después de recoger todo lo cercano, las últimas casas quedan dispersas y el regreso es largo.</p><p><b>La inserción</b> (<i>insertion</i>). Se arranca con una ruta corta y se van agregando casas una por una, cada una en el lugar de la ruta donde menos tiempo agrega. Funciona muy bien con ventanas de tiempo, porque al insertar se puede comprobar si la casa nueva y todas las siguientes siguen llegando a tiempo. Es la base de casi todos los despachos automáticos, y también la forma en que se mete una urgencia en una ruta que ya está en marcha (<a href="05-asignacion-y-despacho.html">capítulo 5</a>).</p><p><b>La búsqueda local</b> (<i>local search</i>). Se toma una ruta y se le hacen cambios pequeños: mover una casa a otro lugar, intercambiar dos casas entre técnicos, invertir un tramo. Si el cambio mejora, se queda; si no, se deshace. El cambio más famoso es el <b>2-opt</b>: toma dos tramos de la ruta que se cruzan y los «descruza» invirtiendo lo que hay entre ellos. Una ruta sin cruces casi siempre es más corta que una con cruces, y el ojo humano lo ve al instante en un mapa.</p><p>La búsqueda local tiene una trampa: puede quedar atascada en una ruta que ningún cambio pequeño mejora, aunque exista una mucho mejor con un cambio grande. A eso se le llama un <b>óptimo local</b> (<i>local optimum</i>). Las <b>metaheurísticas</b> (<i>metaheuristics</i>), como la búsqueda tabú o el recocido simulado, son reglas para escapar de esas trampas: a veces aceptan un cambio que empeora, para explorar otra zona. Son lo que hace que un programa de rutas mejore su respuesta mientras más tiempo lo dejas pensar.</p><p>Ordénalo tú primero y compara.</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Ordena el reparto</h3></div><p class="hint">Toca las casas de Jorge en el mapa de Las Acacias en el orden en que las visitarías, saliendo de la entrada del barrio. Mira los kilómetros y los minutos de tu ruta y compáralos con la del vecino más cercano y con la óptima. Después busca el cruce en tu ruta y piensa qué cambiaría el 2-opt.</p><style>
+[id="06-lab-1"] svg{width:100%;height:auto;min-width:540px;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="06-lab-1"] .f6a-mz{fill:var(--paper);stroke:var(--line)}
+[id="06-lab-1"] .f6a-mz.sur{opacity:.45}
+[id="06-lab-1"] .f6a-tx{fill:var(--muted);font-size:10px}
+[id="06-lab-1"] .f6a-ent{fill:var(--ink)}
+[id="06-lab-1"] .f6a-c circle{fill:var(--card);stroke:var(--ink);stroke-width:1.6;cursor:pointer}
+[id="06-lab-1"] .f6a-c text{font:700 9px var(--f-mono);fill:var(--ink);pointer-events:none}
+[id="06-lab-1"] .f6a-c.sel circle{fill:var(--accent);stroke:var(--accent)}
+[id="06-lab-1"] .f6a-c.sel text{fill:var(--card)}
+[id="06-lab-1"] .f6a-c:focus{outline:none}
+[id="06-lab-1"] .f6a-c:focus circle{stroke-width:3;stroke:var(--warm)}
+[id="06-lab-1"] .f6a-r{fill:none;stroke-width:2.6;stroke-linejoin:round}
+[id="06-lab-1"] .f6a-r.tu{stroke:var(--accent)}
+[id="06-lab-1"] .f6a-r.nn{stroke:var(--c-fis);stroke-dasharray:7 4}
+[id="06-lab-1"] .f6a-r.op{stroke:var(--good)}
+[id="06-lab-1"] .f6a-r.ll{stroke:var(--warm);stroke-dasharray:2 4}
+[id="06-lab-1"] .f6a-x{fill:var(--warm)}
+[id="06-lab-1"] table.f6a-t{width:100%;border-collapse:collapse;font:.84rem var(--f-mono)}
+[id="06-lab-1"] table.f6a-t th,[id="06-lab-1"] table.f6a-t td{padding:3px 6px;border-bottom:1px solid var(--grid);text-align:right}
+[id="06-lab-1"] table.f6a-t th:first-child,[id="06-lab-1"] table.f6a-t td:first-child{text-align:left}
+</style>
+<div class="btns" role="group" aria-label="Rutas que se muestran" style="margin-bottom:8px">
+  <button type="button" data-ver="ll" aria-pressed="false">Orden de llegada</button>
+  <button type="button" data-ver="nn" aria-pressed="false">Vecino más cercano</button>
+  <button type="button" data-ver="op" aria-pressed="false">Óptima</button>
+  <button type="button" id="f6a-des">Deshacer mi último paso</button>
+  <button type="button" id="f6a-bor">Borrar mi ruta</button>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f6a-svg" viewBox="0 0 600 250" role="img" aria-label="Mapa de Las Acacias con las doce visitas de Jorge en la zona norte; toca las casas en el orden en que las visitarías"></svg></div>
+<div class="legend" style="margin-top:6px"><span><i style="background:var(--accent)"></i>tu ruta</span><span><i style="background:var(--warm)"></i>orden de llegada</span><span><i style="background:var(--c-fis)"></i>vecino más cercano</span><span><i style="background:var(--good)"></i>óptima</span><span><i style="background:var(--warm);border-radius:0"></i>cruce en tu ruta</span></div>
+<div class="tbl" style="margin-top:8px"><table class="f6a-t"><thead><tr><th>Ruta</th><th>metros en el barrio</th><th>minutos (manejo + estacionar)</th><th>cruces</th></tr></thead><tbody id="f6a-tb"></tbody></table></div>
+<div class="readout texto" id="f6a-out" aria-live="polite" style="margin-top:8px"></div>
+<p class="hint">Las líneas unen las casas en recta para que se lean; los metros se cuentan por las calles (en una grilla no se va en diagonal). Velocidad de 20 km/h dentro del barrio y 3 minutos para estacionar en cada casa, como en el código de ejemplo del curso. La ida y la vuelta a la central Norte (unos 6 km) son iguales para todas las rutas y no se cuentan.</p></div><div class="prose"><h3>Las herramientas: solvers de rutas</h3><p>Nadie programa estas heurísticas desde cero en un FSM. Se usa un <b>solver</b> (<i>solver</i>, programa que resuelve), una biblioteca especializada que recibe las visitas, los técnicos, la matriz y las reglas y devuelve las rutas. Hay opciones abiertas y gratuitas, como <b>OR-Tools</b> de Google (la de la práctica de este capítulo), VROOM o jsprit, y motores comerciales dentro de las plataformas de campo: las de Salesforce Field Service, Dynamics 365 Field Service y Oracle Field Service traen su propio optimizador de rutas.</p><p>Todos funcionan igual en lo esencial: construyen una solución inicial con una heurística, la mejoran con búsqueda local y metaheurísticas durante el tiempo que se les dé, y devuelven la mejor que encontraron. Por eso dos corridas con distinto tiempo pueden dar rutas distintas, y por eso el tiempo de búsqueda es un parámetro que el despacho decide: unos segundos para reacomodar una urgencia; varios minutos para el plan de la noche anterior.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Rutea cuatro técnicos y treinta visitas con OR-Tools</h3></div><p>Vas a usar el código de ejemplo del curso, <code>fsm-ejemplo</code>, para resolver con OR-Tools el ruteo de las treinta visitas del martes 10 de noviembre en Las Acacias, con ventanas de cita, duraciones por tipo de orden y habilidades, y ver qué pasa cuando le das más tiempo de búsqueda al solver o más técnicos. Necesitas Python 3.11 o más nuevo. Descarga el código de <a href="https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip" target="_blank" rel="noopener">fsm-ejemplo.zip</a>, descomprímelo y abre una terminal en la carpeta <code>fsm-ejemplo</code>. Si ya preparaste el entorno en un capítulo anterior, empieza por el paso que lo activa.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python datos/generar_datos.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap06.rutas --segundos 1 5 20</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap06.rutas --tecnicos 6</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap06.rutas --tecnicos 6 --rutas</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python datos/generar_datos.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap06.rutas --segundos 1 5 20</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap06.rutas --tecnicos 6</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap06.rutas --tecnicos 6 --rutas</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee <code>cap06/rutas.py</code>: arma la matriz de tiempos con la distancia por las calles a 20 km/h, le da a OR-Tools la ventana de cita, la duración y la habilidad de cada visita y el turno de cada técnico, y le permite dejar una visita afuera pagando una multa enorme: esa es una cita incumplida.</span></li><li><span>Corre la primera línea: resuelve con cuatro técnicos (Jorge, Marta, Hugo y Ramón) y con 1, 5 y 20 segundos de búsqueda. Anota los kilómetros y las citas incumplidas de cada fila.</span></li><li><span>Corre la segunda con seis técnicos, y la tercera para ver la ruta de cada uno con su hora de llegada a cada casa.</span></li></ol><p><b>Qué observar:</b> con cuatro técnicos, más tiempo de búsqueda baja un poco los kilómetros (de unos 30,1 a 29,5), pero las cinco citas incumplidas no se mueven: no es un problema de búsqueda, es que cuatro personas no alcanzan para treinta visitas con esas ventanas. Con seis técnicos no queda ninguna afuera, aunque se manejan más kilómetros, porque cada camioneta suma su ida y vuelta a la central Norte. Esa es la idea del capítulo en números: el solver prefiere manejar más antes que incumplir una cita, y cuando ni así le alcanza, lo que falta es gente, no tiempo de cálculo.</p></div></section>
+<section><h2>Distancias reales: la matriz de tiempos</h2><div class="prose"><p>Hasta aquí hablamos de «la distancia de una casa a otra» como si fuera obvia. No lo es. La línea recta entre dos puntos del mapa no sirve: los autos no atraviesan manzanas, las calles tienen sentido único, hay que estacionar y a las 8 de la mañana el tránsito no es el de las 11.</p><p>Lo que usa el solver es una <b>matriz de tiempos</b> (<i>time matrix</i>): una tabla con una fila y una columna por cada lugar (la central, cada casa) y, en cada celda, cuántos minutos se tarda de la fila a la columna. Con treinta visitas y la central son 31 × 31 = 961 celdas.</p></div><figure class="fig fig-esquema" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:760px" role="img" aria-label="De la línea recta a la matriz de tiempos. A la izquierda, dos casas de Las Acacias en manzanas distintas: la línea recta entre ellas mide 300 metros, pero por las calles el camino mide 435 metros porque hay que rodear la manzana; con 20 kilómetros por hora y 3 minutos para estacionar son unos 4,3 minutos. A la derecha, una matriz de cuatro por cuatro con la central y las casas 14, 54 y 120 y los minutos de cada lugar a cada otro. Dos celdas resaltadas muestran que no es simétrica: de la casa 54 a la 120 se tarda 5 minutos y de la 120 a la 54, 7, por una calle de sentido único. Abajo, la celda de la central a la casa 14 en dos horas: 12 minutos a las 11:00 y 18 a las 8:00 con tránsito.">
+  
+  <rect x="20" y="20" width="400" height="300" rx="12" class="caja"/>
+  <text x="36" y="46" class="t t-b">Línea recta y camino real</text>
+  <rect x="60" y="80" width="140" height="70" rx="3" class="caja" style="fill:var(--paper)"/>
+  <rect x="230" y="80" width="140" height="70" rx="3" class="caja" style="fill:var(--paper)"/>
+  <rect x="60" y="180" width="140" height="70" rx="3" class="caja" style="fill:var(--paper)"/>
+  <rect x="230" y="180" width="140" height="70" rx="3" class="caja" style="fill:var(--paper)"/>
+  <circle cx="90" cy="92" r="8" class="c-apl"/><text x="90" y="72" text-anchor="middle" class="t t-s t-b">A</text>
+  <circle cx="340" cy="238" r="8" class="c-enl"/><text x="340" y="272" text-anchor="middle" class="t t-s t-b">B</text>
+  <line x1="90" y1="92" x2="340" y2="238" class="ln" style="stroke-width:1.6;stroke-dasharray:5 4"/>
+  <text x="104" y="204" class="t t-s t-m">en línea recta</text><text x="104" y="220" class="t t-s t-m">300 m</text>
+  <path d="M90 92V165H340V238" class="ln s-enl" style="stroke-width:3;fill:none"/>
+  <text x="250" y="160" class="t t-s t-b k-enl">por las calles: 435 m</text>
+  <text x="36" y="296" class="t t-s">435 m a 20 km/h ≈ 1,3 min + 3 min para estacionar</text>
+  <text x="36" y="312" class="t t-s t-b">≈ 4,3 minutos de A a B</text>
+
+  
+  <rect x="450" y="20" width="490" height="300" rx="12" class="caja"/>
+  <text x="466" y="46" class="t t-b">Matriz de tiempos (minutos)</text>
+  <text x="466" y="64" class="t t-s t-m">fila: desde · columna: hasta</text>
+  <g class="t t-s t-b">
+    <text x="620" y="96" text-anchor="middle">central</text><text x="710" y="96" text-anchor="middle">casa 14</text><text x="800" y="96" text-anchor="middle">casa 54</text><text x="890" y="96" text-anchor="middle">casa 120</text>
+    <text x="480" y="134">central</text><text x="480" y="184">casa 14</text><text x="480" y="234">casa 54</text><text x="480" y="284">casa 120</text>
+  </g>
+  <rect x="755" y="258" width="90" height="40" rx="4" class="c-fis"/>
+  <rect x="845" y="208" width="90" height="40" rx="4" class="c-enl"/>
+  <g class="t t-mono" text-anchor="middle">
+    <text x="620" y="134" class="t-m">—</text><text x="710" y="134">12</text><text x="800" y="134">11</text><text x="890" y="134">13</text>
+    <text x="620" y="184">12</text><text x="710" y="184" class="t-m">—</text><text x="800" y="184">5</text><text x="890" y="184">7</text>
+    <text x="620" y="234">11</text><text x="710" y="234">5</text><text x="800" y="234" class="t-m">—</text><text x="890" y="234" class="t-b">5</text>
+    <text x="620" y="284">13</text><text x="710" y="284">7</text><text x="800" y="284" class="t-b">7</text><text x="890" y="284" class="t-m">—</text>
+  </g>
+  <text x="466" y="312" class="t t-s">54 → 120: 5 min · 120 → 54: 7 min (calle de sentido único)</text>
+
+  
+  <rect x="20" y="340" width="920" height="64" rx="12" class="caja"/>
+  <text x="36" y="366" class="t t-s t-b">La misma celda según la hora: central → casa 14</text>
+  <rect x="380" y="354" width="120" height="18" rx="3" class="c-enl"/><text x="510" y="368" class="t t-s">11:00 · 12 min</text>
+  <rect x="380" y="378" width="180" height="18" rx="3" class="c-fis"/><text x="570" y="392" class="t t-s">8:00, con tránsito · 18 min</text>
+  <text x="36" y="390" class="t t-s t-m">una matriz sin hora hace rutas de mañana imposibles</text>
+</svg></div><figcaption><b>De la línea recta a la matriz de tiempos.</b> A la izquierda, dos casas de Las Acacias, A y B, en manzanas distintas: la línea recta entre ellas mide 300 m, pero por las calles el camino tiene 435 m porque hay que rodear la manzana; con 20 km/h y 3 minutos para estacionar, son unos 4,3 minutos. A la derecha, una matriz de 4 × 4 (la central y las casas 14, 54 y 120) con los minutos de cada lugar a cada otro. Dos celdas resaltadas muestran que la matriz no es simétrica: de la casa 54 a la 120 se tarda 5 minutos y de la 120 a la 54, 7, por una calle de sentido único. Abajo, dos versiones de la misma celda de la central a la casa 14: 12 minutos a las 11:00 y 18 a las 8:00, con tránsito.</figcaption></figure><div class="prose"><p>¿De dónde sale la matriz? De un <b>motor de ruteo</b> (<i>routing engine</i>), un programa que conoce el mapa de calles y calcula el camino más corto entre dos puntos. Hay servicios comerciales, como las API de rutas de Google Maps, HERE o Mapbox, que además conocen el tránsito según la hora; y hay motores abiertos que corren con el mapa libre de <b>OpenStreetMap</b>, como OSRM, Valhalla o GraphHopper. Un FSM pide la matriz cada mañana para las visitas del día, y la pide de nuevo cuando el plan cambia.</p><p>Tres detalles que separan una ruta de papel de una que funciona:</p><ul><li><b>El tiempo de estacionar y caminar.</b> De la camioneta a la puerta, con la escalera y la caja de herramientas, se van dos o tres minutos que el mapa no ve. Se suman a cada visita.</li><li><b>La hora del día.</b> La misma calle tarda el doble a las 8:00 que a las 11:00. Una matriz que no lo sabe pone las primeras visitas demasiado cerca unas de otras.</li><li><b>La asimetría.</b> Ir de A a B no siempre tarda lo mismo que de B a A: calles de un solo sentido, retornos, cruces sin giro a la izquierda.</li></ul></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mira la diferencia entre línea recta y camino real</h3></div><p>Vas a usar el planificador de rutas de OpenStreetMap, gratuito y sin registro, para comparar la distancia en línea recta con la distancia por las calles en tu propio barrio.</p><ol class="steps"><li><span>Abre <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">openstreetmap.org</a> y busca tu barrio.</span></li><li><span>Toca el ícono de indicaciones (las flechas junto a la caja de búsqueda). Elige dos puntos cercanos, separados por un par de manzanas, y el medio «Coche».</span></li><li><span>Anota la distancia y el tiempo que propone. Cambia el motor de ruteo en la lista (OSRM, GraphHopper, Valhalla) y compara.</span></li><li><span>Invierte el origen y el destino con el botón de las flechas y mira si cambia.</span></li><li><span>Con la herramienta de medir distancias (clic derecho sobre el mapa, «Medir distancia»), mide la línea recta entre los mismos dos puntos.</span></li></ol><p><b>Qué observar:</b> el camino por las calles es casi siempre bastante más largo que la línea recta, y a veces la ida y la vuelta no miden lo mismo por las calles de sentido único. Los distintos motores pueden dar tiempos distintos porque cada uno supone velocidades diferentes. Nada de esto conoce el tránsito de ese momento: es la diferencia entre una matriz «de mapa» y una que sabe la hora.</p></div></section>
+<section><h2>Restricciones de la vida real</h2><div class="prose"><p>El problema de los libros tiene visitas y distancias. El de la calle tiene, además, todo esto, y cada cosa es una <b>restricción</b> (<i>constraint</i>) más para el solver:</p><ul><li><b>Ventanas de cita.</b> La más importante. Una ventana angosta le da al cliente certeza y le quita al solver libertad. El costo se ve claro en el laboratorio de abajo.</li><li><b>El almuerzo.</b> Una pausa de una hora entre las 12:00 y las 14:00, en la que el técnico no está en ninguna casa. Para el solver, es una «visita» sin lugar fijo que dura una hora y tiene ventana.</li><li><b>Habilidades.</b> No todas las visitas las puede hacer cualquiera. Raúl solo hace reparaciones y retiros; la reparación de un empalme pide equipo de fusión. El solver no puede darle a un técnico una visita que no sabe hacer. Este filtro lo hace primero la asignación (<a href="05-asignacion-y-despacho.html">capítulo 5</a>); el solver lo respeta.</li><li><b>Volver a la bodega por material.</b> Si una camioneta lleva cuatro ONT y el técnico tiene seis instalaciones, en algún momento tiene que pasar por la bodega. El solver puede modelarlo como una <b>capacidad</b> (<i>capacity</i>) de la camioneta, que se repone en una parada. El stock de la camioneta es tema del <a href="09-inventario-en-campo.html">capítulo 9</a>.</li><li><b>Prioridades.</b> Una reparación de un cliente empresa con contrato de cuatro horas pesa más que una instalación que puede pasar a mañana. Se modela con penalizaciones distintas por no atender cada visita.</li><li><b>El cliente que solo puede de tarde.</b> La clienta de la casa 190 tiene ventana de 15:00 a 18:00 aunque viva al lado de la primera visita. La ruta más corta pasaría por su puerta a las 9:30; la que sirve vuelve a las 15:00.</li></ul><p>Cada restricción hace la ruta más larga que la del problema de los libros, y eso está bien: el objetivo no es manejar poco, es <b>cumplir las citas manejando lo menos posible</b>.</p></div><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Ventanas que aprietan</h3></div><p class="hint">Treinta visitas de un día en Las Acacias, con sus duraciones. Angosta las ventanas de cita de cuatro horas a una y mira cuántos técnicos hacen falta para cumplirlas todas, cuánto tiempo pasan esperando en las puertas y cuánto manejan. Prueba también qué pasa si las instalaciones duran media hora más.</p><style>
+[id="06-lab-2"] svg{width:100%;height:auto;min-width:540px;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="06-lab-2"] .f6b-tx{fill:var(--muted);font-size:11px}
+[id="06-lab-2"] .f6b-tn{fill:var(--ink);font:700 11px var(--f-display)}
+[id="06-lab-2"] .f6b-eje{stroke:var(--line);stroke-width:1}
+[id="06-lab-2"] .f6b-g{stroke:var(--grid);stroke-width:1}
+[id="06-lab-2"] .f6b-ins{fill:var(--accent)}
+[id="06-lab-2"] .f6b-rep{fill:var(--c-tra)}
+[id="06-lab-2"] .f6b-ret{fill:var(--c-enl)}
+[id="06-lab-2"] .f6b-via{fill:var(--c-fis)}
+[id="06-lab-2"] .f6b-esp{fill:var(--warm);opacity:.75}
+[id="06-lab-2"] .f6b-ven{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2}
+</style>
+<div class="ctls">
+  <label class="ctl">Ancho de la ventana de cita <output id="f6b-wv">3 h</output><input type="range" id="f6b-w" min="1" max="4" step="0.5" value="3" aria-label="Ancho de la ventana de cita en horas"></label>
+  <label class="ctl">Duración de una instalación <output id="f6b-dv">90 min</output><input type="range" id="f6b-d" min="60" max="150" step="15" value="90" aria-label="Duración de una instalación en minutos"></label>
+</div>
+<div class="btns" style="margin:8px 0"><button type="button" id="f6b-otro">Otro día (otras casas y otras horas)</button></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f6b-svg" viewBox="0 0 600 300" role="img" aria-label="Agenda de cada técnico del día, de 9 a 18 horas, con visitas, viajes y esperas"></svg></div>
+<div class="legend" style="margin-top:6px"><span><i style="background:var(--accent)"></i>instalación</span><span><i style="background:var(--c-tra)"></i>reparación</span><span><i style="background:var(--c-enl)"></i>retiro</span><span><i style="background:var(--c-fis)"></i>viaje</span><span><i style="background:var(--warm)"></i>espera en la puerta</span></div>
+<div class="readout texto" id="f6b-out" aria-live="polite" style="margin-top:8px"></div>
+<p class="hint">Treinta visitas (20 instalaciones, 8 reparaciones de 45 min y 2 retiros de 20 min, las duraciones del código de ejemplo) en las 32 manzanas de Las Acacias. Cada cliente tiene una hora preferida y la ventana se centra en ella; el técnico tiene que llegar dentro de la ventana y terminar antes de las 18:00. Las rutas se arman por inserción, como en el capítulo; para simplificar, sin almuerzo y saliendo todos a las 9:00 desde la entrada del barrio.</p></div></section>
+<section><h2>Rehacer la ruta durante el día y calcular la hora de llegada</h2><div class="prose"><p>El plan de las 8:30 es el mejor que se pudo hacer con lo que se sabía a las 8:30. A las 10:00 ya cambió algo: una instalación se alargó cuarenta minutos, un cliente no estaba, entró una reparación urgente. El FSM tiene dos formas de reaccionar:</p><p><b>Reoptimizar.</b> Volver a correr el solver con lo que queda del día: las visitas que faltan, la posición actual de cada técnico, las citas ya confirmadas. Es poderoso, pero tiene un costo humano: si cada media hora la app le cambia el orden al técnico, el técnico deja de creerle. Por eso los despachos fijan reglas: la visita en curso y la siguiente no se mueven; solo se reoptimiza cuando el atraso supera cierto umbral o cuando entra algo nuevo.</p><p><b>Insertar.</b> Cuando entra una urgencia, en lugar de rehacer todo, se busca el técnico y el lugar de su ruta donde la urgencia cabe con menos daño, con la misma heurística de inserción de arriba. Es lo que el <a href="05-asignacion-y-despacho.html">capítulo 5</a> llama despacho dinámico.</p></div><figure class="fig fig-flujo" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 520" style="min-width:760px" role="img" aria-label="Flujo para rehacer la ruta y avisar la hora. Participantes: la app de Jorge, el FSM, el motor de ruteo, el solver y el CRM. Uno, la app manda terminé la casa 54 con hora y posición, 40 minutos tarde. Dos, el FSM detecta que el atraso supera el umbral de 30 minutos. Tres, pide al motor de ruteo los tiempos desde la posición de Jorge y cuatro, recibe la matriz. Cinco, pide al solver reordenar lo que falta con la siguiente visita fija y seis, recibe la ruta nueva con las horas estimadas. Siete, el FSM manda la ruta a la app y ocho, publica las horas nuevas; el CRM avisa a los clientes cuya hora cambió más de quince minutos.">
+  <defs>
+    <marker id="f65-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f65-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--d-sis)"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="20" y="16" width="130" height="50" rx="9" class="d-casa"/><text x="85" y="38" text-anchor="middle" class="t-b">App de Jorge</text><text x="85" y="55" text-anchor="middle" class="t-m">posición y eventos</text>
+    <rect x="180" y="16" width="130" height="50" rx="9" class="d-sis"/><text x="245" y="38" text-anchor="middle" class="t-b">FSM</text><text x="245" y="55" text-anchor="middle" class="t-m">decide cuándo</text>
+    <rect x="340" y="16" width="130" height="50" rx="9" class="d-sis"/><text x="405" y="38" text-anchor="middle" class="t-b">Motor de ruteo</text><text x="405" y="55" text-anchor="middle" class="t-m">mapa y tránsito</text>
+    <rect x="500" y="16" width="130" height="50" rx="9" class="d-sis"/><text x="565" y="38" text-anchor="middle" class="t-b">Solver</text><text x="565" y="55" text-anchor="middle" class="t-m">ordena visitas</text>
+    <rect x="660" y="16" width="130" height="50" rx="9" class="d-sis"/><text x="725" y="38" text-anchor="middle" class="t-b">CRM</text><text x="725" y="55" text-anchor="middle" class="t-m">avisa al cliente</text>
+  </g>
+  <line x1="85" y1="66" x2="85" y2="480" class="vida"/><line x1="245" y1="66" x2="245" y2="480" class="vida"/><line x1="405" y1="66" x2="405" y2="480" class="vida"/>
+  <line x1="565" y1="66" x2="565" y2="480" class="vida"/><line x1="725" y1="66" x2="725" y2="480" class="vida"/>
+  <g class="t t-s">
+    <line x1="85" y1="108" x2="243" y2="110" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f65-a)"/>
+    <text x="93" y="100">① terminé la casa 54</text>
+    <text x="93" y="126" class="t-m">11:10 · 40 min tarde</text>
+    <path d="M245 146h36v24h-34" class="ln" style="stroke-width:2;fill:none;stroke:var(--d-sis)" marker-end="url(#f65-s)"/>
+    <text x="288" y="162">② atraso &gt; 30 min: recalcular</text>
+    <line x1="245" y1="204" x2="403" y2="206" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f65-s)"/>
+    <text x="253" y="196">③ tiempos desde aquí</text>
+    <line x1="405" y1="236" x2="247" y2="238" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#f65-s)"/>
+    <text x="270" y="256">④ matriz (con la hora)</text>
+    <line x1="245" y1="290" x2="563" y2="292" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f65-s)"/>
+    <text x="253" y="282">⑤ reordenar lo que falta · la siguiente visita queda fija</text>
+    <line x1="565" y1="324" x2="247" y2="326" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#f65-s)"/>
+    <text x="300" y="344">⑥ ruta nueva con horas estimadas</text>
+    <line x1="245" y1="384" x2="87" y2="386" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f65-a)"/>
+    <text x="95" y="376">⑦ ruta nueva</text>
+    <line x1="245" y1="430" x2="723" y2="432" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f65-s)"/>
+    <text x="253" y="422">⑧ horas nuevas · el CRM avisa solo si cambian más de 15 min</text>
+  </g>
+  <g class="t t-xs t-b">
+    <path d="M840 90v90" class="ln s-apl" style="stroke-width:3"/><text x="850" y="130" class="k-apl">DETECTAR</text><text x="850" y="144" class="t-m">con cada evento</text>
+    <path d="M840 196v150" class="ln" style="stroke-width:3;stroke:var(--d-sis)"/><text x="850" y="266" class="k-sis">RECALCULAR</text><text x="850" y="280" class="t-m">segundos</text>
+    <path d="M840 366v80" class="ln s-apl" style="stroke-width:3"/><text x="850" y="402" class="k-apl">AVISAR</text><text x="850" y="416" class="t-m">técnico y cliente</text>
+  </g>
+  <text x="480" y="506" text-anchor="middle" class="t t-s t-m">La hora estimada que ve el cliente es tan buena como la ruta y la matriz de las que sale.</text>
+</svg></div><figcaption><b>Rehacer la ruta y avisar la hora.</b> Cinco participantes: la app de Jorge, el FSM, el motor de ruteo, el solver y el CRM. ① La app manda «terminé la casa 54» con la hora y la posición: 40 minutos más tarde de lo previsto. ② El FSM detecta que el atraso supera el umbral de 30 minutos. ③ Pide al motor de ruteo los tiempos actualizados desde la posición de Jorge y ④ recibe la matriz. ⑤ Le pide al solver que reordene lo que falta, con la siguiente visita fija, y ⑥ recibe la ruta nueva con las horas estimadas. ⑦ El FSM manda la ruta a la app y ⑧ publica las horas nuevas; el CRM avisa a los clientes cuya hora cambió más de quince minutos. A la derecha, las fases: detectar, recalcular y avisar.</figcaption></figure><div class="prose"><p>La <b>hora estimada de llegada</b> (<i>estimated time of arrival</i>, <b>ETA</b>) que ve el cliente sale de esa misma ruta: la hora de fin de la visita anterior más el tiempo de viaje de la matriz. Por eso es tan buena como la ruta. Si la matriz no conoce el tránsito, la ETA de la mañana es optimista; si la duración de las instalaciones está mal estimada, todas las ETA de la tarde se corren. Los operadores que dan ETA confiables recalculan con cada evento de la app (salida, llegada, cierre) y solo avisan al cliente cuando el cambio es grande, para no mandarle diez mensajes. El aviso «el técnico va en camino» lo manda el CRM con la hora que le pasa el FSM (<a href="16-integraciones.html">capítulo 16</a>).</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región incorporó un optimizador de rutas y, en las primeras semanas, los kilómetros por técnico bajaron mucho, pero las citas incumplidas subieron. Al revisar, encontraron dos causas. La matriz usaba velocidades de mapa sin tránsito, así que las rutas de la mañana eran imposibles. Y la duración de las instalaciones estaba cargada con el promedio de técnicos con experiencia, cuando la mitad de las cuadrillas eran nuevas. Corrigieron las dos cosas: una matriz con tiempos según la hora y duraciones por técnico, aprendidas de los cierres de los últimos meses. Las citas cumplidas volvieron a subir, y los kilómetros quedaron un poco por encima de los de la primera semana. La lección: un optimizador minimiza lo que le pides con los datos que le das; si los datos mienten, la ruta óptima también.</p></div><div class="ml"><b>En la práctica</b><p>Si atiendes clientes, la hora estimada que ves en el CRM no es un número que alguien escribió: es el resultado de una ruta, y se mueve cuando la ruta se mueve. Antes de prometer «el técnico llega a las 11», mira si la ruta ya se recalculó y cuántas visitas tiene el técnico antes. Y si trabajas en despacho, desconfía de una ruta que se ve perfecta en el mapa a las 7:30: pregúntate si la matriz sabe que a las 8:00 hay tránsito y si las duraciones son las de los técnicos que salen hoy.</p></div><div class="prose"><p>Jorge empieza su día con doce visitas en un orden que ningún humano habría calculado de memoria, y lo termina con once en un orden distinto, porque una reparación se alargó y una cita se cayó. Las dos rutas fueron óptimas para lo que se sabía en su momento. La idea del capítulo es esta: <b>las rutas se optimizan con restricciones reales y se recalculan durante el día; la mejor ruta es la que cumple las citas, no la más corta.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre el problema del viajante y el ruteo de vehículos con ventanas de tiempo?</summary><p>El viajante es una sola persona que ordena sus visitas para recorrer la menor distancia. El ruteo con ventanas reparte las visitas entre varios vehículos, decide el orden de cada uno y exige llegar a cada casa dentro de su franja horaria.</p></details><details><summary>¿Cuántos órdenes posibles hay para visitar cinco casas?</summary><p>5! = 1 × 2 × 3 × 4 × 5 = 120.</p></details><details><summary>¿Por qué un programa de rutas puede dar una ruta mejor si lo dejas pensar diez segundos en lugar de uno?</summary><p>Porque construye una solución inicial con una heurística y después la mejora con búsqueda local y metaheurísticas mientras tenga tiempo; con más tiempo explora más cambios y escapa de más óptimos locales.</p></details><details><summary>¿Qué hace el 2-opt?</summary><p>Toma dos tramos de la ruta que se cruzan y los descruza invirtiendo el orden de las visitas entre ellos. La ruta sin cruce casi siempre es más corta.</p></details><details><summary>¿Por qué la matriz de tiempos no puede ser la distancia en línea recta?</summary><p>Porque los vehículos van por las calles: rodean manzanas, respetan sentidos únicos, estacionan y sufren el tránsito según la hora. La línea recta subestima el tiempo y hace rutas imposibles.</p></details><details><summary>Angostar las ventanas de cita de tres horas a una, ¿qué le cuesta al operador?</summary><p>Más técnicos o menos visitas por técnico: con ventanas angostas los técnicos esperan en las puertas y el solver tiene menos libertad para ordenar, así que hace falta más gente para cumplir las mismas citas.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué significa que un problema sea NP-difícil y qué es la pregunta «P contra NP», uno de los problemas abiertos más famosos de la matemática?<small>Pista: busca «P versus NP problemas del milenio».</small></li><li>¿Cómo funciona el algoritmo de Dijkstra, que usan los motores de ruteo para encontrar el camino más corto en un mapa de calles?<small>Pista: busca «algoritmo de Dijkstra camino más corto».</small></li><li>¿Qué es el método de ahorros de Clarke y Wright y por qué se sigue usando desde 1964 para repartir visitas entre vehículos?<small>Pista: busca «Clarke Wright savings algorithm».</small></li><li>¿Cómo estiman las aplicaciones de mapas el tránsito de una calle en tiempo real con los teléfonos de los conductores?<small>Pista: busca «estimación de tráfico datos de teléfonos móviles».</small></li><li>¿Qué es el recocido simulado y de dónde viene su nombre?<small>Pista: busca «recocido simulado metalurgia algoritmo».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://developers.google.com/optimization/routing/vrp" target="_blank" rel="noopener">Problemas de ruteo de vehículos con OR-Tools (Google, inglés) <small>referencia</small></a><a class="vid" href="https://developers.google.com/optimization/routing/vrptw" target="_blank" rel="noopener">Ventanas de tiempo en OR-Tools (Google, inglés) <small>referencia</small></a><a class="vid" href="https://www.math.uwaterloo.ca/tsp/" target="_blank" rel="noopener">El problema del viajante, en la Universidad de Waterloo (inglés) <small>lectura</small></a><a class="vid" href="https://www.openstreetmap.org/directions" target="_blank" rel="noopener">Planificador de rutas de OpenStreetMap <small>herramienta</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">La fuerza de trabajo en campo, capítulo 9 de «OSS» <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const R=document.querySelector('[id="06-lab-1"]');
+  // geometría del código de ejemplo: 4 filas x 8 columnas, manzana 120x60 m, calle 15 m
+  const AM=120,HM=60,CA=15,FI=4,CO=8,ALTO=FI*(HM+CA)+CA;
+  function xyMz(m){const f=Math.floor((m-1)/CO),c=(m-1)%CO;return [c*(AM+CA)+CA,(FI-1-f)*(HM+CA)+CA];}
+  function xyCasa(n){const m=Math.floor((n-1)/16)+1,[x0,y0]=xyMz(m),i=(n-1)%16,lado=Math.floor(i/8),k=i%8;return [x0+7.5+k*15,lado===0?y0+HM-7.5:y0+7.5];}
+  const S=0.5, OX=26, OY=40;
+  const sx=x=>OX+x*S, sy=y=>OY+(ALTO-y)*S;
+  const CASAS=[14,30,54,77,101,120,141,170,190,199,214,229];
+  const ENT=[540,ALTO];
+  const P=[ENT].concat(CASAS.map(xyCasa));
+  const N=P.length;
+  const D=P.map(a=>P.map(b=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])));
+  const largo=r=>{let s=0,prev=0;r.forEach(i=>{s+=D[prev][i];prev=i;});return s+D[prev][0];};
+  const mins=m=>m/(20000/60)+3*CASAS.length;
+  // vecino más cercano
+  function vecino(){const r=[],usado=new Set();let cur=0;while(r.length<CASAS.length){let b=-1,bd=1e9;for(let i=1;i<N;i++)if(!usado.has(i)&&D[cur][i]<bd){bd=D[cur][i];b=i;}r.push(b);usado.add(b);cur=b;}return r;}
+  // óptima exacta con programación dinámica (Held-Karp)
+  function optima(){
+    const n=N-1,F=1<<n,dp=new Float64Array(F*n).fill(Infinity),pa=new Int8Array(F*n).fill(-1);
+    for(let j=0;j<n;j++)dp[(1<<j)*n+j]=D[0][j+1];
+    for(let m=1;m<F;m++)for(let j=0;j<n;j++){if(!(m&(1<<j)))continue;const v=dp[m*n+j];if(v===Infinity)continue;
+      for(let k=0;k<n;k++){if(m&(1<<k))continue;const m2=m|(1<<k),w=v+D[j+1][k+1];if(w<dp[m2*n+k]){dp[m2*n+k]=w;pa[m2*n+k]=j;}}}
+    let best=Infinity,bj=0;for(let j=0;j<n;j++){const w=dp[(F-1)*n+j]+D[j+1][0];if(w<best){best=w;bj=j;}}
+    const r=[];let m=F-1,j=bj;while(j>=0){r.push(j+1);const pj=pa[m*n+j];m&=~(1<<j);j=pj;}
+    return r.reverse();
+  }
+  const LL=[170,14,229,77,199,30,141,54,214,101,190,120].map(c=>CASAS.indexOf(c)+1);
+  const NN=vecino(), OP=optima();
+  let tu=[], ver={ll:false,nn:false,op:false};
+  function seg(a,b){return [P[a],P[b]];}
+  function cruza(p1,p2,p3,p4){
+    const d=(a,b,c)=>(c[0]-a[0])*(b[1]-a[1])-(b[0]-a[0])*(c[1]-a[1]);
+    const d1=d(p3,p4,p1),d2=d(p3,p4,p2),d3=d(p1,p2,p3),d4=d(p1,p2,p4);
+    return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));
+  }
+  function cruces(r,cerrar){const pts=[0].concat(r);if(cerrar)pts.push(0);const out=[];
+    for(let i=0;i<pts.length-1;i++)for(let j=i+2;j<pts.length-1;j++){if(i===0&&j===pts.length-2&&cerrar)continue;
+      const a=P[pts[i]],b=P[pts[i+1]],c=P[pts[j]],e=P[pts[j+1]];if(cruza(a,b,c,e)){out.push([a,b,c,e]);}}
+    return out;}
+  function camino(r,cls,cerrar){const pts=[0].concat(r);if(cerrar)pts.push(0);return '<polyline class="f6a-r '+cls+'" points="'+pts.map(i=>sx(P[i][0])+','+sy(P[i][1])).join(' ')+'"/>';}
+  function interseccion(a,b,c,e){const x1=a[0],y1=a[1],x2=b[0],y2=b[1],x3=c[0],y3=c[1],x4=e[0],y4=e[1];const den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/den;return [x1+t*(x2-x1),y1+t*(y2-y1)];}
+  function pintar(){
+    let h='';
+    for(let m=1;m<=32;m++){const [x,y]=xyMz(m);h+='<rect x="'+sx(x)+'" y="'+sy(y+HM)+'" width="'+AM*S+'" height="'+HM*S+'" rx="2" class="f6a-mz'+(m>16?' sur':'')+'"/>';}
+    h+='<text x="'+sx(0)+'" y="'+(sy(0)+14)+'" class="f6a-tx">zona sur (ACA-2), de otros técnicos</text><text x="'+sx(0)+'" y="'+(OY-24)+'" class="f6a-tx">zona norte (ACA-1): las 12 visitas de Jorge</text>';
+    h+='<path d="M'+sx(ENT[0])+' '+(sy(ENT[1])-22)+'v14" stroke="var(--ink)" stroke-width="2"/><polygon points="'+(sx(ENT[0])-5)+','+(sy(ENT[1])-10)+' '+(sx(ENT[0])+5)+','+(sy(ENT[1])-10)+' '+sx(ENT[0])+','+(sy(ENT[1])-3)+'" class="f6a-ent"/><text x="'+(sx(ENT[0])+8)+'" y="'+(sy(ENT[1])-14)+'" class="f6a-tx">entrada: desde la central Norte (3 km)</text>';
+    if(ver.ll)h+=camino(LL,'ll',true);
+    if(ver.nn)h+=camino(NN,'nn',true);
+    if(ver.op)h+=camino(OP,'op',true);
+    if(tu.length)h+=camino(tu,'tu',tu.length===CASAS.length);
+    cruces(tu,tu.length===CASAS.length).forEach(c=>{const p=interseccion(...c);h+='<circle cx="'+sx(p[0])+'" cy="'+sy(p[1])+'" r="5" class="f6a-x"/>';});
+    CASAS.forEach((c,k)=>{const [x,y]=P[k+1],sel=tu.indexOf(k+1);h+='<g class="f6a-c'+(sel>=0?' sel':'')+'" tabindex="0" role="button" data-i="'+(k+1)+'" aria-label="Casa '+c+(sel>=0?', paso '+(sel+1):'')+'"><circle cx="'+sx(x)+'" cy="'+sy(y)+'" r="11.5"/><text x="'+sx(x)+'" y="'+(sy(y)+3)+'" text-anchor="middle">'+(sel>=0?sel+1:c)+'</text></g>';});
+    $('#f6a-svg').innerHTML=h;
+    $('#f6a-svg').querySelectorAll('.f6a-c').forEach(g=>{const f=()=>{const i=+g.dataset.i;if(tu.includes(i))return;tu.push(i);pintar();const n=$('#f6a-svg').querySelector('[data-i="'+i+'"]');if(n)n.focus();};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+    R.querySelectorAll('[data-ver]').forEach(b=>b.setAttribute('aria-pressed',String(ver[b.dataset.ver])));
+    const fila=(n,r,ok)=>{if(!ok)return '<tr><td>'+n+'</td><td colspan="3">'+(tu.length?'faltan '+(CASAS.length-tu.length)+' casas':'toca las casas en el mapa')+'</td></tr>';const m=largo(r);return '<tr><td>'+n+'</td><td>'+Math.round(m).toLocaleString('es')+'</td><td>'+Math.round(mins(m))+'</td><td>'+cruces(r,true).length+'</td></tr>';};
+    $('#f6a-tb').innerHTML=fila('Tu ruta',tu,tu.length===CASAS.length)+fila('Orden de llegada',LL,true)+fila('Vecino más cercano',NN,true)+fila('Óptima',OP,true);
+    const mo=largo(OP),mn=largo(NN),ml=largo(LL);
+    let o='<span class="big">Doce visitas: '+(479001600).toLocaleString('es')+' órdenes posibles</span>';
+    o+='<span>El vecino más cercano maneja '+Math.round((mn/mo-1)*100)+' % más que la óptima; el orden de llegada, '+Math.round((ml/mo-1)*100)+' % más.</span>';
+    if(tu.length===CASAS.length){const mt=largo(tu),cr=cruces(tu,true).length;o+='<span class="'+(mt<=mo+1?'ok':'warn')+'">Tu ruta: '+Math.round(mt).toLocaleString('es')+' m, '+(mt<=mo+1?'igual a la óptima. ¡Bien!':Math.round((mt/mo-1)*100)+' % más que la óptima ('+Math.round(mt-mo)+' m de más).')+(cr?' Tiene '+cr+' cruce'+(cr>1?'s':'')+' (puntos rojos): el 2-opt los descruzaría invirtiendo el tramo entre ellos.':'')+'</span>';}
+    o+='<span>En minutos la diferencia es chica porque Las Acacias mide un kilómetro de punta a punta; en una zona de diez kilómetros, el mismo porcentaje es una hora de calle por técnico.</span>';
+    $('#f6a-out').innerHTML=o;
+  }
+  R.querySelectorAll('[data-ver]').forEach(b=>b.addEventListener('click',()=>{ver[b.dataset.ver]=!ver[b.dataset.ver];pintar();}));
+  $('#f6a-des').addEventListener('click',()=>{tu.pop();pintar();});
+  $('#f6a-bor').addEventListener('click',()=>{tu=[];pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const AM=120,HM=60,CA=15,FI=4,CO=8,ALTO=FI*(HM+CA)+CA;
+  function xyMz(m){const f=Math.floor((m-1)/CO),c=(m-1)%CO;return [c*(AM+CA)+CA,(FI-1-f)*(HM+CA)+CA];}
+  function xyCasa(n){const m=Math.floor((n-1)/16)+1,[x0,y0]=xyMz(m),i=(n-1)%16,lado=Math.floor(i/8),k=i%8;return [x0+7.5+k*15,lado===0?y0+HM-7.5:y0+7.5];}
+  const ENT=[540,ALTO];
+  const viaje=(a,b)=>{const m=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);return m<1?0:m/(20000/60)+3;};
+  let semilla=7;
+  function azar(){semilla=(semilla*16807)%2147483647;return (semilla-1)/2147483646;}
+  let base=[];
+  function generar(){
+    const usadas=new Set();base=[];
+    const tipos=[].concat(Array(20).fill('ins'),Array(8).fill('rep'),Array(2).fill('ret'));
+    tipos.forEach(t=>{let c;do{c=1+Math.floor(azar()*512);}while(usadas.has(c));usadas.add(c);
+      const pref=9.5+azar()*7.5; base.push({casa:c,xy:xyCasa(c),t:t,pref:pref});});
+  }
+  function armar(w,dIns){
+    const dur=t=>t==='ins'?dIns:t==='rep'?45:20;
+    const V=base.map(v=>{const tope=(1080-dur(v.t)-10)/60;let s=Math.max(9,Math.min(v.pref-w/2,tope-w));let e=Math.min(s+w,tope);return Object.assign({},v,{d:dur(v.t),a:s*60,b:e*60});});
+    // simular una ruta: devuelve null si no es factible, o {fin, km, espera, pasos}
+    function sim(r){let t=540,pos=ENT,km=0,esp=0,pasos=[];
+      for(const v of r){const tv=viaje(pos,v.xy);km+=Math.abs(pos[0]-v.xy[0])+Math.abs(pos[1]-v.xy[1]);let lleg=t+tv;if(lleg>v.b+1e-9)return null;let ini=Math.max(lleg,v.a);esp+=ini-lleg;pasos.push({v:v,sal:t,lleg:lleg,ini:ini,fin:ini+v.d});t=ini+v.d;pos=v.xy;}
+      const tv=viaje(pos,ENT);if(t+tv>1080+1e-9)return null;km+=Math.abs(pos[0]-ENT[0])+Math.abs(pos[1]-ENT[1]);return {fin:t+tv,km:km,esp:esp,pasos:pasos,costo:t+tv-540};}
+    function insertar(orden){const rutas=[];
+      orden.forEach(v=>{let mejor=null;
+        rutas.forEach((r,ri)=>{const c0=sim(r).costo;for(let p=0;p<=r.length;p++){const r2=r.slice(0,p).concat([v],r.slice(p));const s=sim(r2);if(s){const dc=s.costo-c0;if(!mejor||dc<mejor.dc)mejor={ri:ri,r2:r2,dc:dc};}}});
+        if(mejor)rutas[mejor.ri]=mejor.r2;else rutas.push([v]);});
+      return rutas.map(sim);}
+    // varias pasadas con distinto orden de llegada de las visitas; se queda con la que usa menos técnicos
+    let sem=12345;const rnd=()=>{sem=(sem*16807)%2147483647;return sem/2147483647;};
+    const ordenes=[V.slice().sort((x,y)=>x.a-y.a),V.slice().sort((x,y)=>x.b-y.b),V.slice().sort((x,y)=>y.d-x.d||x.a-y.a)];
+    for(let i=0;i<40;i++){const o=V.slice();for(let j=o.length-1;j>0;j--){const k=Math.floor(rnd()*(j+1));[o[j],o[k]]=[o[k],o[j]];}ordenes.push(o);}
+    let mejor=null;
+    ordenes.forEach(o=>{const R=insertar(o);const c=R.reduce((a,s)=>a+s.costo,0);if(!mejor||R.length<mejor.R.length||(R.length===mejor.R.length&&c<mejor.c))mejor={R:R,c:c};});
+    return mejor.R;
+  }
+  function pintar(){
+    const w=+$('#f6b-w').value, d=+$('#f6b-d').value;
+    $('#f6b-wv').textContent=w.toLocaleString('es')+' h';$('#f6b-dv').textContent=d+' min';
+    const R=armar(w,d);
+    const H=70+R.length*30;
+    const X=m=>70+(m-540)/540*510;
+    let h='';
+    for(let hr=9;hr<=18;hr++){h+='<line x1="'+X(hr*60)+'" y1="24" x2="'+X(hr*60)+'" y2="'+(H-24)+'" class="f6b-g"/><text x="'+X(hr*60)+'" y="16" text-anchor="middle" class="f6b-tx">'+hr+':00</text>';}
+    R.forEach((s,i)=>{const y=34+i*30;h+='<text x="8" y="'+(y+14)+'" class="f6b-tn">Técnico '+(i+1)+'</text>';
+      s.pasos.forEach(p=>{
+        if(p.lleg>p.sal)h+='<rect x="'+X(p.sal)+'" y="'+(y+6)+'" width="'+Math.max(0.5,X(p.lleg)-X(p.sal))+'" height="8" class="f6b-via"/>';
+        if(p.ini>p.lleg+0.01)h+='<rect x="'+X(p.lleg)+'" y="'+(y+6)+'" width="'+(X(p.ini)-X(p.lleg))+'" height="8" class="f6b-esp"/>';
+        h+='<rect x="'+X(p.ini)+'" y="'+(y+1)+'" width="'+Math.max(1,X(p.fin)-X(p.ini)-1)+'" height="18" rx="2" class="f6b-'+p.v.t+'"/>';
+      });
+      const ul=s.pasos[s.pasos.length-1];h+='<rect x="'+X(ul.fin)+'" y="'+(y+6)+'" width="'+Math.max(0.5,X(s.fin)-X(ul.fin))+'" height="8" class="f6b-via"/>';
+    });
+    h+='<text x="70" y="'+(H-8)+'" class="f6b-tx">cada fila es un técnico; los bloques altos son visitas, los bajos viajes y esperas</text>';
+    $('#f6b-svg').setAttribute('viewBox','0 0 600 '+H);
+    $('#f6b-svg').innerHTML=h;
+    const km=R.reduce((a,s)=>a+s.km,0)/1000, esp=R.reduce((a,s)=>a+s.esp,0)/60, trab=base.length?R.reduce((a,s)=>a+s.pasos.reduce((b,p)=>b+p.v.d,0),0)/60:0;
+    const ref=armar(4,d).length;
+    let o='<span class="big">Hacen falta '+R.length+' técnicos para cumplir las 30 citas</span>';
+    o+='<span>Con ventanas de 4 h y la misma duración harían falta '+ref+'. '+(R.length>ref?'Angostar la ventana cuesta '+(R.length-ref)+' técnico'+(R.length-ref>1?'s':'')+' más.':'Con este ancho todavía alcanza la misma gente.')+'</span>';
+    o+='<span>Trabajo en las casas: '+trab.toLocaleString('es',{maximumFractionDigits:1})+' h. Esperando en las puertas: '+esp.toLocaleString('es',{maximumFractionDigits:1})+' h. Manejo dentro del barrio: '+km.toLocaleString('es',{maximumFractionDigits:1})+' km.</span>';
+    o+='<span>Uso de las horas de turno (9:00 a 18:00): '+Math.round(trab/(R.length*9)*100)+' %.</span>';
+    $('#f6b-out').innerHTML=o;
+  }
+  $('#f6b-w').addEventListener('input',pintar);
+  $('#f6b-d').addEventListener('input',pintar);
+  $('#f6b-otro').addEventListener('click',()=>{generar();pintar();});
+  generar();pintar();
+})();
+</script>
+</body>
+</html>

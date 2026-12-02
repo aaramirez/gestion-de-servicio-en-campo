@@ -1,0 +1,17 @@
+orden,tipo,casa,creada,ventana_inicio,ventana_fin,prioridad,habilidad,tecnico,estado_final,codigo_cierre,codigo_causa,serial_instalado,serial_retirado,nap,modelo_ont
+OT-90001,instalacion,301,2026-11-16 10:12,2026-11-19 08:00,2026-11-19 11:00,normal,instalacion,T02,completada,COMPLETADA,,EJMP0004A1C2,,NAP-ACA-19,A-210
+OT-90002,instalacion,302,2026-11-16 10:40,2026-11-19 11:00,2026-11-19 14:00,normal,instalacion,T07,completada,COMPLETADA,,,,NAP-ACA-19,A-210
+OT-90003,reparacion,120,2026-11-16 19:05,2026-11-17 08:00,2026-11-17 11:00,alta,reparacion,T03,completada,COMPLETADA,INST-CONECTOR-SUCIO,,,NAP-ACA-08,A-210
+OT-90004,reparacion,145,2026-11-16 20:30,2026-11-17 11:00,2026-11-17 14:00,alta,reparacion,T05,completada,COMPLETADA,,,,NAP-ACA-10,C-120
+OT-90005,retiro,77,2026-11-16 09:00,2026-11-20 14:00,2026-11-20 17:00,baja,retiro,T03,completada,COMPLETADA,,,,NAP-ACA-05,B-310
+OT-90006,retiro,78,2026-11-16 09:30,2026-11-20 14:00,2026-11-20 17:00,baja,retiro,T03,completada,COMPLETADA,,,EJMP0005B07E,NAP-ACA-05,B-310
+OT-90007,preventivo,,2026-11-13 15:00,,,baja,planta_externa,T05,completada,COMPLETADA,,,,NAP-ACA-11,
+OT-90008,preventivo,,2026-11-13 15:10,,,baja,planta_externa,T08,completada,COMPLETADA,,,,,
+OT-90009,cambio_equipo,160,2026-11-17 09:15,2026-11-18 08:00,2026-11-18 11:00,normal,reparacion,T04,completada,COMPLETADA,,EJMP0004F00D,,NAP-ACA-10,C-120
+OT-90010,instalacion,,2026-11-17 11:20,2026-11-20 08:00,2026-11-20 11:00,normal,instalacion,T01,agendada,,,,,,
+OT-90011,instalacion,405,2026-11-17 12:00,2026-11-20 11:00,2026-11-20 08:00,normal,instalacion,T08,agendada,,,,,NAP-ACA-26,
+OT-90012,reparacion,410,2026-11-17 18:45,2026-11-18 14:00,2026-11-18 17:00,urgente,instalacion,T07,asignada,,,,,NAP-ACA-26,A-210
+OT-90013,garantia,415,2026-11-18 08:10,2026-11-18 11:00,2026-11-18 14:00,alta,reparacion,T02,completada,COMPLETADA,EQUIPO-ONT-FALLA,EJMP0001-77,,NAP-ACA-26,B-310
+OT-90014,visita_comercial,520,2026-11-18 09:00,2026-11-19 14:00,2026-11-19 17:00,normal,factibilidad,T06,completada,COMPLETADA,,,,NAP-ACA-33,
+OT-90015,cambio_plan,333,2026-11-18 10:00,2026-11-19 08:00,2026-11-19 11:00,media,instalacion,T04,agendada,,,,,NAP-ACA-21,A-210
+OT-90016,mudanza,340,2026-11-18 10:30,2026-11-21 08:00,2026-11-21 11:00,normal,instalacion,T08,agendada,,,,,NAP-ACA-22,

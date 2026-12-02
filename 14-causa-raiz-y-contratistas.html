@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Causa raíz y contratistas · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="causa-raiz-y-contratistas">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 14 DE 18</span><h1>De la reincidencia a la causa raíz: pagar, capacitar y corregir</h1><p class="lede">Saber cuánto se vuelve no alcanza: hay que saber por qué. Este capítulo sigue las reincidencias de Las Acacias hasta su causa con los cinco porqués, el Pareto y la espina de pescado, arma la liquidación de un contratista con baremo, bonos y descuentos, y muestra cómo un incentivo mal pensado enseña a esconder la falla en lugar de arreglarla.</p></header>
+<section><div class="prose"><p>Leonor ya tiene su número limpio. Con la definición del <a href="13-reincidencias.html">capítulo 13</a>, sin la avería de la tarjeta 5 y con la ventana de 15 días, la reincidencia de las reparaciones de octubre en Las Acacias quedó en un 16,3 %. Es más de lo que Fibra Ejemplo se propuso, y la gerencia le pide tres cosas para la reunión del viernes: por qué pasa, qué se le descuenta a Cuadrillas del Valle en la liquidación del mes y qué se va a hacer para que baje.</p><p>Las tres preguntas parecen distintas y no lo son. Si Leonor no sabe por qué se vuelve, el descuento castiga al azar y la capacitación enseña lo que no hace falta. Si el descuento está mal pensado, el contratista aprende a cerrar las órdenes de modo que no cuenten, y el número baja sin que la falla se arregle. Y si la corrección no se mide, nadie sabe si sirvió. Este capítulo recorre ese camino: de la reincidencia a la causa, de la causa al pago y a la capacitación, y de ahí al cambio que cierra el lazo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un paciente vuelve al consultorio cada mes con la misma tos. Un médico le receta otra vez el jarabe: la tos se calma y el mes siguiente vuelve. Otro médico pregunta: ¿cuándo empezó?, ¿en qué trabaja?, ¿hay humedad en su casa? Descubre que el paciente duerme en un cuarto con moho y que la tos no se va a ir con ningún jarabe. El primer médico atendió muchas consultas; el segundo resolvió el problema. Con las reincidencias pasa lo mismo: cada visita repetida se puede atender con otra visita, o se puede preguntar por qué la casa vuelve.</p></div></section>
+<section><h2>Buscar la causa raíz: los cinco porqués, el Pareto y la espina de pescado</h2><div class="prose"><p>La <b>causa raíz</b> (<i>root cause</i>) es la causa que, si se corrige, hace que la falla deje de repetirse. No es la primera que aparece. Si una <b>ONT</b> (<i>Optical Network Terminal</i>, terminal de red óptica), el equipo de la casa donde termina la fibra, se queda sin luz porque el conector de la roseta está sucio, «conector sucio» es la causa inmediata; la causa raíz puede ser que el técnico no tenía limpiador en la camioneta, o que el checklist no pide limpiar, o que el modelo de roseta junta polvo. Limpiar el conector arregla esa casa; corregir la causa raíz arregla las cien siguientes.</p><p>El <b>análisis de causa raíz</b> (<i>root cause analysis</i>, <b>RCA</b>) tiene muchas técnicas. Tres alcanzan para casi todo el trabajo de campo, y se usan juntas: el Pareto dice <b>dónde</b> mirar, los cinco porqués <b>bajan</b> desde una falla concreta hasta su raíz, y la espina de pescado <b>ordena</b> las causas posibles para que no se escape ninguna.</p><h3>El Pareto: pocas causas explican casi todo</h3><p>El <b>diagrama de Pareto</b> (<i>Pareto chart</i>) ordena las causas de mayor a menor según cuántas veces aparecen, y dibuja encima una línea con el porcentaje acumulado. Se llama así por el economista Vilfredo Pareto, que observó que una pequeña parte de la población tenía la mayor parte de la tierra. En calidad, la observación se volvió regla práctica: <b>unas pocas causas explican la mayoría de los casos</b> (la famosa proporción «80/20», que es una tendencia, no una ley exacta).</p><p>Para armarlo con las reincidencias del mes, se toman las órdenes que reincidieron, se cuentan por el código de causa de la orden nueva, se ordenan de mayor a menor y se suma el porcentaje. La línea acumulada dice cuántas causas hay que atacar para cubrir la mitad, o el 80 %, de las vueltas. En el ejemplo de Leonor, con las 61 visitas repetidas de octubre y noviembre (ventana de 30 días, sin la avería masiva ni el daño del cliente), la primera causa es <code>EQUIPO-ONT-FALLA</code>, con 21 (un 34 %), seguida de <code>RED-NAP-HUMEDAD</code>, con 18, y de <code>INST-CONECTOR-SUCIO</code>, con 14: las dos primeras ya explican casi dos de cada tres vueltas, y con la tercera se pasa del 80 %.</p><p>Un Pareto se puede hacer por cualquier columna, no solo por la causa: por técnico, por caja de la manzana, por modelo de ONT. Lo interesante aparece al <b>cruzar</b>: filtrar el Pareto de causas para una sola zona, o el de cajas para un solo modelo de equipo. Si la causa «sin luz en la ONT» se concentra en una caja, mira la caja; si se reparte por todo el barrio pero en un solo modelo, mira el equipo.</p></div><div class="lab" id="14-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Pareto de causas</h3></div><p class="hint">Las visitas repetidas de octubre y noviembre en Las Acacias. Elige qué contar (causa, técnico, caja de la manzana o modelo de ONT) y filtra por zona, por técnico o por modelo de equipo. Mira el Pareto con su línea acumulada y encuentra la causa que explica la mitad de las visitas repetidas, y si es de una persona, de un equipo o de un lugar.</p><style>
+[id="14-lab-1"] svg{min-width:540px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="14-lab-1"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="14-lab-1"] svg .tx{fill:var(--muted);font-size:12px}
+[id="14-lab-1"] svg .tv{fill:var(--ink);font:700 12px var(--f-mono)}
+[id="14-lab-1"] svg .bar{fill:var(--accent)}
+[id="14-lab-1"] svg .bar.top{fill:var(--warm)}
+[id="14-lab-1"] svg .acum{fill:none;stroke:var(--ink);stroke-width:2}
+[id="14-lab-1"] svg .pto{fill:var(--card);stroke:var(--ink);stroke-width:2}
+[id="14-lab-1"] svg .ref{stroke:var(--good);stroke-width:1.5;stroke-dasharray:5 4}
+[id="14-lab-1"] svg .reft{fill:var(--good);font-size:12px;font-weight:600}
+</style>
+<div class="opciones">
+  <label>Contar por<select id="f14a-dim" aria-label="Qué contar en el Pareto"><option value="0">Causa de la vuelta</option><option value="1">Técnico de la visita de origen</option><option value="2">Caja de la manzana</option><option value="3">Modelo de ONT</option></select></label>
+  <label>Zona<select id="f14a-zona" aria-label="Filtrar por zona"><option value="">Todo el barrio</option><option>ACA-1</option><option>ACA-2</option></select></label>
+  <label>Técnico<select id="f14a-tec" aria-label="Filtrar por técnico"></select></label>
+  <label>Modelo de ONT<select id="f14a-mod" aria-label="Filtrar por modelo de ONT"><option value="">Todos</option><option>A-210</option><option>B-310</option><option>C-120</option></select></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f14a-svg" viewBox="0 0 640 300" role="img" aria-label="Diagrama de Pareto de las reincidencias con su línea acumulada"></svg></div>
+<div class="readout texto" id="f14a-out" aria-live="polite"></div>
+<p class="hint">Las 61 visitas repetidas del código de ejemplo, con la misma definición de la práctica: ventana de 30 días, cualquier causa, sin la avería masiva y sin causas de la casa del cliente, para órdenes de origen completadas en octubre y noviembre. La caja y el modelo son los de la casa que volvió. Las barras muestran hasta diez categorías.</p></div><div class="prose"><h3>Los cinco porqués: bajar desde una falla</h3><p>Los <b>cinco porqués</b> (<i>five whys</i>) son una técnica que viene de la industria automotriz japonesa: se toma una falla concreta y se pregunta «¿por qué?» hasta llegar a algo que se pueda corregir y que no sea «alguien se equivocó». Cinco es una costumbre, no una regla: a veces bastan tres y a veces hacen falta siete.</p><p>Un ejemplo con una reincidencia de la manzana 22 de Las Acacias, la de la caja <code>NAP-ACA-22</code>:</p><ol class="steps"><li><span><b>¿Por qué volvimos a la casa?</b> Porque la ONT perdió la señal a los nueve días de la instalación.</span></li><li><span><b>¿Por qué perdió la señal?</b> Porque la potencia bajó de −21,5 a −29 dBm: entró agua en el conector de la caja de la manzana.</span></li><li><span><b>¿Por qué entró agua?</b> Porque el puerto de la caja quedó sin su tapa de goma.</span></li><li><span><b>¿Por qué quedó sin tapa?</b> Porque las cajas de ese lote traen la tapa suelta y se cae al abrir la puerta de la caja.</span></li><li><span><b>¿Por qué nadie lo vio?</b> Porque el checklist de cierre pide la foto de la roseta, pero no la del puerto de la caja.</span></li></ol><p>La causa inmediata era el agua; la raíz son dos: un material (la tapa suelta del lote) y un método (el checklist sin la foto del puerto). Ninguna de las dos se arregla regañando al técnico. Fíjate en la regla de oro: <b>si la respuesta a un porqué es «el técnico se equivocó», hay que preguntar uno más</b>: ¿por qué fue posible equivocarse?, ¿qué lo habría evitado?</p></div><figure class="fig fig-flujo" id="14-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 560" style="min-width:740px" role="img" aria-label="Cinco porqués de una falla temprana, en una columna de cajas unidas por flechas hacia abajo. La falla: volvimos a la casa a los nueve días. Por qué uno: la ONT perdió la señal, menos 29 dBm. Por qué dos: entró agua en el conector de la caja de la manzana. Por qué tres: el puerto quedó sin su tapa de goma. Por qué cuatro: las cajas de ese lote traen la tapa suelta. Por qué cinco: el checklist no pide la foto del puerto. Las dos últimas son causas raíz, una de material y otra de método. A la derecha, en gris, la respuesta que habría cortado el análisis antes de tiempo: el técnico no cerró bien la caja.">
+  <defs>
+    <marker id="g141-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--muted)"/></marker>
+  </defs>
+  <rect x="200" y="16" width="420" height="52" rx="10" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+  <text x="410" y="38" text-anchor="middle" class="t t-b">Volvimos a la casa a los nueve días</text>
+  <text x="410" y="56" text-anchor="middle" class="t t-s t-m">falla temprana de una instalación de Las Acacias</text>
+
+  <g class="t t-s t-b k-apl">
+    <text x="186" y="104" text-anchor="end">¿por qué? ①</text>
+    <text x="186" y="184" text-anchor="end">¿por qué? ②</text>
+    <text x="186" y="264" text-anchor="end">¿por qué? ③</text>
+    <text x="186" y="344" text-anchor="end">¿por qué? ④</text>
+    <text x="186" y="424" text-anchor="end">¿por qué? ⑤</text>
+  </g>
+  <line x1="410" y1="68" x2="410" y2="86" class="ln" marker-end="url(#g141-fl)"/>
+  <rect x="200" y="88" width="420" height="44" rx="8" class="caja"/>
+  <text x="410" y="108" text-anchor="middle" class="t">La ONT perdió la señal</text>
+  <text x="410" y="124" text-anchor="middle" class="t t-s t-m">la potencia bajó de −21,5 a −29 dBm</text>
+  <line x1="410" y1="132" x2="410" y2="166" class="ln" marker-end="url(#g141-fl)"/>
+  <rect x="200" y="168" width="420" height="44" rx="8" class="caja"/>
+  <text x="410" y="188" text-anchor="middle" class="t">Entró agua en el conector</text>
+  <text x="410" y="204" text-anchor="middle" class="t t-s t-m">en el puerto de la caja de la manzana</text>
+  <line x1="410" y1="212" x2="410" y2="246" class="ln" marker-end="url(#g141-fl)"/>
+  <rect x="200" y="248" width="420" height="44" rx="8" class="caja"/>
+  <text x="410" y="268" text-anchor="middle" class="t">El puerto quedó sin su tapa de goma</text>
+  <text x="410" y="284" text-anchor="middle" class="t t-s t-m">causa inmediata: hasta aquí, se arregla esta casa</text>
+  <line x1="410" y1="292" x2="410" y2="326" class="ln" marker-end="url(#g141-fl)"/>
+  <rect x="200" y="328" width="420" height="44" rx="8" class="c-fis" style="stroke-width:2"/>
+  <text x="410" y="348" text-anchor="middle" class="t t-b">Las cajas de ese lote traen la tapa suelta</text>
+  <text x="410" y="364" text-anchor="middle" class="t t-s">se cae al abrir la puerta de la caja</text>
+  <line x1="410" y1="372" x2="410" y2="406" class="ln" marker-end="url(#g141-fl)"/>
+  <rect x="200" y="408" width="420" height="44" rx="8" class="c-tra" style="stroke-width:2"/>
+  <text x="410" y="428" text-anchor="middle" class="t t-b">El checklist no pide la foto del puerto</text>
+  <text x="410" y="444" text-anchor="middle" class="t t-s">solo la de la roseta</text>
+
+  
+  <text x="636" y="346" class="t t-s t-b k-fis">CAUSA RAÍZ · material</text>
+  <text x="636" y="362" class="t t-s">cambiar las tapas del lote</text>
+  <text x="636" y="426" class="t t-s t-b k-tra">CAUSA RAÍZ · método</text>
+  <text x="636" y="442" class="t t-s">agregar la foto al checklist</text>
+
+  
+  <rect x="660" y="236" width="280" height="68" rx="8" class="caja apagado" style="stroke-dasharray:5 4;opacity:.6"/>
+  <text x="800" y="258" text-anchor="middle" class="t t-s t-m">«El técnico no cerró bien la caja»</text>
+  <text x="800" y="276" text-anchor="middle" class="t t-s t-m">corta el análisis antes de tiempo:</text>
+  <text x="800" y="292" text-anchor="middle" class="t t-s t-m">pregunta uno más</text>
+  <line x1="660" y1="270" x2="624" y2="270" class="ln ln-d"/>
+
+  <rect x="200" y="480" width="420" height="58" rx="10" class="caja" style="stroke:var(--good);stroke-width:2"/>
+  <text x="410" y="504" text-anchor="middle" class="t t-b">Se arreglan las cien casas siguientes</text>
+  <text x="410" y="522" text-anchor="middle" class="t t-s t-m">y no solo la de hoy</text>
+  <line x1="410" y1="452" x2="410" y2="478" class="ln" marker-end="url(#g141-fl)"/>
+</svg></div><figcaption><b>Cinco porqués de una falla temprana.</b> Una columna de cinco cajas unidas por flechas hacia abajo, cada una con su pregunta «¿por qué?» a la izquierda y la respuesta a la derecha. Arriba, la falla: volvimos a la casa a los nueve días. Luego, la ONT perdió la señal (−29 dBm); entró agua en el conector de la caja de la manzana; el puerto quedó sin tapa de goma; las cajas de ese lote traen la tapa suelta; el checklist no pide la foto del puerto. Las dos últimas cajas están marcadas como causas raíz: una de material y otra de método. A la derecha, en gris, la respuesta que habría cortado el análisis antes de tiempo: «el técnico no cerró bien la caja».</figcaption></figure><div class="prose"><h3>La espina de pescado: que no se escape ninguna causa</h3><p>El <b>diagrama de espina de pescado</b> (<i>fishbone diagram</i>), también llamado <b>diagrama de Ishikawa</b> por Kaoru Ishikawa, el ingeniero japonés que lo popularizó, pone la falla en la cabeza del pescado y las causas posibles en espinas agrupadas por familias. En la industria se usan las «6 M»: mano de obra, máquina, método, material, medición y medio ambiente. En el trabajo de campo de un operador se adaptan así:</p><ul><li><b>Personas</b>: habilidad, experiencia, capacitación, apuro.</li><li><b>Equipo</b>: modelo de ONT, firmware, router, fuente de alimentación.</li><li><b>Método</b>: el checklist, el procedimiento, el orden de los pasos, las validaciones del cierre.</li><li><b>Material</b>: conectores, latiguillos, cajas, grapas, limpiador.</li><li><b>Medición</b>: el medidor de potencia, el umbral de aceptación de −24 dBm, la prueba de velocidad.</li><li><b>Lugar</b>: la caja de la manzana, la acometida, la humedad, la casa del cliente.</li></ul><p>La espina se arma en una reunión corta con quienes conocen el trabajo: técnicos, despacho, calidad. Su valor no es el dibujo sino la disciplina: obliga a pensar en las seis familias antes de concluir que el problema es «el técnico».</p></div><figure class="fig fig-esquema" id="14-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 480" style="min-width:760px" role="img" aria-label="Espina de pescado de las fallas tempranas de Las Acacias. La cabeza, a la derecha, dice: la instalación falla en los primeros 15 días. De la columna salen seis espinas. Arriba: personas (conectorización sin práctica, apuro a fin de día), equipo (un modelo de ONT con fallas de fuente) y método (checklist sin foto del puerto de la caja). Abajo: material (tapas de goma sueltas en un lote de cajas), medición (potencia medida en la ONT y no en la roseta) y lugar (una caja de manzana que junta agua). Las espinas de equipo y de lugar están resaltadas porque el Pareto del mes las señaló.">
+  <defs>
+    <marker id="g142-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--ink)"/></marker>
+  </defs>
+  
+  <line x1="40" y1="240" x2="736" y2="240" class="ln" style="stroke:var(--ink);stroke-width:3" marker-end="url(#g142-fl)"/>
+  
+  <path d="M740 180 L930 180 L930 300 L740 300 Z" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+  <text x="835" y="226" text-anchor="middle" class="t t-b">La instalación</text>
+  <text x="835" y="244" text-anchor="middle" class="t t-b">falla en los</text>
+  <text x="835" y="262" text-anchor="middle" class="t t-b">primeros 15 días</text>
+
+  
+  <line x1="110" y1="60" x2="210" y2="240" class="ln" style="stroke-width:2"/>
+  <text x="40" y="44" class="t t-b">Personas</text>
+  <text x="150" y="110" class="t t-s">conectorización sin práctica</text>
+  <text x="178" y="160" class="t t-s">apuro a fin de día</text>
+
+  <line x1="330" y1="60" x2="430" y2="240" class="ln s-warm" style="stroke-width:3.5"/>
+  <text x="270" y="44" class="t t-b k-warm">Equipo ★</text>
+  <text x="370" y="110" class="t t-s">un modelo de ONT</text>
+  <text x="379" y="126" class="t t-s">con fallas de fuente</text>
+  <text x="403" y="170" class="t t-s">firmware viejo</text>
+
+  <line x1="550" y1="60" x2="650" y2="240" class="ln" style="stroke-width:2"/>
+  <text x="500" y="44" class="t t-b">Método</text>
+  <text x="590" y="110" class="t t-s">checklist sin foto</text>
+  <text x="599" y="126" class="t t-s">del puerto de la caja</text>
+  <text x="623" y="170" class="t t-s">no pide limpiar</text>
+
+  
+  <line x1="110" y1="420" x2="210" y2="240" class="ln" style="stroke-width:2"/>
+  <text x="40" y="446" class="t t-b">Material</text>
+  <text x="174" y="326" class="t t-s">tapas de goma sueltas</text>
+  <text x="148" y="374" class="t t-s">en un lote de cajas</text>
+
+  <line x1="330" y1="420" x2="430" y2="240" class="ln" style="stroke-width:2"/>
+  <text x="270" y="446" class="t t-b">Medición</text>
+  <text x="400" y="316" class="t t-s">potencia medida en la ONT</text>
+  <text x="391" y="332" class="t t-s">y no en la roseta</text>
+  <text x="364" y="380" class="t t-s">umbral −24 dBm sin revisar</text>
+
+  <line x1="550" y1="420" x2="650" y2="240" class="ln s-warm" style="stroke-width:3.5"/>
+  <text x="500" y="446" class="t t-b k-warm">Lugar ★</text>
+  <text x="620" y="316" class="t t-s">una caja de manzana</text>
+  <text x="611" y="332" class="t t-s">que junta agua</text>
+  <text x="584" y="380" class="t t-s">acometida que roza un árbol</text>
+
+  <text x="760" y="340" class="t t-s k-warm t-b">★ las que señaló</text>
+  <text x="760" y="356" class="t t-s k-warm t-b">el Pareto del mes</text>
+  <text x="760" y="400" class="t t-s t-m">Cada espina es una familia</text>
+  <text x="760" y="416" class="t t-s t-m">de causas posibles; se</text>
+  <text x="760" y="432" class="t t-s t-m">revisan las seis antes</text>
+  <text x="760" y="448" class="t t-s t-m">de culpar a una persona.</text>
+</svg></div><figcaption><b>La espina de pescado de las fallas tempranas de Las Acacias.</b> A la derecha, la cabeza: «la instalación falla en los primeros 15 días». Una línea horizontal hacia la izquierda es la columna, y de ella salen seis espinas, tres arriba y tres abajo: personas (conectorización sin práctica, apuro a fin de día), equipo (un modelo de ONT con fallas de fuente), método (checklist sin foto del puerto de la caja), material (tapas de goma sueltas en un lote de cajas), medición (potencia medida en la ONT y no en la roseta) y lugar (una caja de manzana que junta agua). Las espinas de equipo y de lugar están resaltadas: son las que el Pareto del mes señaló.</figcaption></figure></section>
+<section><h2>Causas que no son del técnico</h2><div class="prose"><p>Cuando el ranking del capítulo 13 muestra a un técnico arriba, la tentación es pensar que el problema es él. El análisis de causa raíz enseña otra cosa: en el trabajo de campo, <b>una buena parte de las reincidencias no son del técnico</b>. Las más comunes son de tres tipos, y cada una deja una huella distinta en los datos.</p><p><b>Un modelo de equipo defectuoso.</b> Un lote de ONT con una fuente de alimentación que se recalienta, un firmware que se cuelga a las dos semanas, un conector interno que se suelta. La huella: la reincidencia se concentra en un modelo (o en un rango de números de serie), aparece con técnicos distintos y en zonas distintas, y la causa de cierre suele ser «equipo» o «sin falla encontrada» (el técnico reinicia, funciona, se va, y vuelve a fallar). Se corrige con el fabricante: un reclamo por lote, un <b>RMA</b> (<i>Return Merchandise Authorization</i>, autorización de devolución de mercadería) como el del <a href="12-garantias-y-rma.html">capítulo 12</a> o un firmware nuevo, que se aplica a distancia desde el <b>ACS</b> (<i>Auto Configuration Server</i>, servidor de autoconfiguración) (en <a href="https://aaramirez.github.io/gestion-remota-de-equipos/temario.html" target="_blank" rel="noopener">Gestión remota de equipos</a>).</p><p><b>Un lugar con problemas.</b> Una caja de manzana con la tapa rota que junta agua, un poste donde el cable roza con un árbol, un edificio con la acometida en un ducto inundable. La huella: la reincidencia se concentra en una caja o en un tramo, con técnicos distintos, modelos distintos y causa «sin luz» o «potencia baja». La planta es responsabilidad de quien la mantiene: se corrige con una orden de <b>mantenimiento preventivo</b> (<i>preventive maintenance</i>) sobre la caja, que el <a href="02-tipos-de-orden.html">capítulo 2</a> describe como una orden sin cliente que llama.</p><p><b>Un paso que falta en el método.</b> Un checklist que no pide limpiar el conector, una validación que deja cerrar sin medir en la roseta, una capacitación que nunca explicó cómo se fija la acometida en la fachada. La huella: la reincidencia aparece en muchos técnicos a la vez (sobre todo en los nuevos), en todos los modelos y zonas, con una causa de la familia «instalación». Se corrige cambiando el método: el checklist de la app del <a href="07-app-del-tecnico.html">capítulo 7</a>, una validación del cierre del <a href="10-cierre-y-codigos.html">capítulo 10</a>, un módulo de capacitación.</p><div class="tbl"><table><thead><tr><th>Huella en los datos</th><th>Causa probable</th><th>Quién la corrige</th></tr></thead><tbody><tr><td>Un modelo o un rango de series, con técnicos y zonas distintos</td><td>Equipo</td><td>Compras, fabricante, ingeniería de equipos</td></tr><tr><td>Una caja o un tramo, con técnicos y modelos distintos</td><td>Lugar (planta)</td><td>Mantenimiento de planta externa</td></tr><tr><td>Muchos técnicos, sobre todo nuevos, causa «instalación»</td><td>Método o capacitación</td><td>Calidad, procesos, capacitación</td></tr><tr><td>Un técnico, en todas las zonas y modelos, causa «instalación»</td><td>Persona</td><td>Supervisión y capacitación individual</td></tr></tbody></table></div><p>La última fila es la única que apunta a una persona, y aparece cuando las otras tres se descartaron. Por eso el orden del análisis importa: primero el equipo y el lugar, después el método y, al final, la persona.</p></div><figure class="fig fig-comparacion" id="14-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="Tres huellas en los datos, en tres matrices de calor con cinco técnicos en las filas. En la primera, las columnas son modelos de ONT y una columna entera está oscura: un modelo falla con todos los técnicos, huella de equipo, la corrigen compras y el fabricante. En la segunda, las columnas son cajas de manzana y una sola caja está oscura con todos los técnicos: huella de lugar, la corrige mantenimiento de planta. En la tercera, las columnas son cajas y una fila entera está oscura: un técnico falla en todas las cajas, huella de persona, la corrigen supervisión y capacitación.">
+<text x="30" y="40" class="t t-xs t-b t-m">POR MODELO DE ONT</text>
+<text x="30" y="58" class="t t-s t-m">columnas: marca y modelo</text>
+<text x="121.0" y="80" text-anchor="middle" class="t t-s t-mono">A-1</text>
+<text x="163.0" y="80" text-anchor="middle" class="t t-s t-mono">A-2</text>
+<text x="205.0" y="80" text-anchor="middle" class="t t-s t-mono">B-1</text>
+<text x="247.0" y="80" text-anchor="middle" class="t t-s t-mono">B-2</text>
+<text x="289.0" y="80" text-anchor="middle" class="t t-s t-mono">C-1</text>
+<text x="92" y="111.0" text-anchor="end" class="t t-s">técnico 1</text>
+<rect x="101" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.10"/>
+<rect x="143" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.08"/>
+<rect x="185" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.12"/>
+<rect x="227" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.78"/>
+<rect x="269" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.07"/>
+<text x="92" y="145.0" text-anchor="end" class="t t-s">técnico 2</text>
+<rect x="101" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.12"/>
+<rect x="143" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.21"/>
+<rect x="185" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.19"/>
+<rect x="227" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.90"/>
+<rect x="269" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.10"/>
+<text x="92" y="179.0" text-anchor="end" class="t t-s">técnico 3</text>
+<rect x="101" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.15"/>
+<rect x="143" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.10"/>
+<rect x="185" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.09"/>
+<rect x="227" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.77"/>
+<rect x="269" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.09"/>
+<text x="92" y="213.0" text-anchor="end" class="t t-s">técnico 4</text>
+<rect x="101" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.21"/>
+<rect x="143" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.19"/>
+<rect x="185" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.19"/>
+<rect x="227" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.91"/>
+<rect x="269" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.09"/>
+<text x="92" y="247.0" text-anchor="end" class="t t-s">técnico 5</text>
+<rect x="101" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.11"/>
+<rect x="143" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.16"/>
+<rect x="185" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.18"/>
+<rect x="227" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.92"/>
+<rect x="269" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.20"/>
+<text x="205.0" y="294" text-anchor="middle" class="t t-b k-warm">Huella de equipo</text>
+<text x="205.0" y="314" text-anchor="middle" class="t t-s">la corrigen: compras y fabricante</text>
+<text x="345" y="40" class="t t-xs t-b t-m">POR CAJA DE LA MANZANA</text>
+<text x="345" y="58" class="t t-s t-m">columnas: caja NAP-ACA-NN</text>
+<text x="436.0" y="80" text-anchor="middle" class="t t-s t-mono">03</text>
+<text x="478.0" y="80" text-anchor="middle" class="t t-s t-mono">07</text>
+<text x="520.0" y="80" text-anchor="middle" class="t t-s t-mono">11</text>
+<text x="562.0" y="80" text-anchor="middle" class="t t-s t-mono">14</text>
+<text x="604.0" y="80" text-anchor="middle" class="t t-s t-mono">22</text>
+<text x="407" y="111.0" text-anchor="end" class="t t-s">técnico 1</text>
+<rect x="416" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.07"/>
+<rect x="458" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.16"/>
+<rect x="500" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.88"/>
+<rect x="542" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.14"/>
+<rect x="584" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.09"/>
+<text x="407" y="145.0" text-anchor="end" class="t t-s">técnico 2</text>
+<rect x="416" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.14"/>
+<rect x="458" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.07"/>
+<rect x="500" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.94"/>
+<rect x="542" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.20"/>
+<rect x="584" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.15"/>
+<text x="407" y="179.0" text-anchor="end" class="t t-s">técnico 3</text>
+<rect x="416" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.11"/>
+<rect x="458" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.21"/>
+<rect x="500" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.86"/>
+<rect x="542" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.20"/>
+<rect x="584" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.20"/>
+<text x="407" y="213.0" text-anchor="end" class="t t-s">técnico 4</text>
+<rect x="416" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.14"/>
+<rect x="458" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.13"/>
+<rect x="500" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.87"/>
+<rect x="542" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.13"/>
+<rect x="584" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.09"/>
+<text x="407" y="247.0" text-anchor="end" class="t t-s">técnico 5</text>
+<rect x="416" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.11"/>
+<rect x="458" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.19"/>
+<rect x="500" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.76"/>
+<rect x="542" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.07"/>
+<rect x="584" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.16"/>
+<text x="520.0" y="294" text-anchor="middle" class="t t-b k-warm">Huella de lugar</text>
+<text x="520.0" y="314" text-anchor="middle" class="t t-s">la corrigen: mantenimiento de planta</text>
+<text x="660" y="40" class="t t-xs t-b t-m">POR TÉCNICO</text>
+<text x="660" y="58" class="t t-s t-m">columnas: caja NAP-ACA-NN</text>
+<text x="751.0" y="80" text-anchor="middle" class="t t-s t-mono">03</text>
+<text x="793.0" y="80" text-anchor="middle" class="t t-s t-mono">07</text>
+<text x="835.0" y="80" text-anchor="middle" class="t t-s t-mono">11</text>
+<text x="877.0" y="80" text-anchor="middle" class="t t-s t-mono">14</text>
+<text x="919.0" y="80" text-anchor="middle" class="t t-s t-mono">22</text>
+<text x="722" y="111.0" text-anchor="end" class="t t-s">técnico 1</text>
+<rect x="731" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.10"/>
+<rect x="773" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.15"/>
+<rect x="815" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.14"/>
+<rect x="857" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.11"/>
+<rect x="899" y="91" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.22"/>
+<text x="722" y="145.0" text-anchor="end" class="t t-s">técnico 2</text>
+<rect x="731" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.79"/>
+<rect x="773" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.83"/>
+<rect x="815" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.79"/>
+<rect x="857" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.88"/>
+<rect x="899" y="125" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.81"/>
+<text x="722" y="179.0" text-anchor="end" class="t t-s">técnico 3</text>
+<rect x="731" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.12"/>
+<rect x="773" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.18"/>
+<rect x="815" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.11"/>
+<rect x="857" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.15"/>
+<rect x="899" y="159" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.20"/>
+<text x="722" y="213.0" text-anchor="end" class="t t-s">técnico 4</text>
+<rect x="731" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.08"/>
+<rect x="773" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.07"/>
+<rect x="815" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.10"/>
+<rect x="857" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.18"/>
+<rect x="899" y="193" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.16"/>
+<text x="722" y="247.0" text-anchor="end" class="t t-s">técnico 5</text>
+<rect x="731" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.10"/>
+<rect x="773" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.11"/>
+<rect x="815" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.09"/>
+<rect x="857" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.13"/>
+<rect x="899" y="227" width="40" height="32" rx="3" style="fill:var(--warm);opacity:0.07"/>
+<text x="835.0" y="294" text-anchor="middle" class="t t-b k-warm">Huella de persona</text>
+<text x="835.0" y="314" text-anchor="middle" class="t t-s">la corrigen: supervisión y capacitación</text>
+<text x="480" y="384" text-anchor="middle" class="t t-s t-m">Más oscuro = más reincidencias. La dirección de la mancha dice dónde buscar la causa.</text>
+</svg></div><figcaption><b>Tres huellas en los datos.</b> Tres pequeñas matrices lado a lado, cada una con los técnicos en las filas y las columnas según el corte: por modelo de ONT, por caja de la manzana y por técnico. Los cuadros más oscuros tienen más reincidencias. En la primera, una columna entera oscura (un modelo, todos los técnicos): huella de equipo. En la segunda, una columna oscura en una sola caja: huella de lugar. En la tercera, una fila oscura (un técnico, todas las cajas y modelos): huella de persona. Debajo de cada matriz, quién la corrige.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Arma el Pareto de causas y crúzalo con el modelo y la caja</h3></div><p>Con el código de ejemplo del curso vas a tomar las visitas repetidas de octubre y noviembre en Las Acacias, ordenarlas en un Pareto de causas y cruzarlas con el modelo de ONT, la caja de la manzana y el técnico de la primera visita. Necesitas Python 3.11 o más nuevo y el proyecto <code>fsm-ejemplo</code> instalado como dice su <code>README.md</code>. Los comandos van desde la carpeta <code>fsm-ejemplo</code>, con el entorno virtual activado.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap14.pareto</code><button type="button" class="copiar">Copiar</button></div></div></div><p>El script usa la definición del capítulo 13 con una ventana de 30 días y exclusiones (avería masiva y casa del cliente), y toma como base los dos meses para tener más casos. El Pareto en sí son tres líneas de <code>pandas</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">t = visitas.codigo_causa_vuelve.value_counts().rename("visitas").to_frame()</span>
+<span class="ln">t["%"] = (100 * t.visitas / t.visitas.sum()).round(1)</span>
+<span class="ln">t["% acumulado"] = t["%"].cumsum().round(1)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Mira el Pareto de causas y la columna «de quién es»: cuántas causas explican la mitad de las visitas repetidas.</span></li><li><span>En la tabla por modelo, compara las reincidencias con cuántas ONT de cada modelo hay en la calle: contar no alcanza, hay que dividir.</span></li><li><span>Mira las cinco cajas con más visitas repetidas y su causa más común.</span></li><li><span>Lee los dos cruces del final: causa contra modelo y causa contra técnico de la primera visita.</span></li></ol><p><b>Qué observar:</b> de 476 órdenes completadas, 61 volvieron dentro de 30 días. La primera causa es <code>EQUIPO-ONT-FALLA</code>, con 21 (34,4 %), y es de un equipo: 14 de esas 21 son del modelo C-120, que tiene 21,9 fallas de equipo por cada 100 ONT en la calle, contra 5,6 del B-310 y 1,9 del A-210. La segunda, <code>RED-NAP-HUMEDAD</code>, con 18, es de un lugar: las 18 están en la caja <code>NAP-ACA-22</code>. Entre las dos explican el 63,9 % de las vueltas. Recién la tercera, <code>INST-CONECTOR-SUCIO</code> (14), apunta a una persona: 13 de las 14 son de instalaciones o reparaciones de Hugo. Es el orden de análisis del capítulo: equipo y lugar primero, persona al final. Fíjate también en que el A-210 tiene más reincidencias en número (28) solo porque hay muchas más en la calle.</p></div></section>
+<section><h2>El pago a contratistas: baremo por tipo de orden, bonos por calidad y descuentos por reincidencia y garantía</h2><div class="prose"><p>Fibra Ejemplo trabaja con cuadrillas propias (las de Jorge, Marta y Raúl) y con un contratista, Cuadrillas del Valle, que tiene dos cuadrillas en Las Acacias y los barrios vecinos de la central Norte. Al contratista no se le paga un sueldo sino por trabajo hecho, y la reincidencia entra en esa cuenta. El cálculo mensual se llama <b>liquidación</b> (<i>settlement</i>), y tiene tres partes.</p><p><b>El baremo</b> (<i>rate card</i>, tarifario). Una tabla con el precio de cada tipo de orden completada: tanto por instalación, tanto por reparación, tanto por retiro, tanto por traslado. Puede tener recargos (zona lejana, trabajo en altura, fin de semana) y conceptos aparte para los materiales que pone el contratista. El baremo paga <b>volumen</b>: más órdenes, más pago.</p><p><b>Los bonos por calidad</b> (<i>quality bonus</i>). Un porcentaje extra si el contratista cumple metas de calidad en el mes: reincidencia por debajo de un umbral, puntaje de auditoría alto (capítulo 11), cumplimiento de cita. Pagan <b>hacer bien</b>.</p><p><b>Los descuentos</b> (<i>penalties</i>, penalidades). Restan por lo que salió mal:</p><ul><li><b>Por reincidencia</b>: cada orden de origen que reincidió, según la definición publicada, descuenta un monto; a menudo, el valor de la orden de origen entera («no pagamos dos veces el mismo trabajo») o una parte.</li><li><b>Por garantía de mano de obra</b>: la visita de garantía que hizo falta por un trabajo mal hecho del contratista se le cobra a él, como decide el capítulo 12.</li><li><b>Por auditoría</b>: las órdenes que la auditoría rechazó y hubo que corregir.</li></ul><p>La cuenta del mes queda así: <b>pago = baremo × órdenes completadas + bonos − descuentos</b>. En la factura del contratista, cada línea va con su número de orden, para que el contratista pueda revisar una por una las que le descontaron y reclamar las que crea mal atribuidas. Esa transparencia no es un favor: es lo que hace que el contratista acepte el sistema y que los reclamos se resuelvan con datos.</p></div><figure class="fig fig-flujo" id="14-diagrama-4"><div class="lienzo"><svg viewBox="0 0 1100 500" style="min-width:780px" role="img" aria-label="Flujo de la liquidación mensual del contratista con seis participantes: FSM, cálculo de reincidencia, auditoría, liquidación, Cuadrillas del Valle y ERP. Uno: el FSM entrega las órdenes completadas del mes con su tipo. Dos: la liquidación las valoriza con el baremo. Tres: el cálculo de reincidencia entrega las órdenes de origen del mes anterior que reincidieron, con la ventana ya madura. Cuatro: la auditoría entrega las órdenes rechazadas y el puntaje. Cinco: la liquidación suma bonos, resta descuentos y manda el detalle orden por orden al contratista. Seis: el contratista revisa y reclama las mal atribuidas. Siete: la liquidación aprobada pasa al ERP como cuenta por pagar. A la derecha, el día del mes de cada fase.">
+  <defs>
+    <marker id="g144-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g144-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-tra)"/></marker>
+  </defs>
+  <g>
+    <rect x="20" y="16" width="130" height="50" rx="10" class="c-apl"/><text x="85" y="38" text-anchor="middle" class="t t-b">FSM</text><text x="85" y="56" text-anchor="middle" class="t t-s">órdenes cerradas</text>
+    <rect x="170" y="16" width="130" height="50" rx="10" class="c-apl"/><text x="235" y="38" text-anchor="middle" class="t t-b">Reincidencia</text><text x="235" y="56" text-anchor="middle" class="t t-s">cálculo (cap. 13)</text>
+    <rect x="320" y="16" width="130" height="50" rx="10" class="c-apl"/><text x="385" y="38" text-anchor="middle" class="t t-b">Auditoría</text><text x="385" y="56" text-anchor="middle" class="t t-s">calidad (cap. 11)</text>
+    <rect x="470" y="16" width="130" height="50" rx="10" class="c-tra"/><text x="535" y="38" text-anchor="middle" class="t t-b">Liquidación</text><text x="535" y="56" text-anchor="middle" class="t t-s">el pago del mes</text>
+    <rect x="620" y="16" width="130" height="50" rx="10" class="caja"/><text x="685" y="38" text-anchor="middle" class="t t-b">Contratista</text><text x="685" y="56" text-anchor="middle" class="t t-s">Cuadrillas del Valle</text>
+    <rect x="770" y="16" width="130" height="50" rx="10" class="c-red"/><text x="835" y="38" text-anchor="middle" class="t t-b">ERP</text><text x="835" y="56" text-anchor="middle" class="t t-s">cuenta por pagar</text>
+  </g>
+  <line x1="85" y1="66" x2="85" y2="470" class="vida"/>
+  <line x1="235" y1="66" x2="235" y2="470" class="vida"/>
+  <line x1="385" y1="66" x2="385" y2="470" class="vida"/>
+  <line x1="535" y1="66" x2="535" y2="470" class="vida"/>
+  <line x1="685" y1="66" x2="685" y2="470" class="vida"/>
+  <line x1="835" y1="66" x2="835" y2="470" class="vida"/>
+
+  <line x1="85" y1="110" x2="533" y2="112" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g144-apl)"/>
+  <text x="95" y="102" class="t t-s">① órdenes completadas del mes, con su tipo</text>
+  <rect x="470" y="124" width="230" height="30" rx="6" class="caja"/>
+  <text x="480" y="144" class="t t-s">② baremo × órdenes por tipo</text>
+
+  <line x1="235" y1="190" x2="533" y2="192" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g144-apl)"/>
+  <text x="245" y="182" class="t t-s">③ reincidencias del mes anterior (ventana madura)</text>
+
+  <line x1="385" y1="240" x2="533" y2="242" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g144-apl)"/>
+  <text x="395" y="232" class="t t-s">④ rechazos y puntaje</text>
+
+  <rect x="470" y="256" width="230" height="30" rx="6" class="caja"/>
+  <text x="480" y="276" class="t t-s">+ bonos − descuentos</text>
+  <line x1="535" y1="310" x2="683" y2="312" class="ln s-tra" style="stroke-width:2.2" marker-end="url(#g144-tra)"/>
+  <text x="545" y="302" class="t t-s">⑤ detalle orden por orden</text>
+  <line x1="685" y1="360" x2="537" y2="362" class="ln s-tra ln-d" style="stroke-width:2" marker-end="url(#g144-tra)"/>
+  <text x="560" y="352" class="t t-s">⑥ reclamos</text>
+  <line x1="535" y1="420" x2="833" y2="422" class="ln s-tra" style="stroke-width:2.2" marker-end="url(#g144-tra)"/>
+  <text x="545" y="412" class="t t-s">⑦ liquidación aprobada</text>
+
+  <g class="t t-xs t-b">
+    <path d="M930 96v60" class="ln s-apl" style="stroke-width:3"/><text x="942" y="118" class="k-apl">VALORIZAR</text><text x="942" y="134" class="t-m">día 1 del mes siguiente</text>
+    <path d="M930 176v120" class="ln s-apl" style="stroke-width:3"/><text x="942" y="222" class="k-apl">AJUSTAR</text><text x="942" y="238" class="t-m">días 2 a 5</text>
+    <path d="M930 300v76" class="ln s-tra" style="stroke-width:3"/><text x="942" y="332" class="k-tra">REVISAR</text><text x="942" y="348" class="t-m">días 5 a 10</text>
+    <path d="M930 404v36" class="ln s-tra" style="stroke-width:3"/><text x="942" y="420" class="k-tra">PAGAR</text><text x="942" y="436" class="t-m">día 10 en adelante</text>
+  </g>
+  <text x="460" y="490" text-anchor="middle" class="t t-s t-m">Pago = baremo × órdenes + bonos − descuentos. El FSM pone los datos; el ERP paga.</text>
+</svg></div><figcaption><b>De las órdenes cerradas a la liquidación del contratista.</b> Seis participantes: el FSM, el cálculo de reincidencia, la auditoría, la liquidación, el contratista y el ERP. ① A fin de mes, el FSM entrega las órdenes completadas por Cuadrillas del Valle, con su tipo. ② La liquidación las valoriza con el baremo. ③ El cálculo de reincidencia, ya maduro para el mes anterior, entrega las órdenes de origen que reincidieron, con la definición publicada. ④ La auditoría entrega las órdenes rechazadas y el puntaje del mes. ⑤ La liquidación suma bonos y resta descuentos, y manda el detalle orden por orden al contratista. ⑥ El contratista revisa y reclama las que considera mal atribuidas. ⑦ La liquidación aprobada pasa al ERP como cuenta por pagar. A la derecha, en qué día del mes ocurre cada fase.</figcaption></figure><div class="prose"><p>El pago sale del <b>FSM</b> (<i>Field Service Management</i>, gestión del servicio en campo) pero se paga en otro sistema: la cuenta por pagar, la factura del contratista y el asiento contable viven en el <b>ERP</b> (<i>Enterprise Resource Planning</i>, planificación de recursos de la empresa), a fondo en el curso <a href="https://aaramirez.github.io/sistemas-erp/temario.html" target="_blank" rel="noopener">Sistemas ERP</a>. El FSM entrega las órdenes, las reincidencias y el detalle; el ERP paga.</p><p>Un punto que se olvida: <b>la reincidencia de un mes se conoce un mes después</b>. Con una ventana de 15 días, las reparaciones cerradas el día 30 terminan su ventana a mediados del mes siguiente. Por eso los contratos suelen liquidar el baremo del mes y aplicar los descuentos por reincidencia en la liquidación siguiente, con la ventana madura.</p><p>Ahora arma tú la liquidación. Mira sobre todo lo que pasa en los extremos del descuento.</p></div><div class="lab" id="14-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Liquidación del contratista</h3></div><p class="hint">Arma el pago mensual de Cuadrillas del Valle: el baremo de cada tipo de orden, el bono por calidad y el descuento por cada reincidencia y cada garantía. Después mueve el descuento de muy bajo a muy alto y mira cómo cambia la conducta del contratista: cuántas reincidencias tiene de verdad, cuántas declara y cuántas esconde con el código de cierre.</p><style>
+[id="14-lab-2"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="14-lab-2"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="14-lab-2"] svg .tx{fill:var(--muted);font-size:12px}
+[id="14-lab-2"] svg .real{fill:none;stroke:var(--warm);stroke-width:2.5}
+[id="14-lab-2"] svg .decl{fill:none;stroke:var(--accent);stroke-width:2.5}
+[id="14-lab-2"] svg .esc{fill:var(--warm);opacity:.15}
+[id="14-lab-2"] svg .mk{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+[id="14-lab-2"] svg .pr{fill:var(--warm)} [id="14-lab-2"] svg .pd{fill:var(--accent)}
+[id="14-lab-2"] svg .tv{fill:var(--ink);font:700 12px var(--f-mono)}
+[id="14-lab-2"] table{width:100%;border-collapse:collapse;font-size:.88rem}
+[id="14-lab-2"] td{padding:4px 6px;border-bottom:1px solid var(--line)}
+[id="14-lab-2"] td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+[id="14-lab-2"] tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+[id="14-lab-2"] .f14b-neg{color:var(--warm)} [id="14-lab-2"] .f14b-pos{color:var(--good)}
+</style>
+<div class="ctls">
+  <label class="ctl">Instalación <output id="f14b-biv">US$ 28</output><input type="range" id="f14b-bi" min="15" max="45" step="1" value="28" aria-label="Baremo por instalación"></label>
+  <label class="ctl">Reparación <output id="f14b-brv">US$ 14</output><input type="range" id="f14b-br" min="8" max="25" step="1" value="14" aria-label="Baremo por reparación"></label>
+  <label class="ctl">Bono por calidad <output id="f14b-bov">8 %</output><input type="range" id="f14b-bo" min="0" max="20" step="1" value="8" aria-label="Bono por calidad en porcentaje del baremo"></label>
+  <label class="ctl">Bono si la reincidencia declarada es menor que <output id="f14b-umv">12 %</output><input type="range" id="f14b-um" min="4" max="25" step="1" value="12" aria-label="Umbral de reincidencia para cobrar el bono"></label>
+  <label class="ctl">Descuento por cada reincidencia <output id="f14b-dv">US$ 14</output><input type="range" id="f14b-d" min="0" max="60" step="1" value="14" aria-label="Descuento por cada reincidencia"></label>
+</div>
+<div class="tbl"><table id="f14b-tabla" aria-label="Liquidación del mes de Cuadrillas del Valle"></table></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f14b-svg" viewBox="0 0 640 250" role="img" aria-label="Reincidencias reales y declaradas del contratista según el descuento por reincidencia"></svg></div>
+<div class="legend"><span><i style="background:var(--warm)"></i>reincidencias reales</span><span><i style="background:var(--accent)"></i>reincidencias declaradas</span><span><i style="background:var(--warm);opacity:.3"></i>escondidas con el código de cierre</span></div>
+<div class="readout texto" id="f14b-out" aria-live="polite"></div>
+<p class="hint">Volumen de noviembre de Cuadrillas del Valle en el código de ejemplo (Hugo y Ramón): 37 instalaciones y traslados, 32 reparaciones y garantías, 6 retiros a US$ 7 y 13 órdenes de otros tipos a US$ 10, más 5 visitas de garantía de mano de obra que se le cobran al precio de una reparación. La conducta es un modelo simple, no un dato: con un descuento mayor el contratista trabaja algo mejor, pero si el descuento supera lo que vale la orden, le conviene esconder la vuelta.</p></div></section>
+<section><h2>Cuando la reincidencia se juega con el código de cierre</h2><div class="prose"><p>Toda medida que se usa para pagar se vuelve un objetivo, y todo objetivo invita a mover la medida en lugar de mejorar el trabajo. Con la reincidencia hay maneras conocidas de hacerlo, y casi todas pasan por el <b>código de cierre</b> (qué pasó con la orden) o el <b>código de causa</b> (qué tenía la falla) que el técnico elige al terminar.</p><ul><li><b>Cambiar la causa de la segunda visita.</b> Si la regla cuenta solo la misma causa, la vuelta por el mismo conector se cierra como «equipo» o «Wi-Fi»: no cuenta.</li><li><b>Culpar al cliente.</b> Si «daño del cliente» excluye, todo termina en «daño del cliente».</li><li><b>No cerrar la primera.</b> Si una orden pendiente no es origen de reincidencia, se deja pendiente en lugar de resuelta, y la segunda visita pasa por continuación.</li><li><b>Resolver sin orden.</b> El técnico vuelve a la casa por su cuenta, «de pasada», sin que nadie cree una orden. La reincidencia desaparece de los datos, pero no de la casa.</li><li><b>Elegir a qué casas ir.</b> Si el contratista puede rechazar órdenes, rechaza las casas que reinciden.</li></ul><p>Ninguna de estas maniobras es exclusiva de los contratistas: también pasa con cuadrillas propias si el bono depende del número. Y ninguna se arregla con un sermón; se arregla con el diseño.</p><p><b>Señales en los datos.</b> Una tasa de misma causa que cae mientras la de cualquier causa sigue igual; un salto de «daño del cliente» en un contratista; órdenes pendientes que nunca se cierran; llamadas de clientes que dicen «el técnico ya vino» sin orden en el FSM. El FSM puede vigilar estas señales con reglas simples, mes a mes.</p><p><b>Contrapesos.</b> Que la causa la valide otro (la foto obligatoria del capítulo 10, la auditoría del capítulo 11); que la regla de reincidencia no dependa solo del código que pone el mismo técnico (por ejemplo, contar cualquier causa salvo exclusiones con evidencia); que el descuento sea proporcionado, para que esconder no compense el riesgo; y que el contratista no pueda rechazar órdenes por la casa.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región introdujo un descuento fuerte por cada reincidencia «misma causa» de sus contratistas. En dos meses, la reincidencia declarada bajó a la mitad y la gerencia lo celebró. Pero el call center veía lo contrario: más llamadas de clientes que reclamaban por segunda vez. Al cruzar los datos, el área de calidad encontró que la causa «configuración del Wi-Fi» se había triplicado en las segundas visitas, justo la causa que no contaba como «misma» después de una reparación de fibra. La corrección fue doble: contar cualquier causa salvo las exclusiones con foto, y bajar el descuento a un monto que se pudiera aceptar. La reincidencia declarada subió, y la real, por primera vez, empezó a bajar.</p></div></section>
+<section><h2>Capacitar con datos</h2><div class="prose"><p>Cuando el análisis sí apunta a personas, la respuesta no debería ser el descuento sino la <b>capacitación</b> (<i>training</i>), y los mismos datos dicen qué enseñar a quién. El FSM sabe, por cada técnico, qué causas aparecen en sus reincidencias, en qué tipos de orden y con qué mediciones.</p><p>Dos ejemplos de Las Acacias muestran la diferencia:</p><ul><li><b>El técnico que falla en conectorización</b>, como Hugo, de Cuadrillas del Valle, en los datos del curso. Sus reincidencias son casi todas de causa <code>INST-CONECTOR-SUCIO</code>, y vuelven a los pocos días. Sus potencias de cierre están cerca del umbral de −24 dBm, aunque lo pasan. Lo que necesita es práctica de empalme y de conectores con un instructor, y que la app le muestre la potencia esperada de cada casa (entre −21,2 y −21,6 dBm en Las Acacias) para que sepa que −23,8 es un trabajo mal terminado aunque pase.</li><li><b>La técnica que falla en la configuración del Wi-Fi</b>, como Lorena. Sus reincidencias son de causa <code>INST-WIFI-CONFIG</code>, en instalaciones, y llegan tarde, entre una y cuatro semanas después (por eso casi no aparecen con la ventana de 7 días); y las mediciones de velocidad de cierre las hizo por Wi-Fi y no por cable. Lo que necesita es otra cosa: cómo medir la velocidad bien (capítulo 8), cómo elegir el canal y dónde ubicar el equipo, y usar el ACS para revisar la configuración antes de irse.</li></ul><p>Mandar a los dos al mismo curso general es perder el tiempo de ambos. Con los datos, cada uno recibe lo que le falta, y la medida del éxito es concreta: que esa causa baje en sus reincidencias de los dos meses siguientes. Muchas plataformas del mercado, como Salesforce Field Service o ServiceNow Field Service Management, permiten ligar habilidades y certificaciones al perfil del técnico; el FSM puede así dejar de asignarle un tipo de orden hasta que complete el módulo, como vimos en el despacho del <a href="05-asignacion-y-despacho.html">capítulo 5</a>.</p></div></section>
+<section><h2>Cerrar el lazo: cambio de procedimiento, de material o de proveedor, y medir si funcionó</h2><div class="prose"><p>Encontrar la causa no sirve si no se corrige, y corregir no sirve si no se comprueba. El ciclo que lo ordena se conoce como <b>PDCA</b> (<i>Plan, Do, Check, Act</i>: planificar, hacer, verificar, actuar), o ciclo de Deming, por el estadístico estadounidense que lo difundió:</p><ol class="steps"><li><span><b>Planificar.</b> Con la causa raíz en la mano, elegir el cambio y decir de antemano qué se espera: «agregar la foto del puerto de la caja al checklist debería bajar las fallas tempranas por agua de un 3 % a menos del 1 % en dos meses».</span></li><li><span><b>Hacer.</b> Aplicar el cambio, si se puede, primero en una parte: una zona, un contratista, un lote.</span></li><li><span><b>Verificar.</b> Medir con la misma definición de antes, en la parte que cambió y en otra que no cambió, para saber si la mejora fue del cambio o de otra cosa (el verano, menos lluvia, menos instalaciones).</span></li><li><span><b>Actuar.</b> Si funcionó, extenderlo a todos y escribirlo en el procedimiento. Si no, volver al análisis.</span></li></ol></div><figure class="fig fig-esquema" id="14-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 460" style="min-width:760px" role="img" aria-label="El ciclo planificar, hacer, verificar y actuar alrededor de la reincidencia del mes, con el ejemplo de la caja que junta agua. Planificar: foto del puerto de la caja en el checklist y cambio de tapas del lote, con la meta de bajar las fallas por agua por debajo del 1 por ciento. Hacer: primero en las manzanas 9 a 16. Verificar: antes y después, contra las manzanas 1 a 8, que no cambiaron. Actuar: se extiende a todo el barrio y se escribe en el procedimiento. A la derecha, una gráfica de la tasa de fallas por agua: las dos mitades del barrio empiezan cerca del 3 por ciento y, después del cambio, la mitad que cambió baja a menos del 1 por ciento mientras la otra sigue igual.">
+  <defs>
+    <marker id="g145-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--muted)"/></marker>
+  </defs>
+  
+  <path d="M230 80 A150 150 0 0 1 380 230 L230 230 Z" class="c-apl"/>
+  <path d="M380 230 A150 150 0 0 1 230 380 L230 230 Z" class="c-tra"/>
+  <path d="M230 380 A150 150 0 0 1 80 230 L230 230 Z" class="c-red"/>
+  <path d="M80 230 A150 150 0 0 1 230 80 L230 230 Z" class="c-enl"/>
+  <circle cx="230" cy="230" r="54" class="caja"/>
+  <text x="230" y="226" text-anchor="middle" class="t t-s t-b">reincidencia</text>
+  <text x="230" y="242" text-anchor="middle" class="t t-s t-b">del mes</text>
+  <text x="300" y="160" text-anchor="middle" class="t t-b k-apl">PLANIFICAR</text>
+  <text x="300" y="312" text-anchor="middle" class="t t-b k-tra">HACER</text>
+  <text x="160" y="312" text-anchor="middle" class="t t-b k-red">VERIFICAR</text>
+  <text x="160" y="160" text-anchor="middle" class="t t-b k-enl">ACTUAR</text>
+  <path d="M396 196 A170 170 0 0 1 396 264" class="ln" style="stroke-width:2" marker-end="url(#g145-fl)"/>
+  <path d="M264 396 A170 170 0 0 1 196 396" class="ln" style="stroke-width:2" marker-end="url(#g145-fl)"/>
+  <path d="M64 264 A170 170 0 0 1 64 196" class="ln" style="stroke-width:2" marker-end="url(#g145-fl)"/>
+  <path d="M196 64 A170 170 0 0 1 264 64" class="ln" style="stroke-width:2" marker-end="url(#g145-fl)"/>
+
+  
+  <text x="300" y="24" class="t t-s"><tspan class="t-b k-apl">Planificar:</tspan> foto del puerto en el checklist</text>
+  <text x="300" y="40" class="t t-s">y tapas nuevas; meta: fallas por agua &lt; 1 %</text>
+  <text x="300" y="424" class="t t-s"><tspan class="t-b k-tra">Hacer:</tspan> primero en las manzanas 9 a 16</text>
+  <text x="20" y="424" class="t t-s"><tspan class="t-b k-red">Verificar:</tspan> contra las</text>
+  <text x="20" y="440" class="t t-s">manzanas 1 a 8, sin cambio</text>
+  <text x="20" y="24" class="t t-s"><tspan class="t-b k-enl">Actuar:</tspan> todo el barrio</text>
+  <text x="20" y="40" class="t t-s">y al procedimiento escrito</text>
+
+  
+  <rect x="560" y="80" width="380" height="300" rx="10" class="caja"/>
+  <text x="576" y="104" class="t t-s t-b">Fallas tempranas por agua (% de instalaciones)</text>
+  <line x1="610" y1="330" x2="920" y2="330" class="ln"/>
+  <line x1="610" y1="130" x2="610" y2="330" class="ln"/>
+  <g class="t t-s t-m" text-anchor="end">
+    <text x="602" y="334">0</text><text x="602" y="267">1</text><text x="602" y="200">2</text><text x="602" y="134">3</text>
+  </g>
+  <line x1="610" y1="263" x2="920" y2="263" class="ln ln-d" style="stroke:var(--good)"/>
+  <text x="916" y="257" text-anchor="end" class="t t-s" style="fill:var(--good)">meta 1 %</text>
+  <line x1="750" y1="124" x2="750" y2="336" class="ln s-warm" style="stroke-width:2"/>
+  <text x="756" y="122" class="t t-s k-warm">cambio</text>
+  
+  <polyline points="630,142 670,136 710,146 750,140 790,138 830,146 870,140 910,144" class="ln" style="stroke-width:2.5;stroke-dasharray:6 4"/>
+  
+  <polyline points="630,146 670,140 710,138 750,144 790,236 830,276 870,284 910,288" class="ln s-tra" style="stroke-width:3"/>
+  <g class="t t-s t-m" text-anchor="middle">
+    <text x="650" y="350">antes</text><text x="850" y="350">después</text>
+  </g>
+  <line x1="580" y1="368" x2="606" y2="368" class="ln s-tra" style="stroke-width:3"/><text x="612" y="372" class="t t-s">manzanas 9 a 16</text>
+  <line x1="740" y1="368" x2="766" y2="368" class="ln" style="stroke-width:2.5;stroke-dasharray:6 4"/><text x="772" y="372" class="t t-s">manzanas 1 a 8</text>
+</svg></div><figcaption><b>El lazo que se cierra.</b> Un círculo con cuatro sectores: planificar, hacer, verificar y actuar. En el centro, la reincidencia del mes. Alrededor, el ejemplo de la caja que junta agua: planificar («foto del puerto de la caja en el checklist y cambio de tapas del lote; meta: fallas por agua por debajo del 1 %»), hacer («primero en las manzanas 9 a 16»), verificar («antes y después, contra las manzanas 1 a 8, que no cambiaron») y actuar («se extiende a todo el barrio y se escribe en el procedimiento»). A la derecha, una pequeña gráfica de la tasa de fallas por agua en las dos mitades del barrio, antes y después del cambio.</figcaption></figure><div class="prose"><p>Los cambios que salen de un análisis de causa raíz son de tres clases:</p><ul><li><b>De procedimiento</b>: un paso nuevo en el checklist, una validación en el cierre, un orden distinto de los pasos, una regla de despacho (por ejemplo, que las casas crónicas vayan a un técnico senior).</li><li><b>De material</b>: otro conector, otra tapa, otro latiguillo, otro limpiador; o cambiar el lote completo.</li><li><b>De proveedor</b>: otro modelo de ONT, otro fabricante de cajas, otro contratista. Es el cambio más caro y el último recurso, y se decide con datos de varios meses, no de una semana.</li></ul><p>Cada cambio se registra con su fecha. Así, cuando la reincidencia baje o suba seis meses después, se puede ver qué cambió ese mes. Un tablero que muestra la tasa con marcas en los días de cada cambio cuenta la historia de la mejora mejor que cualquier informe.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en supervisión o en calidad, lleva a la reunión de causa raíz el Pareto, no el ranking: el ranking pone a la gente a la defensiva y el Pareto pone a todos a mirar el mismo problema. Si trabajas en compras, pide al área de campo la reincidencia por modelo de equipo antes de renovar un contrato con un fabricante. Si trabajas en finanzas, revisa que la liquidación de cada contratista venga con el detalle orden por orden y con la definición de reincidencia que se aplicó. Y si eres técnico, la mejor defensa ante una reincidencia que no es tuya es una buena foto y un código de causa bien puesto.</p></div><div class="prose"><p>Leonor llevó a la reunión tres diapositivas: el Pareto con sus tres primeras causas, que resultaron ser un equipo (la ONT C-120), un lugar (la caja <code>NAP-ACA-22</code>, que Ernesto cambió el 24 de noviembre) y una persona (los conectores de Hugo), la liquidación de Cuadrillas del Valle con el detalle de cada descuento, y dos cambios con su meta y su fecha de verificación. Nadie preguntó «¿quién tiene la culpa?». La pregunta fue «¿cuándo sabremos si funcionó?».</p><p>Lo que te llevas: <b>una reincidencia no es una culpa sino una pista: se sigue hasta la causa, y el pago y la capacitación premian arreglar, no esconder.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre la causa inmediata y la causa raíz de una reincidencia?</summary><p>La inmediata es lo que falló en la casa (un conector con agua); la raíz es lo que, si se corrige, evita que se repita en otras casas (la tapa suelta del lote de cajas, el checklist sin la foto del puerto).</p></details><details><summary>¿Qué dice la línea acumulada de un diagrama de Pareto?</summary><p>Qué porcentaje de los casos explican, juntas, las causas de la izquierda hasta ese punto; sirve para ver cuántas causas hay que atacar para cubrir la mitad o el 80 % de las reincidencias.</p></details><details><summary>En los cinco porqués, ¿qué se hace si la respuesta es «el técnico se equivocó»?</summary><p>Se pregunta uno más: por qué fue posible equivocarse y qué lo habría evitado (un paso del checklist, una validación, un material, una capacitación).</p></details><details><summary>La reincidencia se concentra en un modelo de ONT, con técnicos y zonas distintos. ¿Qué causa es probable y quién la corrige?</summary><p>Una causa de equipo; la corrigen compras e ingeniería con el fabricante (reclamo por lote, RMA o firmware nuevo), no la supervisión de técnicos.</p></details><details><summary>¿Cuáles son las tres partes de la liquidación de un contratista?</summary><p>El baremo por tipo de orden completada, los bonos por calidad y los descuentos por reincidencia, garantía y auditoría.</p></details><details><summary>¿Por qué un descuento por reincidencia demasiado alto puede hacer que la reincidencia real suba?</summary><p>Porque esconder la falla (cambiar el código de causa, culpar al cliente, volver sin orden) pasa a convenir más que arreglarla, y la empresa pierde la información que necesita para encontrar la causa.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la ley de Goodhart y qué otros ejemplos hay de medidas que dejan de servir cuando se usan como meta?<small>Pista: busca «ley de Goodhart ejemplos».</small></li><li>¿Qué es un análisis de modo y efecto de falla (AMFE) y en qué se diferencia de los cinco porqués?<small>Pista: busca «AMFE FMEA número de prioridad de riesgo».</small></li><li>¿Qué es el método de diferencias en diferencias y cómo ayuda a saber si un cambio aplicado en una zona funcionó?<small>Pista: busca «diferencias en diferencias evaluación de impacto».</small></li><li>¿Qué significan los grados de protección IP (por ejemplo, IP65 o IP68) de una caja de exteriores?<small>Pista: busca «norma IEC 60529 grados IP».</small></li><li>¿Qué es Six Sigma y qué relación tiene su ciclo DMAIC con el ciclo PDCA?<small>Pista: busca «DMAIC vs PDCA».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://es.wikipedia.org/wiki/Diagrama_de_Ishikawa" target="_blank" rel="noopener">Diagrama de Ishikawa (Wikipedia en español) <small>lectura</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Diagrama_de_Pareto" target="_blank" rel="noopener">Diagrama de Pareto (Wikipedia en español) <small>lectura</small></a><a class="vid" href="https://es.wikipedia.org/wiki/C%C3%ADrculo_de_Deming" target="_blank" rel="noopener">Círculo de Deming o PDCA (Wikipedia en español) <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">Fuerza de campo, capítulo 9 del curso OSS <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const R=document.querySelector('[id="14-lab-1"]');
+  const q=s=>R.querySelector(s);
+  const D={"tec":["Jorge","Marta","Raúl","Camila","Ernesto","Lorena","Hugo","Ramón"],"r":[["RED-NAP-HUMEDAD",1,"NAP-ACA-22","C-120","ACA-2"],["EQUIPO-ONT-FALLA",0,"NAP-ACA-02","C-120","ACA-1"],["RED-NAP-HUMEDAD",4,"NAP-ACA-22","A-210","ACA-2"],["RED-NAP-HUMEDAD",2,"NAP-ACA-22","A-210","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-24","A-210","ACA-2"],["RED-NAP-HUMEDAD",6,"NAP-ACA-22","A-210","ACA-2"],["RED-NAP-HUMEDAD",6,"NAP-ACA-22","A-210","ACA-2"],["RED-NAP-HUMEDAD",6,"NAP-ACA-22","B-310","ACA-2"],["EQUIPO-ONT-ALIMENTACION",4,"NAP-ACA-28","A-210","ACA-2"],["RED-NAP-HUMEDAD",4,"NAP-ACA-22","B-310","ACA-2"],["EQUIPO-ONT-FALLA",1,"NAP-ACA-29","B-310","ACA-2"],["INST-CONECTOR-SUCIO",5,"NAP-ACA-29","B-310","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-27","A-210","ACA-2"],["EQUIPO-ONT-FALLA",1,"NAP-ACA-18","C-120","ACA-2"],["RED-NAP-HUMEDAD",4,"NAP-ACA-22","A-210","ACA-2"],["RED-NAP-HUMEDAD",1,"NAP-ACA-22","A-210","ACA-2"],["EQUIPO-ONT-ALIMENTACION",7,"NAP-ACA-14","B-310","ACA-1"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-29","A-210","ACA-2"],["RED-NAP-HUMEDAD",6,"NAP-ACA-22","C-120","ACA-2"],["INST-WIFI-CONFIG",5,"NAP-ACA-17","A-210","ACA-2"],["EQUIPO-ONT-FALLA",4,"NAP-ACA-17","C-120","ACA-2"],["EQUIPO-ONT-FALLA",3,"NAP-ACA-13","A-210","ACA-1"],["EQUIPO-ONT-FALLA",0,"NAP-ACA-01","C-120","ACA-1"],["RED-NAP-HUMEDAD",6,"NAP-ACA-22","A-210","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-32","A-210","ACA-2"],["INST-WIFI-CONFIG",5,"NAP-ACA-19","A-210","ACA-2"],["RED-NAP-HUMEDAD",4,"NAP-ACA-22","A-210","ACA-2"],["EQUIPO-ONT-FALLA",0,"NAP-ACA-11","A-210","ACA-1"],["RED-NAP-HUMEDAD",1,"NAP-ACA-22","A-210","ACA-2"],["EQUIPO-ONT-FALLA",4,"NAP-ACA-32","A-210","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-18","C-120","ACA-2"],["EQUIPO-ONT-FALLA",7,"NAP-ACA-10","C-120","ACA-1"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-21","A-210","ACA-2"],["EQUIPO-ONT-FALLA",4,"NAP-ACA-28","C-120","ACA-2"],["RED-NAP-HUMEDAD",6,"NAP-ACA-22","A-210","ACA-2"],["EQUIPO-ONT-FALLA",4,"NAP-ACA-20","C-120","ACA-2"],["RED-NAP-HUMEDAD",1,"NAP-ACA-22","B-310","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-28","B-310","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-24","B-310","ACA-2"],["EQUIPO-ONT-FALLA",4,"NAP-ACA-17","B-310","ACA-2"],["RED-NAP-HUMEDAD",2,"NAP-ACA-22","B-310","ACA-2"],["RED-NAP-HUMEDAD",4,"NAP-ACA-22","A-210","ACA-2"],["EQUIPO-ONT-FALLA",1,"NAP-ACA-32","C-120","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-29","B-310","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-21","B-310","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-25","A-210","ACA-2"],["EQUIPO-ONT-FALLA",3,"NAP-ACA-06","C-120","ACA-1"],["EQUIPO-ONT-FALLA",3,"NAP-ACA-10","B-310","ACA-1"],["INST-WIFI-CONFIG",5,"NAP-ACA-26","A-210","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-18","A-210","ACA-2"],["INST-CONECTOR-SUCIO",6,"NAP-ACA-19","A-210","ACA-2"],["EQUIPO-ONT-FALLA",1,"NAP-ACA-29","C-120","ACA-2"],["EQUIPO-ONT-FALLA",2,"NAP-ACA-10","C-120","ACA-1"],["RED-CORTE-ACOMETIDA",4,"NAP-ACA-31","B-310","ACA-2"],["EQUIPO-ONT-FALLA",4,"NAP-ACA-16","C-120","ACA-1"],["EQUIPO-ONT-FALLA",1,"NAP-ACA-17","C-120","ACA-2"],["RED-NAP-HUMEDAD",2,"NAP-ACA-22","B-310","ACA-2"],["EQUIPO-ONT-FALLA",2,"NAP-ACA-27","B-310","ACA-2"],["EQUIPO-ONT-FALLA",0,"NAP-ACA-16","C-120","ACA-1"],["INST-WIFI-CONFIG",3,"NAP-ACA-14","A-210","ACA-1"],["SIN-FALLA",3,"NAP-ACA-16","A-210","ACA-1"]]};
+  const ETQ={'INST-CONECTOR-SUCIO':'conector sucio','EQUIPO-ONT-FALLA':'ONT con falla','INST-WIFI-CONFIG':'Wi-Fi mal configurado','SIN-FALLA':'sin falla encontrada','RED-NAP-HUMEDAD':'humedad en la caja','EQUIPO-ONT-ALIMENTACION':'fuente de la ONT','INST-ACOMETIDA-MAL-FIJADA':'acometida mal fijada','RED-CORTE-ACOMETIDA':'acometida cortada'};
+  const DE={'INST':'del trabajo de instalación','EQUIPO':'del equipo','RED':'de la planta (un lugar)','SIN':'sin falla encontrada'};
+  const DIMS=['causa','técnico','caja','modelo'];
+  q('#f14a-tec').innerHTML='<option value="">Todos</option>'+D.tec.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+  const nombre=(d,v)=>d===0?(ETQ[v]||v):d===1?D.tec[+v]:v;
+  function grupo(rows,d){const c={};rows.forEach(r=>{const k=r[d];c[k]=(c[k]||0)+1;});return Object.entries(c).sort((a,b)=>b[1]-a[1]);}
+  function calc(){
+    const d=+q('#f14a-dim').value,z=q('#f14a-zona').value,t=q('#f14a-tec').value,m=q('#f14a-mod').value;
+    const rows=D.r.filter(r=>(!z||r[4]===z)&&(t===''||r[1]===+t)&&(!m||r[3]===m)).map(r=>[r[0],String(r[1]),r[2],r[3]]);
+    const g=grupo(rows,d),N=rows.length;
+    const svg=q('#f14a-svg');
+    if(!N){svg.innerHTML='<text x="20" y="40" class="tx">No hay reincidencias con este filtro.</text>';q('#f14a-out').innerHTML='<span>Sin reincidencias con este filtro.</span>';return;}
+    const G=g.slice(0,10),x0=50,x1=590,y0=240,y1=30,bw=(x1-x0)/G.length,mx=G[0][1];
+    let h='<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="eje"/><line x1="'+x1+'" y1="'+y1+'" x2="'+x1+'" y2="'+y0+'" class="eje"/>';
+    [50,80].forEach(p=>{const y=y0-(y0-y1)*p/100;h+='<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" class="ref"/><text x="'+(x1+4)+'" y="'+(y+4)+'" class="reft">'+p+' %</text>';});
+    let ac=0,pts=[],k50=0;
+    G.forEach(([k,v],i)=>{
+      const hgt=(y0-y1)*v/mx*0.9,x=x0+i*bw+bw*0.12;
+      h+='<rect x="'+x.toFixed(1)+'" y="'+(y0-hgt).toFixed(1)+'" width="'+(bw*0.76).toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="2" class="bar'+(i===0?' top':'')+'"/>';
+      h+='<text x="'+(x+bw*0.38).toFixed(1)+'" y="'+(y0-hgt-5).toFixed(1)+'" text-anchor="middle" class="tv">'+v+'</text>';
+      const lab=nombre(d,k);const sh=lab.length>11&&G.length>5?lab.slice(0,10)+'…':lab;
+      h+='<text transform="translate('+(x+bw*0.38).toFixed(1)+','+(y0+14)+') rotate('+(G.length>5?-22:0)+')" text-anchor="'+(G.length>5?'end':'middle')+'" class="tx">'+sh+'</text>';
+      ac+=v;pts.push([x0+i*bw+bw/2,y0-(y0-y1)*ac/N]);if(!k50&&ac/N>=0.5)k50=i+1;
+    });
+    h+='<polyline points="'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'" class="acum"/>'+pts.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" class="pto"/>').join('');
+    h+='<text x="'+x0+'" y="18" class="tx">'+N+' reincidencias, contadas por '+DIMS[d]+' · línea: porcentaje acumulado</text>';
+    svg.innerHTML=h;
+    // lectura: la primera categoría y dónde se concentra
+    const [k0,v0]=g[0],sub=rows.filter(r=>r[d]===k0);
+    const conc=[0,1,2,3].filter(j=>j!==d).map(j=>{const gg=grupo(sub,j),k=gg[0][0],ps=gg[0][1]/sub.length,pa=rows.filter(r=>r[j]===k).length/N;return [j,k,ps,ps/pa];}).filter(c=>c[2]>=0.4&&c[3]>=1.4).sort((a,b)=>b[3]-a[3]);
+    let txt='<span class="big">En primer lugar ('+DIMS[d]+'): '+nombre(d,k0)+', con '+v0+' de '+N+' ('+Math.round(v0/N*100)+' %).</span>';
+    txt+='<span>'+(k50?'Las primeras '+k50+' categorías explican la mitad de las vueltas.':'')+'</span>';
+    if(d===0){const fam=k0.split('-')[0];txt+='<span>Es una causa '+(DE[fam]||'')+'.</span>';}
+    if(conc.length){const c1=conc[0];txt+='<span class="warn">De esas '+v0+', el '+Math.round(c1[2]*100)+' % '+(c1[0]===0?'tienen la misma causa, '+(ETQ[c1[1]]||c1[1])+': pista '+({INST:'de persona o de método',EQUIPO:'de equipo',RED:'de lugar',SIN:'difícil: sin falla encontrada'}[c1[1].split('-')[0]]||'')+'.':c1[0]===1?'son de un mismo técnico, '+D.tec[+c1[1]]+': pista de persona.':c1[0]===2?'están en una misma caja, '+c1[1]+': pista de lugar.':'son del mismo modelo, '+c1[1]+': pista de equipo.')+' En el total, '+(c1[0]===0?'esa causa':c1[0]===1?'esa persona':c1[0]===2?'esa caja':'ese modelo')+' pesa solo el '+Math.round(c1[2]/c1[3]*100)+' %.</span>';}
+    else txt+='<span>No se concentran en una persona, una caja ni un modelo: mira el método.</span>';
+    q('#f14a-out').innerHTML=txt;
+  }
+  R.querySelectorAll('select').forEach(el=>el.addEventListener('change',calc));
+  calc();
+})();
+</script>
+<script>
+(function(){
+  const R=document.querySelector('[id="14-lab-2"]');
+  const q=s=>R.querySelector(s);
+  const N={i:37,r:32,ret:6,otr:13},ORG=N.i+N.r,GAR=5,R0=0.20;
+  const real=D=>R0*(1-0.30*(1-Math.exp(-D/15)));
+  const esconde=(D,ref)=>0.85/(1+Math.exp(-(D-1.6*ref)/5));
+  const f=n=>'US$ '+Math.round(n).toLocaleString('es');
+  function calc(){
+    const bi=+q('#f14b-bi').value,br=+q('#f14b-br').value,bo=+q('#f14b-bo').value/100,um=+q('#f14b-um').value/100,D=+q('#f14b-d').value;
+    q('#f14b-biv').textContent=f(bi);q('#f14b-brv').textContent=f(br);q('#f14b-bov').textContent=Math.round(bo*100)+' %';q('#f14b-umv').textContent=Math.round(um*100)+' %';q('#f14b-dv').textContent=f(D);
+    const ref=(bi*N.i+br*N.r)/ORG;                       // lo que vale en promedio una orden de origen
+    const T=Math.round(ORG*real(D)),H=Math.round(T*esconde(D,ref)),De=T-H;
+    const baremo=bi*N.i+br*N.r+7*N.ret+10*N.otr;
+    const bono=De/ORG<um?baremo*bo:0;
+    const dRei=D*De,dGar=br*GAR,pago=baremo+bono-dRei-dGar;
+    q('#f14b-tabla').innerHTML=
+      '<tr><td>Baremo: '+N.i+' × '+f(bi)+' + '+N.r+' × '+f(br)+' + retiros y otras</td><td class="n">'+f(baremo)+'</td></tr>'+
+      '<tr><td>Bono por calidad'+(bono?' (reincidencia declarada '+(De/ORG*100).toFixed(0)+' % &lt; '+Math.round(um*100)+' %)':' (no lo cobra: '+(De/ORG*100).toFixed(0)+' % declarada)')+'</td><td class="n f14b-pos">+ '+f(bono)+'</td></tr>'+
+      '<tr><td>Descuento por reincidencia: '+De+' declaradas × '+f(D)+'</td><td class="n f14b-neg">− '+f(dRei)+'</td></tr>'+
+      '<tr><td>Garantías de mano de obra: '+GAR+' × '+f(br)+'</td><td class="n f14b-neg">− '+f(dGar)+'</td></tr>'+
+      '<tr class="tot"><td>Pago del mes</td><td class="n">'+f(pago)+'</td></tr>';
+    // curvas
+    const x0=50,x1=610,y0=210,y1=24,X=d=>x0+d/60*(x1-x0),mx=Math.ceil(ORG*R0)+2,Y=v=>y0-v/mx*(y0-y1);
+    let pr=[],pd=[];for(let d=0;d<=60;d++){const t=ORG*real(d),h=t*esconde(d,ref);pr.push([X(d),Y(t)]);pd.push([X(d),Y(t-h)]);}
+    const P=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    let g='<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="eje"/><line x1="'+x0+'" y1="'+y1+'" x2="'+x0+'" y2="'+y0+'" class="eje"/>';
+    g+='<polygon points="'+P(pr)+' '+P(pd.slice().reverse())+'" class="esc"/>';
+    g+='<polyline points="'+P(pr)+'" class="real"/><polyline points="'+P(pd)+'" class="decl"/>';
+    [0,10,20,30,40,50,60].forEach(d=>{g+='<text x="'+X(d)+'" y="'+(y0+16)+'" text-anchor="middle" class="tx">'+d+'</text>';});
+    [0,5,10].forEach(v=>{g+='<text x="'+(x0-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" class="tx">'+v+'</text>';});
+    g+='<line x1="'+X(ref)+'" y1="'+y1+'" x2="'+X(ref)+'" y2="'+y0+'" class="eje" style="stroke-dasharray:2 3"/><text x="'+(X(ref)+4)+'" y="'+(y1+10)+'" class="tx">valor medio de una orden</text>';
+    g+='<line x1="'+X(D)+'" y1="'+y1+'" x2="'+X(D)+'" y2="'+y0+'" class="mk"/><circle cx="'+X(D)+'" cy="'+Y(T)+'" r="5" class="pr"/><circle cx="'+X(D)+'" cy="'+Y(De)+'" r="5" class="pd"/>';
+    g+='<text x="'+x0+'" y="14" class="tx">reincidencias en el mes según el descuento por reincidencia (US$)</text><text x="'+x1+'" y="'+(y0+34)+'" text-anchor="end" class="tx">descuento por reincidencia (US$)</text>';
+    q('#f14b-svg').innerHTML=g;
+    let msg;
+    if(D<ref*0.4)msg='<span class="warn">Descuento muy bajo: casi no hay incentivo a mejorar. La reincidencia real se queda cerca del '+Math.round(R0*100)+' %, pero al menos es honesta: se ve todo.</span>';
+    else if(D<=ref*1.3)msg='<span class="ok">Descuento proporcionado: el contratista mejora un poco y declara casi todas sus vueltas. Fibra Ejemplo ve la verdad y puede buscar la causa.</span>';
+    else msg='<span class="warn">Descuento muy alto: esconder conviene más que arreglar. Las declaradas bajan, pero '+H+' vueltas se esconden con otro código de cierre, y con ellas la pista para encontrar la causa.</span>';
+    q('#f14b-out').innerHTML='<span class="big">Reincidencias reales: '+T+' de '+ORG+' ('+Math.round(T/ORG*100)+' %); declaradas: '+De+'; escondidas: '+H+'.</span>'+msg;
+  }
+  R.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+  calc();
+})();
+</script>
+</body>
+</html>

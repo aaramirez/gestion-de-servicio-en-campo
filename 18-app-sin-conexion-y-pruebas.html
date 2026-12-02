@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App sin conexión y pruebas · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="app-sin-conexion-y-pruebas">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 18 DE 18</span><h1>La app sin conexión por dentro, las pruebas y la puesta en marcha</h1><p class="lede">Una app de campo se prueba en un sótano, no en la oficina. Este capítulo abre la app del técnico por dentro: la base de datos del teléfono, la cola de cambios, el orden en que se sincroniza, los conflictos cuando el despacho y la calle cambian lo mismo y las fotos que suben por partes. Después muestra cómo se prueba un FSM con la red cayéndose y cómo se pone en marcha sin detener la calle.</p></header>
+<section><div class="prose"><p>Martes, 10:20. Jorge termina la instalación de Elena, en la casa 14 de la calle Los Sauces, y aprieta «Cerrar». Su teléfono no tiene señal desde las 9:40: la casa tiene paredes gruesas y el router recién instalado todavía no está activo. La app no se queja: guarda el cierre, la potencia, las fotos y la firma, y muestra «3 cambios pendientes». A las 10:35, en la central Norte, Ismael ve en su consola que Jorge no da señales desde hace casi una hora y que la orden sigue «en sitio». Como Marta está libre cerca, se la reasigna. A las 11:20, Jorge sale a la calle, el teléfono encuentra señal y sube el cierre de una orden que, para el servidor, ya no es suya.</p><p>El capítulo <a href="07-app-del-tecnico.html">«La app del técnico»</a> contó esa app desde la mano de Jorge: guardar primero, sincronizar después. Este capítulo la abre por dentro para responder lo que quedó pendiente: qué guarda el teléfono, en qué orden sincroniza, quién gana cuando el despacho y la calle cambian lo mismo, cómo suben las fotos sin duplicarse, cómo se prueba todo eso y cómo se pone en marcha un FSM nuevo sin que la calle se detenga. Las secciones con código están marcadas y se pueden saltar.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en dos personas que llevan la misma agenda de papel, una en la oficina y otra en la calle, y la comparan cada tanto por teléfono. Cada una anota lo suyo sin esperar a la otra. Cuando hablan, se leen lo que cambió desde la última llamada, en orden. Casi siempre no hay nada que discutir. Pero a veces las dos anotaron algo distinto en la misma línea, y para ese caso tienen que haber acordado antes una regla: quién manda en qué.</p></div></section>
+<section><h2>La base de datos en el teléfono y la cola de cambios pendientes</h2><div class="prose"><p>Una app <b>primero sin conexión</b> (<i>offline-first</i>) es la que nunca espera a la red para avanzar: cada pantalla lee y escribe en una base de datos del propio teléfono, y un componente aparte, el <b>motor de sincronización</b> (<i>sync engine</i>), se encarga de hablar con el servidor cuando puede. Es la regla de la libreta del capítulo 7 convertida en arquitectura.</p><p>Adentro del teléfono hay tres piezas:</p><ul><li><b>La base local.</b> Casi siempre <b>SQLite</b>, la misma base de un solo archivo que usa el núcleo del capítulo anterior, que viene incluida en Android y en iOS; los marcos de programación la envuelven con nombres propios, como Room en Android o Core Data en iOS, y una app web instalable usa <b>IndexedDB</b>, la base del navegador. Guarda una copia <b>del día de ese técnico</b>, no de todo el FSM: sus órdenes, los datos de los clientes y servicios de esas órdenes (el puerto, la caja, la ONT prevista), los catálogos de códigos y materiales, las plantillas de checklist con su versión y el stock de su camioneta. Guardar solo lo necesario importa por espacio y, sobre todo, por privacidad: un teléfono se pierde, y el curso <a href="https://aaramirez.github.io/proteccion-de-datos/temario.html" target="_blank" rel="noopener">Protección de datos</a> explica por qué no debería llevar los datos de mil clientes.</li><li><b>La cola de cambios pendientes.</b> Cada cosa que el técnico hace se guarda dos veces: en la base local, para que la pantalla avance, y como una fila en una cola, para que el servidor se entere después. Es la bandeja de salida del capítulo anterior, ahora del lado del teléfono, con las mismas reglas: cada cambio con su identificador único, la hora en que pasó y la <b>versión</b> de la orden sobre la que se hizo.</li><li><b>Las fotos y la firma</b>, como archivos aparte, cada uno con su huella, porque pesan cien veces más que todo lo demás junto.</li></ul><p>El curso <a href="https://aaramirez.github.io/aplicaciones-moviles/temario.html" target="_blank" rel="noopener">Aplicaciones móviles</a> enseña a programar cada pieza en cada plataforma; aquí importa la idea: <b>las pantallas nunca hablan con la red</b>. Solo el motor lo hace, y por eso la app se comporta igual con señal y sin ella.</p></div><figure class="fig fig-arquitectura" id="18-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:760px" role="img" aria-label="La app del técnico por dentro. A la izquierda, el teléfono, en capas: arriba las pantallas, que solo leen y escriben en la base local; en el medio la base local, con las órdenes del día, los clientes y servicios de esas órdenes, los catálogos de códigos y materiales, las plantillas de checklist y el stock de la camioneta; al lado, la cola de cambios pendientes, numerados y con su identificador, y la carpeta de fotos y firmas; abajo, el motor de sincronización, el único que habla con la red. A la derecha, el servidor del FSM con su API, su base y su bandeja de salida. Entre los dos, la red, que a veces está y a veces no: el motor sube la cola, baja los cambios desde la última versión que vio y sube las fotos por partes.">
+  <defs>
+    <marker id="g181-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g181-flm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  
+  <rect x="20" y="20" width="520" height="430" rx="22" class="d-casa"/>
+  <text x="40" y="48" class="t t-b k-casa">El teléfono del técnico</text>
+  <rect x="40" y="62" width="480" height="58" rx="10" class="caja"/>
+  <text x="56" y="86" class="t t-b">Pantallas</text>
+  <text x="56" y="106" class="t t-s t-m">la lista del día, la orden, el checklist, la cámara, la firma</text>
+  <line x1="200" y1="122" x2="200" y2="150" class="ln" marker-start="url(#g181-flm)" marker-end="url(#g181-flm)"/>
+  <text x="210" y="140" class="t t-s t-m">leen y escriben solo aquí: nunca esperan a la red</text>
+
+  <rect x="40" y="152" width="270" height="176" rx="10" class="caja" style="stroke:var(--c-apl);stroke-width:1.8"/>
+  <text x="56" y="176" class="t t-b">Base local (SQLite)</text>
+  <g class="t t-s">
+    <text x="56" y="200">• órdenes del día y su estado</text>
+    <text x="56" y="220">• cliente, dirección, caja y puerto</text>
+    <text x="56" y="240">• catálogos: códigos y materiales</text>
+    <text x="56" y="260">• plantillas de checklist (con versión)</text>
+    <text x="56" y="280">• stock de la camioneta</text>
+    <text x="56" y="306" class="t-m t-mono">última versión vista: 812</text>
+  </g>
+  <rect x="326" y="152" width="194" height="110" rx="10" class="caja" style="stroke:var(--warm);stroke-width:1.8"/>
+  <text x="342" y="176" class="t t-b">Cola de cambios</text>
+  <g class="t t-s t-mono">
+    <text x="342" y="198">1 en_sitio  9:10</text>
+    <text x="342" y="216">2 medición  9:45</text>
+    <text x="342" y="234">3 serial    9:52</text>
+    <text x="342" y="252" class="t-m">… cada uno con su id</text>
+  </g>
+  <rect x="326" y="272" width="194" height="56" rx="10" class="caja"/>
+  <text x="342" y="296" class="t t-b">Fotos y firma</text>
+  <text x="342" y="316" class="t t-s t-m">archivos, con su huella</text>
+
+  <rect x="40" y="350" width="480" height="78" rx="10" class="c-apl"/>
+  <text x="56" y="374" class="t t-b k-apl">Motor de sincronización</text>
+  <text x="56" y="394" class="t t-s">el único que habla con la red: sube la cola en orden,</text>
+  <text x="56" y="412" class="t t-s">baja lo nuevo desde la versión 812 y sube las fotos por partes</text>
+  <line x1="175" y1="330" x2="175" y2="348" class="ln" marker-start="url(#g181-flm)" marker-end="url(#g181-flm)"/>
+  <line x1="423" y1="330" x2="423" y2="348" class="ln" marker-end="url(#g181-flm)"/>
+
+  
+  <path d="M540 389 H 600" class="ln s-apl" style="stroke-width:2.2"/>
+  <path d="M600 389 H 650" class="ln s-apl ln-d" style="stroke-width:2.2"/>
+  <path d="M650 389 H 700" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g181-fl)"/>
+  <text x="620" y="372" text-anchor="middle" class="t t-s t-m">la red:</text>
+  <text x="620" y="414" text-anchor="middle" class="t t-s t-m">a veces sí,</text>
+  <text x="620" y="430" text-anchor="middle" class="t t-s t-m">a veces no</text>
+
+  
+  <rect x="700" y="240" width="240" height="210" rx="14" class="d-sis"/>
+  <text x="716" y="266" class="t t-b k-sis">Servidor del FSM</text>
+  <rect x="716" y="280" width="208" height="40" rx="8" class="caja"/><text x="730" y="305" class="t t-s">API (capítulo 17)</text>
+  <rect x="716" y="330" width="208" height="40" rx="8" class="caja"/><text x="730" y="355" class="t t-s">base: órdenes, eventos, versión</text>
+  <rect x="716" y="380" width="208" height="40" rx="8" class="caja"/><text x="730" y="405" class="t t-s">bandeja de salida → CRM, OSS…</text>
+  <text x="700" y="80" class="t t-s t-m">El teléfono guarda una copia</text>
+  <text x="700" y="98" class="t t-s t-m">del día, no de todo el FSM:</text>
+  <text x="700" y="116" class="t t-s t-m">las órdenes de ese técnico y</text>
+  <text x="700" y="134" class="t t-s t-m">lo que hace falta para cerrarlas.</text>
+</svg></div><figcaption><b>La app del técnico por dentro.</b> A la izquierda, el teléfono en capas: las pantallas, que solo leen y escriben en la base local; la base local con la copia del día y la última versión que vio del servidor; al lado, la cola de cambios pendientes, numerados, y la carpeta de fotos y firma; abajo, el motor de sincronización, el único que habla con la red. A la derecha, el servidor del FSM con la API, la base y la bandeja de salida del capítulo 17. Entre los dos, una red que a veces está y a veces no.</figcaption></figure></section>
+<section><h2>Sincronizar: qué se baja, qué se sube y en qué orden</h2><div class="prose"><p>Cuando vuelve la señal, el motor hace siempre lo mismo, en el mismo orden:</p><ol class="steps"><li><span><b>Sube la cola, en orden.</b> Primero el cambio más viejo. Cada uno viaja con su identificador, la hora real en que pasó y la versión base de la orden. El servidor lo aplica, sube la versión de la orden y confirma; el motor lo borra de la cola y manda el siguiente. Si la confirmación se pierde, el motor reintenta con el mismo identificador y el servidor contesta «ya lo tengo»: la idempotencia del capítulo 17. Si un cambio choca con otro, el servidor lo dice, y eso es la sección siguiente.</span></li><li><span><b>Baja lo que cambió desde la última vez.</b> El motor no pide «todas mis órdenes»: pide «lo que cambió desde la versión 812», el último número que vio. El servidor contesta solo con lo nuevo (una orden asignada a media mañana, una cita reprogramada, una plantilla de checklist actualizada) y con el número actual, que el motor anota para la próxima vez. A esa forma de pedir se le dice <b>sincronización incremental</b> (<i>delta sync</i>), y es la que hace que una sincronización con señal débil dure segundos y no minutos.</span></li><li><span><b>Sube las fotos</b>, al final y por partes.</span></li></ol><p>¿Por qué primero subir y después bajar? Porque así el servidor decide los conflictos con lo que hizo el técnico ya adentro, y lo que el motor baja después ya trae el resultado de esa decisión. Si bajara primero, la app podría mostrarle a Jorge una orden reasignada a Marta segundos antes de que su propio cierre la devolviera a su nombre.</p></div><figure class="fig fig-flujo" id="18-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 520" style="min-width:760px" role="img" aria-label="Una sincronización completa. Participantes: la base local del teléfono, el motor de sincronización y la API del FSM. Uno: el motor toma el primer cambio de la cola. Dos: lo sube con su identificador, la hora en que pasó y la versión de la orden sobre la que se hizo. Tres: la API lo aplica y responde con la versión nueva, o con conflicto. Cuatro: el motor lo borra de la cola y sigue con el siguiente; se repite hasta vaciarla. Cinco: el motor pide los cambios desde la última versión que vio, la 812. Seis: la API responde con lo nuevo: una orden asignada, una cita reprogramada, una plantilla nueva, y la versión 830. Siete: el motor lo guarda en la base local. Ocho: al final, las fotos, por partes. Primero se sube, después se baja y al final se mandan las fotos.">
+  <defs>
+    <marker id="g182-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g182-flm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="40" y="16" width="170" height="50" rx="10" class="d-casa"/><text x="125" y="38" text-anchor="middle" class="t t-b">Base local</text><text x="125" y="56" text-anchor="middle" class="t t-s t-m">y su cola</text>
+  <rect x="270" y="16" width="170" height="50" rx="10" class="c-apl"/><text x="355" y="38" text-anchor="middle" class="t t-b">Motor de sincronización</text><text x="355" y="56" text-anchor="middle" class="t t-s t-m">en el teléfono</text>
+  <rect x="560" y="16" width="170" height="50" rx="10" class="d-sis"/><text x="645" y="38" text-anchor="middle" class="t t-b">API del FSM</text><text x="645" y="56" text-anchor="middle" class="t t-s t-m">en el servidor</text>
+  <line x1="125" y1="66" x2="125" y2="490" class="vida"/>
+  <line x1="355" y1="66" x2="355" y2="490" class="vida"/>
+  <line x1="645" y1="66" x2="645" y2="490" class="vida"/>
+
+  
+  <line x1="125" y1="104" x2="353" y2="104" class="ln" style="stroke-width:2" marker-end="url(#g182-flm)"/>
+  <text x="134" y="96" class="t t-s">① primer cambio de la cola</text>
+  <line x1="355" y1="146" x2="643" y2="146" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g182-fl)"/>
+  <text x="364" y="138" class="t t-s">② POST cambio</text>
+  <text x="364" y="164" class="t t-s t-mono t-m">id · hora real · versión base 7</text>
+  <line x1="645" y1="196" x2="357" y2="196" class="ln s-apl" style="stroke-width:2" marker-end="url(#g182-fl)"/>
+  <text x="420" y="214" class="t t-s">③ aplicado: versión 8 (o conflicto)</text>
+  <line x1="355" y1="240" x2="127" y2="240" class="ln" style="stroke-width:2" marker-end="url(#g182-flm)"/>
+  <text x="140" y="258" class="t t-s">④ borrar de la cola, seguir</text>
+  <text x="140" y="276" class="t t-s t-m">(se repite hasta vaciar la cola)</text>
+
+  
+  <line x1="355" y1="300" x2="643" y2="300" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g182-fl)"/>
+  <text x="364" y="292" class="t t-s">⑤ GET cambios desde 812</text>
+  <line x1="645" y1="348" x2="357" y2="348" class="ln s-apl" style="stroke-width:2" marker-end="url(#g182-fl)"/>
+  <text x="400" y="340" class="t t-s">⑥ orden nueva, cita movida, plantilla v4</text>
+  <text x="400" y="366" class="t t-s t-mono t-m">versión actual: 830</text>
+  <line x1="355" y1="392" x2="127" y2="392" class="ln" style="stroke-width:2" marker-end="url(#g182-flm)"/>
+  <text x="140" y="410" class="t t-s">⑦ guardar y anotar 830</text>
+
+  
+  <line x1="355" y1="452" x2="643" y2="452" class="ln s-apl ln-d" style="stroke-width:2.4" marker-end="url(#g182-fl)"/>
+  <text x="364" y="444" class="t t-s">⑧ fotos, por partes</text>
+
+  <g class="t t-xs t-b">
+    <path d="M790 86v170" class="ln s-apl" style="stroke-width:3"/><text x="802" y="160" class="k-apl">SUBIR</text><text x="802" y="174" class="t-m">lo que hizo el técnico,</text><text x="802" y="188" class="t-m">en el orden en que pasó</text>
+    <path d="M790 280v136" class="ln s-apl" style="stroke-width:3"/><text x="802" y="340" class="k-apl">BAJAR</text><text x="802" y="354" class="t-m">solo lo que cambió</text><text x="802" y="368" class="t-m">desde la última vez</text>
+    <path d="M790 432v40" class="ln s-apl" style="stroke-width:3"/><text x="802" y="450" class="k-apl">FOTOS</text><text x="802" y="464" class="t-m">al final: pesan más</text>
+  </g>
+  <text x="40" y="510" class="t t-s t-m">Primero se sube: así el servidor decide los conflictos con lo que hizo el técnico ya adentro.</text>
+</svg></div><figcaption><b>Una sincronización completa.</b> Tres participantes: la base local con su cola, el motor de sincronización y la API del FSM. En «subir» (① a ④), el motor toma el cambio más viejo, lo manda con su identificador, la hora real y la versión base, recibe la versión nueva (o un conflicto) y lo borra de la cola; repite hasta vaciarla. En «bajar» (⑤ a ⑦), pide lo que cambió desde la versión 812, recibe una orden nueva, una cita movida y una plantilla, y anota la versión 830. En «fotos» (⑧), sube las fotos por partes. A la derecha, la razón del orden: lo que hizo el técnico entra primero.</figcaption></figure><div class="prose"><p><i>Sección con código.</i> Así se ve, en pocas líneas de Python, el corazón del motor: subir la cola en orden y no borrar nada hasta que el servidor confirme.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def subir_cola(conexion, api):</span>
+<span class="ln">    for cambio in conexion.execute(</span>
+<span class="ln">            "SELECT id, orden, tipo, datos, momento, version_base "</span>
+<span class="ln">            "FROM cola ORDER BY rowid"):</span>
+<span class="ln">        respuesta = api.enviar(cambio)          # puede fallar: se reintenta luego</span>
+<span class="ln">        if respuesta.ok or respuesta.ya_lo_tenia:</span>
+<span class="ln">            conexion.execute("DELETE FROM cola WHERE id = ?", (cambio.id,))</span>
+<span class="ln">            conexion.commit()</span>
+<span class="ln">        elif respuesta.conflicto:</span>
+<span class="ln">            resolver(conexion, cambio, respuesta)  # la regla de la sección siguiente</span>
+<span class="ln">        else:</span>
+<span class="ln">            break                                # sin red: se sigue en la próxima</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en el <code>break</code>: si un cambio no se pudo mandar, el motor no salta al siguiente. Mandar el cierre antes que la llegada daría al servidor una historia imposible, que la máquina de estados del capítulo 17 rechazaría con razón.</p></div></section>
+<section><h2>Conflictos: el despacho reasigna la orden que el técnico ya está cerrando</h2><div class="prose"><p>Volvamos a las 11:20. El teléfono de Jorge sube el cierre, hecho sobre la versión 7 de la orden. Pero en el servidor la orden ya va por la versión 8: la reasignación de Ismael. Hay un <b>conflicto</b> (<i>conflict</i>): dos cambios hechos sobre la misma versión, sin que ninguno supiera del otro.</p><p>El número de versión es lo que permite verlo. Cada vez que el servidor acepta un cambio, la versión de la orden sube en uno, y cada cambio que llega dice sobre qué versión se hizo. Si coinciden, no hay nada que decidir. Si no, alguien cambió la orden mientras tanto. A esta técnica se le dice <b>control de concurrencia optimista</b> (<i>optimistic concurrency control</i>): no se bloquea nada por si acaso, y se revisa al final.</p><p>Detectar el conflicto es la parte fácil. La difícil es <b>la regla para resolverlo</b>, y hay que escribirla antes de que pase. Las más comunes:</p><ul><li><b>Gana el último que llega al servidor</b> (<i>last write wins</i>). Es la que se obtiene sin pensar, y la peor: el cierre de Jorge pisa la reasignación sin que nadie se entere, y Marta sigue con la orden en su lista.</li><li><b>Gana la hora del teléfono.</b> Parece más justa, pero el cierre de las 10:20 es «más viejo» que la reasignación de las 10:35 y pierde. El trabajo hecho en la casa (la ONT colgada, la potencia medida, la firma de Elena) queda fuera del sistema.</li><li><b>Gana el servidor.</b> Todo lo que llega sobre una versión vieja se rechaza y se aparta para revisar. Es segura para los datos, pero cada conflicto se vuelve trabajo manual.</li><li><b>Reglas por tipo de cambio.</b> La que usan los FSM maduros: <b>lo que pasó en la calle no se puede deshacer; lo planificado sí</b>. Un cierre, una llegada o una medición son hechos; una asignación o una cita son planes. Si un hecho choca con un plan, gana el hecho: el servidor guarda el cierre, revierte la reasignación, avisa a Marta y le explica a Ismael qué pasó. Si dos planes chocan, gana el despacho, que es el dueño de la planificación.</li></ul><p>En todos los casos, el conflicto y su resolución quedan en la historia de eventos. Leonor, la supervisora, tiene que poder ver mañana que la orden estuvo reasignada quince minutos y por qué volvió.</p></div><figure class="fig fig-flujo" id="18-diagrama-3"><div class="lienzo"><svg viewBox="0 0 980 560" style="min-width:780px" role="img" aria-label="El conflicto de la instalación de Elena. Participantes: la app de Jorge, sin señal; el servidor del FSM; la consola de Ismael; y la app de Marta. Uno, 10:20: Jorge cierra la orden en su teléfono, que la guarda en la cola; el servidor todavía la tiene en sitio, versión 7. Dos, 10:35: Ismael ve que Jorge no sincroniza desde las 9:40 y reasigna la orden a Marta; el servidor pasa a la versión 8. Tres: la orden aparece en la app de Marta. Cuatro, 11:20: vuelve la señal y la app de Jorge sube el cierre, hecho sobre la versión 7. Cinco: el servidor detecta el conflicto, porque la orden ya va por la versión 8, y aplica la regla: lo hecho en campo gana sobre la planificación. Guarda el cierre y deshace la reasignación, versión 9. Seis: avisa a Marta que la orden ya no es suya. Siete: avisa a Ismael qué pasó. La historia guarda los tres cambios.">
+  <defs>
+    <marker id="g183-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g183-flw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--warm)"/></marker>
+  </defs>
+  <rect x="20" y="16" width="150" height="50" rx="10" class="d-casa"/><text x="95" y="38" text-anchor="middle" class="t t-b">App de Jorge</text><text x="95" y="56" text-anchor="middle" class="t t-s t-m">sin señal</text>
+  <rect x="230" y="16" width="150" height="50" rx="10" class="d-sis"/><text x="305" y="38" text-anchor="middle" class="t t-b">Servidor FSM</text><text x="305" y="56" text-anchor="middle" class="t t-s t-m">la orden de Elena</text>
+  <rect x="440" y="16" width="150" height="50" rx="10" class="caja"/><text x="515" y="38" text-anchor="middle" class="t t-b">Consola</text><text x="515" y="56" text-anchor="middle" class="t t-s t-m">Ismael</text>
+  <rect x="650" y="16" width="150" height="50" rx="10" class="d-casa"/><text x="725" y="38" text-anchor="middle" class="t t-b">App de Marta</text><text x="725" y="56" text-anchor="middle" class="t t-s t-m">con señal</text>
+  <line x1="95" y1="66" x2="95" y2="520" class="vida"/>
+  <line x1="305" y1="66" x2="305" y2="520" class="vida"/>
+  <line x1="515" y1="66" x2="515" y2="520" class="vida"/>
+  <line x1="725" y1="66" x2="725" y2="520" class="vida"/>
+  <rect x="80" y="90" width="30" height="210" class="caja" style="stroke:var(--warm);stroke-dasharray:4 3"/>
+  <text x="66" y="200" text-anchor="end" class="t t-s" style="fill:var(--warm)">sin red</text>
+
+  <rect x="248" y="96" width="114" height="26" rx="6" class="caja"/><text x="305" y="114" text-anchor="middle" class="t t-s t-mono">en_sitio · v7</text>
+  <path d="M95 140 h40 v20 h-38" class="ln s-apl" style="stroke-width:2" marker-end="url(#g183-fl)"/>
+  <text x="140" y="146" class="t t-s">① 10:20 cierra:</text>
+  <text x="140" y="164" class="t t-s">queda en la cola</text>
+
+  <line x1="515" y1="196" x2="307" y2="196" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g183-fl)"/>
+  <text x="322" y="188" class="t t-s">② 10:35 reasigna a Marta</text>
+  <rect x="248" y="206" width="114" height="26" rx="6" class="caja"/><text x="305" y="224" text-anchor="middle" class="t t-s t-mono">asignada · v8</text>
+  <line x1="305" y1="250" x2="723" y2="250" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#g183-fl)"/>
+  <text x="532" y="242" class="t t-s">③ orden nueva para Marta</text>
+
+  <line x1="95" y1="320" x2="303" y2="320" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g183-fl)"/>
+  <text x="104" y="312" class="t t-s">④ 11:20 sube el cierre</text>
+  <text x="104" y="338" class="t t-s t-mono t-m">versión base 7</text>
+  <rect x="320" y="352" width="300" height="56" rx="8" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+  <text x="332" y="374" class="t t-s t-b">⑤ conflicto: base 7, actual 8</text>
+  <text x="332" y="394" class="t t-s">regla: lo hecho en campo gana → completada · v9</text>
+
+  <line x1="305" y1="440" x2="723" y2="440" class="ln s-warm ln-d" style="stroke-width:2" marker-end="url(#g183-flw)"/>
+  <text x="532" y="432" class="t t-s">⑥ «ya no es tuya»</text>
+  <line x1="305" y1="480" x2="513" y2="480" class="ln s-warm ln-d" style="stroke-width:2" marker-end="url(#g183-flw)"/>
+  <text x="322" y="472" class="t t-s">⑦ aviso: qué pasó y por qué</text>
+
+  <g class="t t-xs t-b">
+    <path d="M850 90v80" class="ln s-apl" style="stroke-width:3"/><text x="862" y="126" class="k-apl">CAMPO</text><text x="862" y="140" class="t-m">el teléfono guarda</text>
+    <path d="M850 182v80" class="ln s-apl" style="stroke-width:3"/><text x="862" y="216" class="k-apl">DESPACHO</text><text x="862" y="230" class="t-m">el servidor cambia</text>
+    <path d="M850 300v116" class="ln s-warm" style="stroke-width:3"/><text x="862" y="350" class="k-warm">CHOQUE</text><text x="862" y="364" class="t-m">la versión lo delata</text>
+    <path d="M850 428v62" class="ln s-warm" style="stroke-width:3"/><text x="862" y="456" class="k-warm">AVISAR</text><text x="862" y="470" class="t-m">a los dos</text>
+  </g>
+  <text x="20" y="548" class="t t-s t-m">Sin el número de versión, el servidor no sabría que el cierre se hizo sobre una orden que ya había cambiado.</text>
+</svg></div><figcaption><b>El conflicto de la instalación de Elena.</b> Cuatro participantes: la app de Jorge sin señal, el servidor, la consola de Ismael y la app de Marta. En «campo» (①), Jorge cierra a las 10:20 y el cierre queda en la cola; el servidor sigue con la versión 7. En «despacho» (② y ③), Ismael reasigna a las 10:35, el servidor pasa a la versión 8 y la orden aparece en la app de Marta. En «choque» (④ y ⑤), a las 11:20 llega el cierre hecho sobre la versión 7; el servidor ve la diferencia y aplica la regla: lo hecho en campo gana, versión 9. En «avisar» (⑥ y ⑦), Marta recibe «esta orden ya no es tuya» e Ismael, el porqué.</figcaption></figure><div class="prose"><p>La regla buena tiene un límite que conviene ver: si la señal de Jorge vuelve cuando Marta ya llegó a la casa, el viaje se perdió igual. Ninguna regla de sincronización reemplaza a una costumbre del despacho: antes de reasignar la orden de un técnico que no sincroniza, llamarlo. Pruébalo.</p></div><div class="lab" id="18-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Conflicto de sincronización</h3></div><p class="hint">Elige la regla de resolución y mueve la hora en que vuelve la señal de Jorge. Mira qué queda en el servidor, qué ven Jorge y Marta, si se pierden las evidencias, cuándo se entera el OSS y si Marta hace un viaje inútil. Después apaga el número de versión y mira qué reglas siguen funcionando.</p><style>
+[id="18-lab-1"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="18-lab-1"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="18-lab-1"] svg .tx{fill:var(--muted);font-size:11px}
+[id="18-lab-1"] svg .tb{fill:var(--ink);font-size:12px;font-weight:700}
+[id="18-lab-1"] svg .sin{fill:var(--warm-soft);stroke:var(--warm);stroke-dasharray:4 3}
+[id="18-lab-1"] svg .ev{fill:var(--accent)}
+[id="18-lab-1"] svg .evw{fill:var(--warm)}
+[id="18-lab-1"] svg .viaje{stroke:var(--c-tra);stroke-width:4;stroke-linecap:round}
+[id="18-lab-1"] svg .viaje.cancel{stroke:var(--muted);stroke-dasharray:3 4}
+[id="18-lab-1"] .l18a-tbl table{font-size:.85rem}
+[id="18-lab-1"] .l18a-tbl td{padding:6px 8px}
+[id="18-lab-1"] .l18a-tbl td.mal{color:var(--warm);font-weight:600}
+[id="18-lab-1"] .l18a-tbl td.bien{color:var(--good);font-weight:600}
+</style>
+<div class="btns" role="group" aria-label="Regla para resolver el conflicto">
+  <button type="button" data-r="llega" aria-pressed="false">Gana el último que llega</button>
+  <button type="button" data-r="hora" aria-pressed="false">Gana la hora del teléfono</button>
+  <button type="button" data-r="servidor" aria-pressed="false">Gana el servidor</button>
+  <button type="button" data-r="campo" aria-pressed="true">Lo hecho en campo gana</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Vuelve la señal de Jorge a las <output id="l18a-sv">11:20</output><input type="range" id="l18a-s" min="640" max="750" step="5" value="680" aria-label="Hora en que vuelve la señal del teléfono de Jorge"></label>
+</div>
+<div class="btns"><button type="button" id="l18a-ver" aria-pressed="true">Número de versión en cada orden: sí</button></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="l18a-svg" viewBox="0 0 640 200" role="img" aria-label="Línea de tiempo de la mañana: Jorge sin señal, su cierre, la reasignación de Ismael, el viaje de Marta y la vuelta de la señal"></svg></div>
+<div class="l18a-tbl tbl" id="l18a-tbl"></div>
+<div class="readout texto" id="l18a-out" aria-live="polite"></div></div></section>
+<section><h2>Fotos pesadas: subirlas por partes y reintentar sin duplicar</h2><div class="prose"><p>Una instalación deja entre cinco y diez fotos, de dos a cuatro <b>megabytes</b> cada una. Con señal débil, subir una foto de 3 MB de un solo intento es una apuesta: si la conexión se corta en el 90 %, se pierde todo y se empieza de nuevo. Y si el teléfono reintenta sin cuidado, el servidor puede terminar con la misma foto dos veces.</p><p>La técnica estándar es la <b>subida por partes reanudable</b> (<i>resumable upload</i>):</p><ol class="steps"><li><span>El teléfono abre una subida con el identificador de la foto (que puso él al sacarla), el tamaño, la cantidad de partes y su <b>huella</b>: un resumen calculado con <b>SHA-256</b> (<i>Secure Hash Algorithm</i>, algoritmo seguro de resumen), un número que cambia por completo si la foto cambia en un solo punto.</span></li><li><span>Manda las partes, de unos cientos de kilobytes cada una, cada una con su número.</span></li><li><span>Si la señal se corta, al volver pregunta «¿qué partes tienes?» y sigue desde la que falta.</span></li><li><span>Al final, el servidor arma la foto, calcula la huella y la compara con la del teléfono. Si coinciden, la guarda con su identificador; si una parte llegó dos veces, se guardó una sola, por su número.</span></li></ol><p>Hay protocolos públicos que hacen exactamente esto, como <b>tus</b>, un protocolo abierto de subidas reanudables sobre HTTP, y los servicios de almacenamiento en la nube ofrecen el suyo. Dos decisiones más son de negocio: <b>las fotos van al final de la sincronización</b>, para que el cierre y los datos que destraban al OSS no esperen a los megabytes; y <b>la app puede bajar la resolución</b> de las fotos que no necesitan detalle (una foto de la fachada no es una foto del conector), algo que el capítulo 7 discute desde el lado de la evidencia.</p></div><figure class="fig fig-esquema" id="18-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="Subir una foto pesada por partes. Arriba, la foto de la roseta, de 3,2 megabytes, con su huella SHA-256 y un identificador que puso el teléfono. Se corta en siete partes de 512 kilobytes, cada una con su número. Las partes 1, 2 y 3 suben bien; la 4 se corta cuando se va la señal; al volver, el teléfono pregunta qué partes tiene el servidor, que responde 1 a 3, y sube desde la 4. Al final, el servidor arma la foto, calcula la huella, la compara con la del teléfono y la guarda una sola vez, con el identificador de la foto, aunque alguna parte haya llegado dos veces.">
+  <defs>
+    <marker id="g184-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <rect x="20" y="20" width="250" height="96" rx="10" class="d-casa"/>
+  <text x="36" y="46" class="t t-b k-casa">Foto de la roseta</text>
+  <text x="36" y="68" class="t t-s">3,2 MB · id <tspan class="t-mono">F-7c1e</tspan></text>
+  <text x="36" y="88" class="t t-s">huella SHA-256: <tspan class="t-mono">9b2f…e41a</tspan></text>
+  <text x="36" y="106" class="t t-s t-m">la calcula el teléfono al sacarla</text>
+  <line x1="270" y1="68" x2="318" y2="68" class="ln" marker-end="url(#g184-fl)"/>
+  <text x="330" y="46" class="t t-s t-m">se corta en partes de 512 kB</text>
+  <g>
+    <rect x="330" y="56" width="74" height="36" rx="6" class="c-enl"/><text x="367" y="79" text-anchor="middle" class="t t-s t-b">1</text>
+    <rect x="410" y="56" width="74" height="36" rx="6" class="c-enl"/><text x="447" y="79" text-anchor="middle" class="t t-s t-b">2</text>
+    <rect x="490" y="56" width="74" height="36" rx="6" class="c-enl"/><text x="527" y="79" text-anchor="middle" class="t t-s t-b">3</text>
+    <rect x="570" y="56" width="74" height="36" rx="6" class="caja" style="stroke:var(--warm);stroke-width:2"/><text x="607" y="79" text-anchor="middle" class="t t-s t-b k-warm">4 ✕</text>
+    <rect x="650" y="56" width="74" height="36" rx="6" class="caja"/><text x="687" y="79" text-anchor="middle" class="t t-s t-b">5</text>
+    <rect x="730" y="56" width="74" height="36" rx="6" class="caja"/><text x="767" y="79" text-anchor="middle" class="t t-s t-b">6</text>
+    <rect x="810" y="56" width="74" height="36" rx="6" class="caja"/><text x="847" y="79" text-anchor="middle" class="t t-s t-b">7</text>
+  </g>
+  <text x="330" y="112" class="t t-s"><tspan class="k-enl t-b">verde:</tspan> llegó · <tspan class="k-warm t-b">✕</tspan> se cortó la señal a la mitad</text>
+
+  
+  <rect x="20" y="150" width="920" height="1" class="caja"/>
+  <g class="t t-s">
+    <circle cx="44" cy="186" r="13" class="c-apl"/><text x="44" y="191" text-anchor="middle" class="t-b">1</text>
+    <text x="68" y="182" class="t-b">Abrir la subida</text><text x="68" y="200">el teléfono dice: foto F-7c1e, 7 partes, huella 9b2f…</text>
+    <circle cx="44" cy="236" r="13" class="c-apl"/><text x="44" y="241" text-anchor="middle" class="t-b">2</text>
+    <text x="68" y="232" class="t-b">Mandar las partes</text><text x="68" y="250">una por pedido; cada una con su número</text>
+    <circle cx="44" cy="286" r="13" class="c-apl"/><text x="44" y="291" text-anchor="middle" class="t-b">3</text>
+    <text x="68" y="282" class="t-b">Si se corta, preguntar</text><text x="68" y="300">«¿qué partes tienes?» → «1 a 3»: se sigue desde la 4</text>
+    <circle cx="44" cy="336" r="13" class="c-apl"/><text x="44" y="341" text-anchor="middle" class="t-b">4</text>
+    <text x="68" y="332" class="t-b">Cerrar y verificar</text><text x="68" y="350">el servidor arma la foto y compara la huella</text>
+  </g>
+  <rect x="520" y="170" width="420" height="190" rx="10" class="caja"/>
+  <text x="536" y="196" class="t t-b">Por qué así</text>
+  <g class="t t-s">
+    <text x="536" y="222">• Con señal débil, una parte chica tiene más</text>
+    <text x="548" y="240">probabilidad de llegar que la foto entera.</text>
+    <text x="536" y="266">• Un corte cuesta una parte, no la foto entera.</text>
+    <text x="536" y="292">• Una parte repetida no duplica nada: se guarda</text>
+    <text x="548" y="310">por su número dentro de la foto F-7c1e.</text>
+    <text x="536" y="336">• La huella prueba que la foto que llegó es la</text>
+    <text x="548" y="354">misma que sacó el técnico.</text>
+  </g>
+</svg></div><figcaption><b>Una foto de 3,2 MB, por partes.</b> Arriba, la foto de la roseta con su identificador y su huella SHA-256, cortada en siete partes de 512 kB: las tres primeras llegan, la cuarta se corta. Abajo a la izquierda, los cuatro pasos: abrir la subida, mandar las partes, preguntar qué partes tiene el servidor si se corta, y cerrar verificando la huella. A la derecha, por qué conviene: una parte chica llega más fácil, un corte cuesta una parte y no la foto, una parte repetida no duplica nada y la huella prueba que la foto es la misma que sacó el técnico.</figcaption></figure></section>
+<section><h2>Probar un FSM: reglas, máquina de estados, rutas y redes que fallan</h2><div class="prose"><p>Un FSM tiene una particularidad incómoda para probar: los errores graves no aparecen con la red buena. Aparecen cuando el cierre llega dos veces, cuando dos cambios se cruzan, cuando la cola se vacía a medias. Por eso se prueba en capas, de muchas pruebas chicas y rápidas a pocas grandes y lentas, una forma que se suele dibujar como una <b>pirámide de pruebas</b> (<i>test pyramid</i>):</p><ul><li><b>Pruebas unitarias</b> (<i>unit tests</i>), cientos, de milisegundos cada una: cada transición permitida y prohibida de la máquina de estados, cada regla de asignación, la garantía el día exacto en que vence (la práctica del capítulo <a href="12-garantias-y-rma.html">«Garantías y RMA»</a>), cada validación del cierre. Se escriben con <b>pytest</b>, el marco de pruebas más usado en Python.</li><li><b>Pruebas de integración</b> (<i>integration tests</i>): la API con su base real. Que un 409 no deje nada guardado, que el estado, la historia y la bandeja se escriban juntos, que la misma clave de idempotencia cree una sola orden.</li><li><b>Simulaciones</b>: muchos actores a la vez con condiciones hostiles. Tres teléfonos sincronizando contra la API con la red cortándose al azar; un mes de órdenes contra el optimizador de rutas; urgencias que entran a media mañana contra el asignador. La pregunta no es «¿funcionó este caso?» sino «¿en mil corridas al azar, se cumplió siempre la regla?»: ninguna orden perdida, ninguna duplicada, ninguna historia imposible. A eso se le dice probar <b>propiedades</b> (<i>property-based testing</i>), e inyectar fallas a propósito es la idea de la <b>ingeniería del caos</b> (<i>chaos engineering</i>).</li><li><b>Pruebas de punta a punta</b> (<i>end-to-end tests</i>), pocas: una instalación completa, del pedido al cierre, con el CRM y el OSS simulados.</li></ul><p>La regla de oro de las simulaciones es la <b>semilla fija</b>: el azar del programa sale de un número inicial, y con el mismo número la corrida es idéntica. Si una corrida de mil encuentra un error en la 731, se puede repetir exactamente la 731 hasta arreglarlo.</p></div><figure class="fig fig-esquema" id="18-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 440" style="min-width:760px" role="img" aria-label="Las pruebas de un FSM como una pirámide. En la base, muchas pruebas unitarias, rápidas: la máquina de estados con cada transición permitida y prohibida, las reglas de asignación, las de garantía en el día exacto del vencimiento y los códigos de cierre. Encima, pruebas de integración: la API con su base SQLite, la historia de eventos y la bandeja de salida. Más arriba, simulaciones: la sincronización de varios teléfonos con la red que se corta al azar, las rutas con un mes de órdenes y el despacho con urgencias. En la punta, pocas pruebas de punta a punta: una instalación completa del pedido al cierre. A la derecha, cuántas hay de cada una, cuánto tardan y qué encuentran.">
+  <polygon points="340,40 420,40 470,120 290,120" class="c-apl"/>
+  <polygon points="290,126 470,126 530,216 230,216" class="c-tra"/>
+  <polygon points="230,222 530,222 590,306 170,306" class="c-red"/>
+  <polygon points="170,312 590,312 650,400 110,400" class="c-enl"/>
+  <text x="380" y="78" text-anchor="middle" class="t t-b">De punta</text><text x="380" y="96" text-anchor="middle" class="t t-b">a punta</text>
+  <text x="380" y="164" text-anchor="middle" class="t t-b">Simulaciones</text><text x="380" y="184" text-anchor="middle" class="t t-s">la red que se corta</text>
+  <text x="380" y="256" text-anchor="middle" class="t t-b">Integración</text><text x="380" y="276" text-anchor="middle" class="t t-s">API + SQLite</text>
+  <text x="380" y="346" text-anchor="middle" class="t t-b">Unitarias</text><text x="380" y="366" text-anchor="middle" class="t t-s">las reglas, una por una</text>
+
+  <g class="t t-s">
+    <text x="690" y="66" class="t-b k-apl">Pocas · minutos</text>
+    <text x="690" y="84">una instalación completa: del pedido</text>
+    <text x="690" y="100">al cierre, con CRM y OSS simulados</text>
+    <text x="690" y="156" class="t-b k-tra">Decenas · segundos a minutos</text>
+    <text x="690" y="174">3 teléfonos, cortes al azar: ninguna orden</text>
+    <text x="690" y="190">perdida ni duplicada · rutas de un mes</text>
+    <text x="690" y="246" class="t-b k-red">Decenas · segundos</text>
+    <text x="690" y="264">la API rechaza lo prohibido (409),</text>
+    <text x="690" y="280">guarda la historia y la bandeja juntas</text>
+    <text x="690" y="336" class="t-b k-enl">Cientos · milisegundos</text>
+    <text x="690" y="354">cada transición permitida y prohibida,</text>
+    <text x="690" y="370">la garantía el día exacto del vencimiento</text>
+  </g>
+  <line x1="60" y1="400" x2="60" y2="40" class="ln" marker-end="url(#g185-fl)"/>
+  <defs><marker id="g185-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker></defs>
+  <text x="50" y="230" text-anchor="middle" class="t t-s t-m" transform="rotate(-90 50 230)">más lentas y más caras, más parecidas a la calle</text>
+  <text x="380" y="428" text-anchor="middle" class="t t-s t-m">La base atrapa los errores de regla; la punta, los de conexión entre piezas.</text>
+</svg></div><figcaption><b>Las pruebas de un FSM, como una pirámide.</b> En la base, cientos de pruebas unitarias, de milisegundos: cada regla por separado. Encima, decenas de pruebas de integración: la API con SQLite. Más arriba, simulaciones: tres teléfonos con cortes al azar, rutas de un mes. En la punta, pocas pruebas de punta a punta: una instalación completa. A la derecha, cuántas hay, cuánto tardan y qué atrapan; a la izquierda, la flecha que dice que cuanto más arriba, más lentas, más caras y más parecidas a la calle.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Simula tres teléfonos que sincronizan con la red cortándose</h3></div><p>Vas a correr el simulador del código del curso: tres teléfonos (Jorge, Marta y Hugo) que trabajan sin señal y sincronizan contra la API del capítulo anterior, con una red que a veces no deja salir el pedido y a veces pierde la respuesta. Al final, el programa le pregunta a la API si alguna orden se perdió o se duplicó. Necesitas el código de ejemplo instalado como en el <a href="17-construir-el-nucleo.html">capítulo 17</a>; con <code>--sin-servidor</code>, la API corre dentro del mismo programa, con una base temporal, y no hace falta otra terminal.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd fsm-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap18.sincronizar --sin-servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap18.sincronizar --sin-servidor --regla sin-orden</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap18.sincronizar --sin-servidor --conflicto</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap18.sincronizar --sin-servidor --cortes 0.5 --perdidas 0.3 --semilla 7</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd fsm-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap18.sincronizar --sin-servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap18.sincronizar --sin-servidor --regla sin-orden</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap18.sincronizar --sin-servidor --conflicto</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap18.sincronizar --sin-servidor --cortes 0.5 --perdidas 0.3 --semilla 7</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>La primera corrida usa la regla <code>en-orden</code>: cada teléfono manda su cola de a un cambio, del más viejo al más nuevo, y se detiene en el primer corte. Lee el informe: cuántos envíos no salieron, cuántas respuestas se perdieron y cuántos reenvíos reconoció el servidor como repetidos.</span></li><li><span>La segunda usa <code>sin-orden</code>: cada teléfono manda todo lo pendiente a la vez, en cualquier orden. Busca la línea de los cambios que llegaron fuera de orden.</span></li><li><span>La tercera agrega el conflicto: a las 8:20 el despacho reasigna una orden de Jorge a Marta mientras Jorge trabaja sin señal. Busca el aviso que aparece en el teléfono de Jorge.</span></li><li><span>La cuarta duplica los cortes y las pérdidas y cambia la semilla. Si quieres leer el código, empieza por la clase <code>Telefono</code> de <code>cap18/sincronizar.py</code>.</span></li></ol><p><b>Qué observar:</b> en las cuatro corridas la verificación final dice lo mismo: 15 órdenes creadas, 15 en el servidor, ninguna duplicada, ninguna sin completar y ningún evento repetido, aunque se perdieron decenas de respuestas y los teléfonos reenviaron. Los reenvíos que el servidor reconoce como repetidos son la idempotencia del capítulo 17 trabajando: la misma clave, la misma respuesta. Con <code>sin-orden</code> aparecen cambios que llegan antes que el paso anterior (un «en sitio» antes del «en camino»); la máquina de estados los rechaza con <code>409</code> y quedan en la cola hasta el próximo intento, así que tampoco se rompe nada, pero se gastan envíos. Con el conflicto, el teléfono de Jorge recibe «la orden fue reasignada a T02; se descartan 3 cambios hechos sin señal»: este simulador usa la regla «gana el servidor». Compárala con «lo hecho en campo gana» del laboratorio: cambiar esa regla en el código es un buen ejercicio para quien programa. Con más cortes, la mañana cuesta más envíos, pero el resultado no cambia: esa es la propiedad que se prueba.</p></div></section>
+<section><h2>Datos de prueba realistas: un barrio, un mes de órdenes y técnicos simulados</h2><div class="prose"><p>Las pruebas son tan buenas como los datos con que se corren. Con diez órdenes inventadas a mano, todo funciona; con un mes real aparecen la orden que se reprogramó tres veces, el técnico que trabaja los sábados, la avería masiva de un domingo y el serial mal tecleado. Pero los datos reales de clientes no se usan para probar: son personales, y copiarlos a un ambiente de pruebas es justamente lo que las leyes de protección de datos piden evitar.</p><p>La salida es un <b>generador de datos sintéticos</b> (<i>synthetic data</i>): un programa que inventa un barrio entero con las mismas formas que el real. El código del curso trae uno, <code>datos/generar_datos.py</code>, que con la semilla 2026 genera dos meses de Fibra Ejemplo en Las Acacias, octubre y noviembre de 2026: las 512 casas en su grilla, ocho técnicos propios y de Cuadrillas del Valle con sus turnos y habilidades, más de 600 órdenes con su historia de estados, mediciones, stock de tres camionetas y auditorías. Y siembra a propósito lo que cada capítulo necesita encontrar: la caída de la tarjeta 5 del domingo 1 de noviembre, un técnico que deja conectores sucios, una caja de manzana con humedad, un modelo de ONT que falla más, tres seriales mal tecleados.</p><p>Tres reglas hacen útil un generador así:</p><ul><li><b>Que respete las reglas del sistema.</b> El generador del curso usa la misma máquina de estados de <code>api/maquina.py</code> para comprobar que cada historia que inventa es posible. Si no, las pruebas encontrarían errores que la calle nunca produce.</li><li><b>Que tenga los casos raros con la frecuencia correcta.</b> No sirve un mes donde todo sale bien, ni uno donde todo sale mal: los clientes ausentes, las reprogramaciones y las fallas tempranas tienen que aparecer en proporciones creíbles.</li><li><b>Que sea reproducible.</b> Con la misma semilla, los mismos archivos, para que dos personas que corren la misma prueba vean lo mismo.</li></ul></div></section>
+<section><h2>Poner en marcha: piloto en una zona, migrar las órdenes abiertas y convivir con el sistema anterior</h2><div class="prose"><p>El último riesgo no está en el código: está en el día en que el FSM nuevo empieza a mandar técnicos de verdad. Un error ahí no es una prueba que falla; es una cuadrilla en la puerta equivocada. Por eso la puesta en marcha se hace por partes.</p><p><b>Primero, un piloto en una zona.</b> Las Acacias es un buen candidato: un barrio, ocho técnicos, dos empresas, unas treinta órdenes por día y una supervisora, Leonor, que conoce a todos. Durante un par de semanas, el sistema nuevo trabaja en paralelo con el viejo: las órdenes se cargan en los dos y se comparan los resultados. Es caro (cada orden se carga dos veces), pero es la forma de encontrar lo que las pruebas no vieron: un código de cierre que falta, una plantilla de checklist que no se entiende, un técnico cuyo teléfono no tiene espacio.</p><p><b>Después, el corte.</b> Un día elegido, las órdenes nuevas del barrio entran solo al sistema nuevo. Se elige un día de poca demanda (un sábado o un domingo, no un lunes) y con un <b>plan de vuelta atrás</b> (<i>rollback</i>) escrito: qué se hace si a las 10:00 el sistema nuevo no anda.</p><p><b>Y el problema de las órdenes abiertas.</b> El día del corte hay órdenes a medio camino en el sistema viejo: agendadas para la semana siguiente, asignadas, suspendidas esperando material. Hay dos caminos:</p><ul><li><b>Migrarlas</b> el día del corte: se copian al sistema nuevo con su estado, su cita, su técnico y su historia, y se cierran en el viejo. Es un día de trabajo intenso, y cada orden migrada se revisa, pero después todo vive en un solo lugar.</li><li><b>Dejar que terminen</b> en el sistema viejo mientras las nuevas entran al nuevo. No hay que migrar nada, pero durante una o dos semanas atención y despacho miran dos sistemas, y una reprogramación hecha en el viejo no llega al nuevo.</li></ul><p>La regla que no se negocia en ninguno de los dos caminos: <b>una orden vive en un solo sistema a la vez</b>. El curso <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/19-migrar-sin-dejar-de-operar.html" target="_blank" rel="noopener">Arquitectura de los sistemas de un telco, cap. 19</a> trata la migración de sistemas en general; aquí, la del FSM, en el que la calle no espera.</p></div><figure class="fig fig-esquema" id="18-diagrama-6"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="La puesta en marcha en el tiempo. Cinco etapas de izquierda a derecha: preparar, con los datos de prueba y los usuarios; piloto en Las Acacias, con los ocho técnicos y Cuadrillas del Valle, unas dos semanas; corte, el día en que las órdenes nuevas del barrio entran solo al sistema nuevo; convivencia, mientras las órdenes abiertas del sistema viejo terminan o se migran; y ampliación, primero a toda la central Norte y después al resto del operador. Debajo, dos barras: las órdenes en el sistema viejo bajan después del corte y las del nuevo suben. Abajo, tres reglas: una orden vive en un solo sistema a la vez, el corte es un día tranquilo y siempre hay un plan para volver atrás.">
+  <defs>
+    <marker id="g186-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <line x1="30" y1="150" x2="935" y2="150" class="ln" style="stroke-width:2" marker-end="url(#g186-fl)"/>
+  <g>
+    <rect x="30" y="40" width="160" height="90" rx="10" class="caja"/>
+    <text x="46" y="64" class="t t-b">Preparar</text><text x="46" y="86" class="t t-s">datos de prueba,</text><text x="46" y="104" class="t t-s">usuarios, catálogos</text>
+    <rect x="205" y="40" width="200" height="90" rx="10" class="c-apl"/>
+    <text x="221" y="64" class="t t-b k-apl">Piloto: Las Acacias</text><text x="221" y="86" class="t t-s">8 técnicos, 2 empresas</text><text x="221" y="104" class="t t-s">unas dos semanas</text>
+    <rect x="420" y="40" width="110" height="90" rx="10" class="caja" style="stroke:var(--warm);stroke-width:2"/>
+    <text x="436" y="64" class="t t-b k-warm">Corte</text><text x="436" y="86" class="t t-s">un día</text><text x="436" y="104" class="t t-s">tranquilo</text>
+    <rect x="545" y="40" width="170" height="90" rx="10" class="caja"/>
+    <text x="561" y="64" class="t t-b">Convivencia</text><text x="561" y="86" class="t t-s">las abiertas terminan</text><text x="561" y="104" class="t t-s">o se migran</text>
+    <rect x="730" y="40" width="200" height="90" rx="10" class="caja"/>
+    <text x="746" y="64" class="t t-b">Ampliación</text><text x="746" y="86" class="t t-s">central Norte, después</text><text x="746" y="104" class="t t-s">el resto del operador</text>
+  </g>
+  
+  <text x="30" y="186" class="t t-s t-b">Órdenes de Las Acacias</text>
+  <text x="30" y="214" class="t t-s">sistema viejo</text>
+  <rect x="140" y="202" width="335" height="18" class="d-inet"/>
+  <polygon points="475,202 640,216 640,220 475,220" class="d-inet"/>
+  <text x="30" y="250" class="t t-s">sistema nuevo</text>
+  <rect x="205" y="238" width="270" height="18" class="d-sis" style="opacity:.45"/>
+  <polygon points="475,238 640,238 640,256 475,256" class="d-sis"/>
+  <rect x="640" y="238" width="290" height="18" class="d-sis"/>
+  <text x="210" y="274" class="t t-s t-m">en el piloto, las dos a la vez (doble carga)</text>
+  <line x1="475" y1="190" x2="475" y2="290" class="ln ln-d" style="stroke:var(--warm)"/>
+  <text x="481" y="290" class="t t-s" style="fill:var(--warm)">fecha de corte</text>
+
+  
+  <rect x="30" y="310" width="900" height="74" rx="10" class="caja"/>
+  <g class="t t-s">
+    <text x="46" y="336" class="t-b">Tres reglas</text>
+    <text x="46" y="360">① Una orden vive en un solo sistema a la vez.</text>
+    <text x="380" y="360">② El corte se hace un día de poca demanda.</text>
+    <text x="680" y="360">③ Siempre hay un plan para volver atrás.</text>
+  </g>
+</svg></div><figcaption><b>La puesta en marcha en el tiempo.</b> Cinco etapas sobre una flecha: preparar, el piloto en Las Acacias con los ocho técnicos durante unas dos semanas, el corte en un día tranquilo, la convivencia mientras las abiertas terminan o se migran y la ampliación a la central Norte y al resto del operador. Debajo, las órdenes del barrio: en el sistema viejo bajan después del corte y en el nuevo suben; durante el piloto, las dos a la vez. Abajo, las tres reglas: una orden en un solo sistema, el corte en un día tranquilo y siempre un plan para volver atrás.</figcaption></figure><div class="lab" id="18-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Piloto en Las Acacias</h3></div><p class="hint">Elige el alcance del piloto, cuántos días se cargan las órdenes en los dos sistemas, qué día de la semana se corta y qué se hace con las órdenes abiertas. Mira en el gráfico cuántas órdenes hay en cada sistema día por día, cuántas hay que migrar y cuántos días conviven los dos.</p><style>
+[id="18-lab-2"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="18-lab-2"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="18-lab-2"] svg .tx{fill:var(--muted);font-size:11px}
+[id="18-lab-2"] svg .viejo{fill:var(--d-inet);opacity:.55}
+[id="18-lab-2"] svg .nuevo{fill:var(--accent);opacity:.75}
+[id="18-lab-2"] svg .doble{fill:var(--warm);opacity:.85}
+[id="18-lab-2"] svg .corte{stroke:var(--warm);stroke-width:2;stroke-dasharray:5 4}
+</style>
+<div class="btns" role="group" aria-label="Alcance del piloto">
+  <button type="button" data-a="0" aria-pressed="true">Las Acacias</button>
+  <button type="button" data-a="1" aria-pressed="false">Central Norte</button>
+  <button type="button" data-a="2" aria-pressed="false">Todo el operador</button>
+</div>
+<div class="btns" role="group" aria-label="Qué hacer con las órdenes abiertas">
+  <button type="button" data-e="migrar" aria-pressed="true">Migrar las abiertas el día del corte</button>
+  <button type="button" data-e="terminar" aria-pressed="false">Dejar que terminen en el sistema viejo</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Días de piloto con doble carga <output id="l18b-pv">5</output><input type="range" id="l18b-p" min="0" max="14" step="1" value="5" aria-label="Días en que las órdenes se cargan en los dos sistemas"></label>
+  <label class="ctl">Día del corte <output id="l18b-dv">sábado</output><input type="range" id="l18b-d" min="0" max="6" step="1" value="5" aria-label="Día de la semana del corte"></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="l18b-svg" viewBox="0 0 640 230" role="img" aria-label="Órdenes abiertas en el sistema viejo y en el nuevo, día por día, alrededor de la fecha de corte"></svg></div>
+<div class="legend"><span><i style="background:var(--d-inet)"></i>abiertas en el sistema viejo</span><span><i style="background:var(--accent)"></i>abiertas en el nuevo</span><span><i style="background:var(--warm)"></i>cargadas dos veces (piloto en paralelo)</span></div>
+<div class="readout texto" id="l18b-out" aria-live="polite"></div>
+<p class="hint">Modelo simplificado: dos tercios de las órdenes son instalaciones agendadas a unos cinco días y un tercio, reparaciones de uno o dos días. Las órdenes por día de la central Norte y del operador son de ejemplo.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región puso en marcha una app de campo nueva para todas sus cuadrillas el mismo lunes, después de probarla durante semanas en la oficina, con buena señal. Esa semana, las órdenes cerradas en edificios con mala cobertura llegaban con horas de atraso o no llegaban, y algunas aparecían dos veces. Despacho, al no verlas cerradas, las reasignaba, y dos técnicos terminaban en la misma casa. La app volvió atrás en tres días. La segunda puesta en marcha fue distinta: una zona piloto, un simulador que cortaba la red al azar en las pruebas, un número de versión en cada orden y una regla escrita para los conflictos. La lección: la red de la calle es parte del sistema, y se prueba como tal.</p></div><div class="ml"><b>En la práctica</b><p>Si eres técnico, «cambios pendientes» no es un error: es la app haciendo su trabajo; lo que conviene es no desinstalarla ni borrar sus datos con cambios sin subir. Si despachas, mira la hora de la última sincronización antes de reasignar la orden de alguien, y si pasó mucho, llama. Si coordinas una puesta en marcha, pide ver la regla escrita para los conflictos y el plan de vuelta atrás antes de la fecha, no después. Y si programas, prueba con la red cortándose al azar y una semilla fija: es la única forma de encontrar los errores que la calle encuentra el primer día.</p></div><div class="prose"><p>Lo que te llevas: <b>la app guarda primero, sincroniza después y resuelve los conflictos con reglas escritas; el sistema se prueba con la red cayéndose, porque así es la calle.</b> La versión de cada orden delata los choques, la regla de que lo hecho en campo gana sobre lo planificado los resuelve, las fotos suben por partes sin duplicarse y la puesta en marcha empieza por un barrio, con una orden viviendo en un solo sistema a la vez.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el motor de sincronización sube la cola antes de bajar los cambios del servidor?</summary><p>Para que el servidor decida los conflictos con lo que hizo el técnico ya adentro; lo que se baja después ya trae el resultado de esa decisión.</p></details><details><summary>¿Qué permite detectar que un cambio llegó sobre una orden que ya había cambiado?</summary><p>El número de versión: cada cambio dice sobre qué versión se hizo, y si no coincide con la actual del servidor, hubo otro cambio en el medio.</p></details><details><summary>Jorge cerró sin señal la orden que Ismael reasignó a Marta. ¿Qué hace la regla «lo hecho en campo gana»?</summary><p>Guarda el cierre, revierte la reasignación, avisa a Marta que la orden ya no es suya y le explica a Ismael qué pasó; todo queda en la historia.</p></details><details><summary>¿Por qué «gana la hora del teléfono» no es una buena regla para ese caso?</summary><p>Porque el cierre de las 10:20 es más viejo que la reasignación de las 10:35 y pierde, aunque el trabajo ya esté hecho en la casa: las evidencias quedan fuera del sistema.</p></details><details><summary>¿Para qué sirve la huella SHA-256 de una foto que sube por partes?</summary><p>Para que el servidor compruebe, al armarla, que la foto que llegó es exactamente la que sacó el técnico, sin partes faltantes ni cambiadas.</p></details><details><summary>¿Por qué un generador de datos de prueba usa una semilla fija?</summary><p>Para que cada corrida produzca exactamente los mismos datos y un error encontrado se pueda repetir hasta arreglarlo.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son los CRDT y por qué algunas apps colaborativas los usan para combinar cambios sin conflictos?<small>Pista: busca «conflict-free replicated data types».</small></li><li>¿Qué diferencia hay entre un reloj de pared y un reloj lógico, y por qué los sistemas distribuidos no confían en la hora de cada equipo?<small>Pista: busca «relojes de Lamport».</small></li><li>¿Cuánto espacio y cuánta batería consume en un teléfono una base local con fotos, y qué hacen las apps cuando el teléfono se queda sin espacio?<small>Pista: busca «almacenamiento local en apps móviles límites».</small></li><li>¿Qué es el cifrado en reposo y cómo protege los datos de una app si el teléfono se pierde?<small>Pista: busca «cifrado de base de datos SQLite en el teléfono».</small></li><li>¿Qué son las pruebas canario y los despliegues azul-verde, y en qué se parecen a un piloto por zona?<small>Pista: busca «canary release blue green deployment».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="07-app-del-tecnico.html" target="_blank" rel="noopener">La app del técnico, capítulo 7 de este curso <small>lectura</small></a><a class="vid" href="https://tus.io/protocols/resumable-upload" target="_blank" rel="noopener">Protocolo tus para subidas reanudables (inglés) <small>norma</small></a><a class="vid" href="https://www.sqlite.org/whentouse.html" target="_blank" rel="noopener">SQLite: cuándo usarla (inglés) <small>referencia</small></a><a class="vid" href="https://docs.pytest.org/" target="_blank" rel="noopener">Documentación de pytest (inglés) <small>referencia</small></a><a class="vid" href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/19-migrar-sin-dejar-de-operar.html" target="_blank" rel="noopener">Migrar sin dejar de operar, capítulo 19 de Arquitectura de los sistemas de un telco <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  let regla='campo', version=true;
+  const T0=540, T1=780, X=m=>60+(m-T0)/(T1-T0)*560;
+  const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+  const CIERRE=620, REASIG=635, SALE_M=690, LLEGA_M=710, SIN=580; // 10:20, 10:35, 11:30, 11:50, sin señal desde 9:40
+  function resolver(){
+    const s=+$('#l18a-s').value;
+    let r=regla; if(!version&&r!=='hora') r='llega'; // sin versión nadie detecta el choque
+    const antesDeMarta=s<SALE_M, antesDeLlegar=s<LLEGA_M;
+    const o={s,r};
+    if(r==='llega'){
+      o.estado='completada · técnico: Jorge'; o.jorge='orden cerrada'; o.marta='la sigue viendo asignada: nadie le avisó';
+      o.inutil=true; o.evid='guardada'; o.oss='recibe el cierre a las '+hm(s); o.hist=version?'completa':'incompleta: la reasignación queda tapada';
+      o.nota='El cierre pisa la reasignación sin que nadie lo note: el servidor no sabe que hubo un choque. Marta sigue con la orden en su lista y va a una casa que ya está instalada.';
+    } else if(r==='hora'||r==='servidor'){
+      o.estado='asignada · técnico: Marta'; o.jorge=r==='hora'?'su cierre se descarta en silencio':'ve «conflicto: la orden fue reasignada»';
+      o.marta='va a la casa de Elena'; o.inutil=true; o.evid=r==='hora'?'perdida':'apartada para revisar'; o.oss='no recibe nada hasta que Marta cierre';
+      o.hist='el cierre de Jorge no queda en la historia';
+      o.nota=r==='hora'?'El cierre de Jorge (10:20) es más viejo que la reasignación (10:35), así que pierde. Pero el trabajo ya estaba hecho: la ONT colgada en la pared, la potencia medida y la firma de Elena quedan fuera del sistema.':'El servidor rechaza lo que llega sobre una versión vieja. Es seguro para los datos, pero injusto con la calle: el trabajo hecho espera a que alguien lo revise a mano, y Marta va igual.';
+    } else {
+      o.estado='completada · técnico: Jorge'; o.jorge='orden cerrada'; o.evid='guardada'; o.oss='recibe el cierre a las '+hm(s); o.hist='completa: cierre, reasignación y su reversión';
+      if(antesDeMarta){o.marta='recibe «esta orden ya no es tuya» antes de salir';o.inutil=false;}
+      else if(antesDeLlegar){o.marta='recibe el aviso en camino y vuelve';o.inutil=false;o.medio=true;}
+      else {o.marta='ya estaba en la casa cuando llegó el aviso';o.inutil=true;}
+      o.nota='Lo que pasó en la casa no se puede deshacer; una reasignación sí. El servidor ve el choque por la versión, guarda el cierre, revierte la reasignación y avisa a Marta y a Ismael.'+(o.inutil?' Pero la señal volvió tarde: Marta ya había llegado. Por eso Ismael confirma por teléfono antes de reasignar a un técnico que no sincroniza.':'');
+    }
+    return o;
+  }
+  function pinta(){
+    document.querySelectorAll('[id="18-lab-1"] [data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===regla));
+    const o=resolver(), s=o.s;
+    $('#l18a-sv').textContent=hm(s);
+    let h='';
+    for(let m=540;m<=780;m+=60)h+='<line x1="'+X(m)+'" y1="20" x2="'+X(m)+'" y2="170" class="eje"/><text x="'+X(m)+'" y="188" text-anchor="middle" class="tx">'+hm(m)+'</text>';
+    h+='<text x="4" y="48" class="tb">Jorge</text><text x="4" y="98" class="tb">Ismael</text><text x="4" y="148" class="tb">Marta</text>';
+    h+='<rect x="'+X(SIN)+'" y="34" width="'+(X(s)-X(SIN))+'" height="22" class="sin"/><text x="'+(X(SIN)+4)+'" y="30" class="tx">sin señal</text>';
+    h+='<circle cx="'+X(CIERRE)+'" cy="45" r="6" class="ev"/><text x="'+(X(CIERRE)+8)+'" y="70" class="tx">cierra 10:20</text>';
+    h+='<path d="M'+X(s)+' 34 v22" style="stroke:var(--good);stroke-width:3"/><text x="'+(X(s)+5)+'" y="30" class="tx" style="fill:var(--good)">señal '+hm(s)+'</text>';
+    h+='<circle cx="'+X(REASIG)+'" cy="95" r="6" class="evw"/><text x="'+(X(REASIG)+8)+'" y="99" class="tx">reasigna a Marta 10:35</text>';
+    const cancel=!o.inutil, fin=o.medio?s:LLEGA_M;
+    h+='<line x1="'+X(SALE_M)+'" y1="145" x2="'+X(cancel&&!o.medio?SALE_M+1:fin)+'" y2="145" class="viaje'+(cancel?' cancel':'')+'"/>';
+    h+='<text x="'+X(SALE_M)+'" y="132" class="tx">'+(cancel&&!o.medio?'no sale':o.medio?'sale 11:30 y vuelve':'sale 11:30, llega 11:50')+'</text>';
+    $('#l18a-svg').innerHTML=h;
+    const c=(t,ok)=>'<td class="'+(ok?'bien':'mal')+'">'+t+'</td>';
+    $('#l18a-tbl').innerHTML='<table><tbody>'+
+      '<tr><td>En el servidor</td><td>'+o.estado+'</td></tr>'+
+      '<tr><td>Jorge ve</td>'+c(o.jorge,o.jorge==='orden cerrada')+'</tr>'+
+      '<tr><td>Marta</td>'+c(o.marta,!o.inutil)+'</tr>'+
+      '<tr><td>Fotos, potencia y firma</td>'+c(o.evid,o.evid==='guardada')+'</tr>'+
+      '<tr><td>El OSS (para activar)</td>'+c(o.oss,o.oss.startsWith('recibe'))+'</tr>'+
+      '<tr><td>La historia</td>'+c(o.hist,o.hist.startsWith('completa'))+'</tr></tbody></table>';
+    const malas=[o.inutil,o.evid!=='guardada',!o.oss.startsWith('recibe'),!o.hist.startsWith('completa')].filter(Boolean).length;
+    $('#l18a-out').innerHTML='<span class="'+(malas?'warn':'ok')+'">'+(malas?malas+(malas===1?' cosa salió mal':' cosas salieron mal'):'Nada se perdió y nadie hizo un viaje de más')+(o.inutil?': Marta hace una visita inútil':'')+'.</span><span>'+o.nota+'</span>'+(!version?'<span class="warn">Sin número de versión, el servidor no se entera de que hubo un choque: casi todas las reglas terminan en «gana el último que llega».</span>':'');
+  }
+  document.querySelectorAll('[id="18-lab-1"] [data-r]').forEach(b=>b.addEventListener('click',()=>{regla=b.dataset.r;pinta();}));
+  $('#l18a-s').addEventListener('input',pinta);
+  $('#l18a-ver').addEventListener('click',e=>{version=!version;e.currentTarget.setAttribute('aria-pressed',version);e.currentTarget.textContent='Número de versión en cada orden: '+(version?'sí':'no');pinta();});
+  pinta();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const ALC=[{n:'Las Acacias',lam:30,tec:8},{n:'la central Norte',lam:180,tec:50},{n:'todo el operador',lam:1400,tec:380}];
+  const DIAS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'], FAC=[1.15,1.1,1.05,1.05,1.0,0.6,0.3];
+  let a=0, estr='migrar';
+  // vida de una orden abierta: 2/3 instalaciones (5 días), 1/3 reparaciones (1,5 días)
+  const abiertasDe=(lam,edad)=>lam*(2/3*Math.max(0,1-edad/6)+1/3*Math.max(0,1-edad/2));
+  function pinta(){
+    document.querySelectorAll('[id="18-lab-2"] [data-a]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===a));
+    document.querySelectorAll('[id="18-lab-2"] [data-e]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===estr));
+    const P=+$('#l18b-p').value, D=+$('#l18b-d').value, A=ALC[a];
+    $('#l18b-pv').textContent=P; $('#l18b-dv').textContent=DIAS[D];
+    const fac=k=>FAC[((D+k)%7+7)%7];
+    // días -14..+14 respecto del corte (día 0)
+    const dias=[]; let abiertasCorte=0;
+    for(let k=-14;k<=14;k++){
+      let viejo=0,nuevo=0,doble=0;
+      for(let e=0;e<6;e++){ // órdenes creadas hace e días
+        const dia=k-e, ab=abiertasDe(A.lam*fac(dia),e)/1;
+        if(dia<0){ // creadas antes del corte: viven en el viejo
+          if(k<0||estr==='terminar')viejo+=ab; else nuevo+=ab;
+          if(dia>=-P&&dia<0)doble+=ab;
+        } else nuevo+=ab;
+      }
+      if(k===0){for(let e=1;e<6;e++)abiertasCorte+=abiertasDe(A.lam*fac(-e),e);}
+      dias.push({k,viejo,nuevo,doble});
+    }
+    const max=Math.max(...dias.map(d=>d.viejo+d.nuevo))*1.1;
+    const X=k=>40+(k+14)*20, Y=v=>190-v/max*165;
+    let h='<line x1="36" y1="190" x2="630" y2="190" class="eje"/>';
+    dias.forEach(d=>{
+      const x=X(d.k)-8;
+      if(d.k<0){
+        h+='<rect x="'+x+'" y="'+Y(d.viejo)+'" width="16" height="'+(190-Y(d.viejo))+'" class="viejo"/>';
+        if(d.doble>0)h+='<rect x="'+x+'" y="'+Y(d.doble)+'" width="16" height="'+(190-Y(d.doble))+'" class="doble"/>';
+      } else {
+        h+='<rect x="'+x+'" y="'+Y(d.viejo)+'" width="16" height="'+(190-Y(d.viejo))+'" class="viejo"/>';
+        h+='<rect x="'+x+'" y="'+Y(d.viejo+d.nuevo)+'" width="16" height="'+(Y(d.viejo)-Y(d.viejo+d.nuevo))+'" class="nuevo"/>';
+      }
+      if(d.k%7===0)h+='<text x="'+X(d.k)+'" y="206" text-anchor="middle" class="tx">'+(d.k===0?'corte':(d.k>0?'+':'')+d.k+' d')+'</text>';
+    });
+    h+='<line x1="'+(X(0)-10)+'" y1="18" x2="'+(X(0)-10)+'" y2="196" class="corte"/>';
+    h+='<text x="40" y="14" class="tx">órdenes abiertas por día · '+A.n+'</text>';
+    h+='<text x="40" y="224" class="tx">semanas antes y después del corte ('+DIAS[D]+')</text>';
+    $('#l18b-svg').innerHTML=h;
+    const migrar=Math.round(abiertasCorte), dobles=Math.round(dias.filter(d=>d.k<0&&d.k>=-P).reduce((s,d)=>s+A.lam*fac(d.k),0));
+    const conv=estr==='terminar'?Math.max(...dias.filter(d=>d.k>=0&&d.viejo>0.5).map(d=>d.k),0)+1:0;
+    const cargaCorte=Math.round(A.lam*fac(0));
+    let t='<span class="big">'+(estr==='migrar'?migrar+' órdenes abiertas para migrar el '+DIAS[D]:'Ninguna orden migrada: '+migrar+' terminan en el sistema viejo durante '+conv+' días')+'</span>';
+    t+='<span>Órdenes nuevas el día del corte: unas '+cargaCorte+(D>=5?' (un día tranquilo: buena elección).':' (un día de semana: el corte compite con la operación).')+'</span>';
+    t+='<span>Durante el piloto en paralelo se cargan dos veces unas '+dobles+' órdenes'+(P===0?': sin piloto, nadie comparó los dos sistemas antes de cortar.':(P>7?': mucho trabajo doble para '+A.tec+' técnicos y el despacho.':'.'))+'</span>';
+    t+='<span>'+(estr==='migrar'?'Migrar es un solo día de trabajo intenso y deja todo en un lugar; cada orden migrada hay que revisarla (estado, cita, técnico, materiales).':'Dejar terminar evita migrar, pero durante '+conv+' días atención y despacho miran dos sistemas, y una reprogramación en el viejo no llega al nuevo.')+'</span>';
+    if(a===2)t+='<span class="warn">Con todo el operador de una vez, cualquier error se multiplica por '+Math.round(ALC[2].lam/ALC[0].lam)+'. Por eso se empieza por un barrio.</span>';
+    $('#l18b-out').innerHTML=t;
+  }
+  document.querySelectorAll('[id="18-lab-2"] [data-a]').forEach(b=>b.addEventListener('click',()=>{a=+b.dataset.a;pinta();}));
+  document.querySelectorAll('[id="18-lab-2"] [data-e]').forEach(b=>b.addEventListener('click',()=>{estr=b.dataset.e;pinta();}));
+  ['#l18b-p','#l18b-d'].forEach(s=>$(s).addEventListener('input',pinta));
+  pinta();
+})();
+</script>
+</body>
+</html>

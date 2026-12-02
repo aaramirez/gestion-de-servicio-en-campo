@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cierre y códigos · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="cierre-y-codigos">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 18</span><h1>El cierre: códigos de cierre, códigos de causa y datos que sirvan</h1><p class="lede">Al terminar cada visita, el técnico deja dos códigos que después leen la reincidencia, las garantías, el pago a contratistas y los indicadores. Este capítulo muestra cómo se diseña ese catálogo, qué reglas protegen el cierre y qué pasa cuando un código queda mal.</p></header>
+<section><div class="prose"><p>Lunes por la mañana en la central Norte. Leonor, la supervisora de campo, quiere responder una pregunta simple antes de la reunión de las diez: ¿por qué hubo tantas reparaciones en Las Acacias la semana pasada? Abre el FSM, filtra las reparaciones cerradas y agrupa por el campo «resultado». La lista que le devuelve el sistema tiene 61 valores distintos para 70 órdenes: «Solucionado», «solucionado ok», «se cambió ONT», «cambio de ONT por falla», «cliente con router propio», «OK», «se limpió conector», «limpieza de conector y prueba», «otros», «ver observaciones»…</p><p>No hay pregunta que se pueda responder con eso. No se sabe cuántas fallas fueron del equipo, cuántas de la instalación, cuántas de la red. No se puede reclamar al fabricante, ni cargar una garantía al contratista, ni excluir la avería del domingo de la reincidencia. Todo el trabajo de una semana de técnicos quedó escrito, y nada de eso se puede contar.</p><p>Este capítulo trata del último minuto de cada visita: qué se registra al cerrar, cómo se diseña el catálogo de códigos para que sirva, qué reglas impiden cerrar con datos malos y cómo se corrige un código equivocado sin borrar la historia.</p></div></section>
+<section><h2>El parte médico</h2><div class="analogia"><b>Imagínalo así</b><p>Cuando sales de una guardia médica, el parte no dice «paciente atendido». Dice tres cosas: el diagnóstico («esguince de tobillo, grado 2»), el tratamiento («inmovilización y antiinflamatorio») y la recomendación («control en siete días»). El diagnóstico sale de una lista que comparten todos los médicos del mundo, la clasificación internacional de enfermedades, y por eso se puede contar cuántos esguinces hubo en un año en un país entero. Si cada médico lo escribiera con sus palabras, nadie sabría si los esguinces suben o bajan.</p></div><div class="prose"><p>El cierre de una orden de trabajo es ese parte. El técnico ya resolvió (o no) lo que tenía que hacer; ahora deja escrito qué pasó, con palabras que otros puedan leer sin él. Y igual que el diagnóstico médico, la parte que se cuenta sale de una lista cerrada: el <b>catálogo de códigos</b> (<i>code catalog</i>). El texto libre sigue existiendo, como las observaciones del médico, pero no es lo que se suma.</p></div></section>
+<section><h2>Código de cierre y código de causa</h2><div class="prose"><p>Fibra Ejemplo, como la mayoría de los FSM, pide dos códigos distintos, porque responden dos preguntas distintas.</p><p>El <b>código de cierre</b> (<i>closure code</i>, <i>completion code</i>) dice <b>qué pasó con la orden</b>: si se completó, si no se pudo hacer y por qué, si se canceló. Lo tiene toda orden que termina, sea una instalación, una reparación o un retiro, y es el que mueve el estado final de la orden (capítulo <a href="03-ciclo-de-vida-de-la-orden.html">El ciclo de vida de la orden</a>).</p><p>El <b>código de causa</b> (<i>cause code</i>, <i>root cause code</i>) dice <b>qué tenía la falla</b>. Solo lo llevan las órdenes que reparan algo: reparaciones y garantías. Una instalación no tiene causa, porque no había nada roto; un retiro tampoco.</p><p>Estos son los dos catálogos de Fibra Ejemplo, los mismos que usan los datos del código de ejemplo del curso:</p><div class="tbl"><table><thead><tr><th>Código de cierre</th><th>Estado final</th><th>Qué significa</th></tr></thead><tbody><tr><td><code>COMPLETADA</code></td><td>completada</td><td>Se hizo el trabajo y se verificó el servicio</td></tr><tr><td><code>COMPLETADA_SIN_FALLA</code></td><td>completada</td><td>Reparación en la que no se encontró falla; va con la causa <code>SIN-FALLA</code></td></tr><tr><td><code>CLIENTE_AUSENTE</code></td><td>fallida</td><td>Nadie en la casa dentro de la ventana; se reagenda</td></tr><tr><td><code>SIN_ACCESO</code></td><td>fallida</td><td>El cliente está, pero no se puede llegar al punto de trabajo (edificio, permiso, peligro)</td></tr><tr><td><code>FALTA_MATERIAL</code></td><td>suspendida</td><td>Faltó un equipo o material; vuelve a la agenda</td></tr><tr><td><code>CANCELADA_CLIENTE</code></td><td>cancelada</td><td>El cliente desistió antes o en la puerta</td></tr><tr><td><code>CANCELADA_DOS_AUSENCIAS</code></td><td>cancelada</td><td>Dos visitas seguidas con cliente ausente; el caso vuelve al CRM</td></tr><tr><td><code>CANCELADA_AVERIA_MASIVA</code></td><td>cancelada</td><td>La orden quedó absorbida por una avería masiva y se resolvió sin visita</td></tr><tr><td><code>EQUIPO_NO_RECUPERADO</code></td><td>cancelada</td><td>Retiro en el que el cliente no entregó el equipo</td></tr></tbody></table></div><div class="tbl"><table><thead><tr><th>Código de causa</th><th>Familia</th><th>Qué significa</th></tr></thead><tbody><tr><td><code>RED-AVERIA-MASIVA</code></td><td>Red</td><td>Falla de la red que afecta a muchas casas a la vez (una tarjeta de la OLT, un corte troncal)</td></tr><tr><td><code>RED-CORTE-ACOMETIDA</code></td><td>Red</td><td>La acometida está cortada o dañada en la calle, fuera de la casa</td></tr><tr><td><code>RED-NAP-HUMEDAD</code></td><td>Red</td><td>Humedad o suciedad en la caja de la manzana</td></tr><tr><td><code>EQUIPO-ONT-FALLA</code></td><td>Equipo</td><td>La ONT no funciona: hardware dañado</td></tr><tr><td><code>EQUIPO-ONT-ALIMENTACION</code></td><td>Equipo</td><td>La fuente de alimentación de la ONT está dañada</td></tr><tr><td><code>INST-CONECTOR-SUCIO</code></td><td>Instalación</td><td>Conector sucio o mal armado en la instalación</td></tr><tr><td><code>INST-ACOMETIDA-MAL-FIJADA</code></td><td>Instalación</td><td>Acometida tensada, curvada o mal sujeta desde la instalación</td></tr><tr><td><code>INST-WIFI-CONFIG</code></td><td>Instalación</td><td>Equipo mal ubicado o Wi-Fi mal configurado al instalar</td></tr><tr><td><code>CASA-LATIGUILLO-DANADO</code></td><td>Casa del cliente</td><td>Latiguillo o cable interno dañado por el cliente o por terceros</td></tr><tr><td><code>CASA-SIN-ENERGIA</code></td><td>Casa del cliente</td><td>La ONT estaba desenchufada o sin energía en la casa</td></tr><tr><td><code>SIN-FALLA</code></td><td>Sin falla</td><td>Se revisó todo y funcionaba; no se encontró causa</td></tr></tbody></table></div><p>Nueve códigos de cierre y once de causa. Con eso se cuenta casi todo lo que el resto del curso necesita: la reincidencia del capítulo <a href="13-reincidencias.html">Reincidencias</a>, el Pareto de <a href="14-causa-raiz-y-contratistas.html">Causa raíz y contratistas</a>, la garantía de <a href="12-garantias-y-rma.html">Garantías y RMA</a> y los indicadores de <a href="15-indicadores.html">Indicadores</a>.</p><p>Los dos códigos se combinan, y la combinación también tiene reglas. <code>COMPLETADA_SIN_FALLA</code> va siempre con <code>SIN-FALLA</code>; una orden <code>CLIENTE_AUSENTE</code> no puede tener causa, porque nadie revisó nada; una avería masiva cancelada conserva su causa <code>RED-AVERIA-MASIVA</code>, porque esa es justamente la información que la reincidencia necesita para excluirla.</p></div></section>
+<section><h2>Diseñar el catálogo</h2><div class="prose"><p>El catálogo de arriba parece obvio una vez escrito, pero detrás hay cuatro reglas de diseño que casi todos los operadores aprenden por las malas.</p><p><b>Pocos códigos.</b> Un técnico elige el código en un teléfono, de pie en una vereda, con el cliente esperando. Con ocho o doce opciones elige bien; con sesenta elige la primera que se parece o la que eligió ayer. Cada código de más reparte los mismos casos en más casillas y vuelve cada casilla menos confiable. La prueba práctica es simple: si dos técnicos con experiencia, frente a la misma falla, no eligen el mismo código, sobran códigos o faltan definiciones.</p><p><b>Sin «otros».</b> La casilla «otros» es la más cómoda de un formulario y la más cara de un catálogo. Si existe, se llena: es la respuesta segura cuando el técnico duda, y en pocos meses se convierte en el código más usado. Todo lo que cae ahí se pierde para el análisis. Un catálogo sin «otros» obliga a elegir, y cuando de verdad no hay código para algo, ese es un dato valioso: alguien tiene que agregar el código que falta, con su definición. Para que nadie quede trabado, la app permite marcar «no encuentro el código» con una nota, que llega al dueño del catálogo y no a los indicadores.</p><p><b>Jerárquicos.</b> Cada código de causa tiene la forma <code>FAMILIA-DETALLE</code>. La familia responde la pregunta gruesa (¿fue la red, el equipo, la instalación, la casa del cliente o nada?) y el detalle, la fina. La jerarquía permite contar a dos niveles: la reunión de gerencia mira cinco familias; la de calidad, los once códigos. Y permite crecer sin romper: si mañana hace falta <code>INST-ROSETA-FLOJA</code>, se agrega dentro de su familia y todos los reportes por familia siguen funcionando.</p><p><b>Con definición escrita.</b> Cada código tiene una línea que dice cuándo se usa, cuándo no, y qué evidencia lo respalda. <code>INST-CONECTOR-SUCIO</code>: «el conector de la instalación tenía suciedad visible o la potencia mejoró más de 1 dB al limpiarlo; no usar si el conector sucio está en la caja de la manzana (eso es <code>RED-NAP-HUMEDAD</code>)». Sin la definición, dos supervisores leen el mismo código de dos maneras y los técnicos aprenden la del que los controla.</p></div><figure class="fig fig-esquema" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 440" style="min-width:780px" role="img" aria-label="El catálogo de causas de Fibra Ejemplo como árbol. Raíz: qué tenía la falla. Cinco familias. Red: RED-AVERIA-MASIVA, RED-CORTE-ACOMETIDA y RED-NAP-HUMEDAD; se excluye de la reincidencia. Equipo: EQUIPO-ONT-FALLA y EQUIPO-ONT-ALIMENTACION; dispara el RMA al fabricante. Instalación: INST-CONECTOR-SUCIO, INST-ACOMETIDA-MAL-FIJADA e INST-WIFI-CONFIG; dispara la garantía de mano de obra. Casa del cliente: CASA-LATIGUILLO-DANADO y CASA-SIN-ENERGIA; la decide el CRM. Sin falla: SIN-FALLA; su tasa vigila que no se escondan causas. La casilla otros está tachada: no existe.">
+  <rect x="330" y="12" width="300" height="44" rx="22" class="caja"/>
+  <text x="480" y="40" text-anchor="middle" class="t t-b">¿Qué tenía la falla?</text>
+  <rect x="790" y="14" width="140" height="40" rx="8" class="caja" style="stroke-dasharray:4 3"/>
+  <text x="860" y="39" text-anchor="middle" class="t t-m">«otros»</text>
+  <line x1="800" y1="48" x2="920" y2="20" style="stroke:var(--warm);stroke-width:3"/>
+  <text x="860" y="72" text-anchor="middle" class="t" style="font-size:12px;fill:var(--warm)">no existe</text>
+  <path d="M480 56 V80 M100 80 H860 M100 80 V98 M290 80 V98 M480 80 V98 M670 80 V98 M860 80 V98" class="ln" style="stroke-width:1.6"/>
+
+  <rect x="20" y="100" width="160" height="44" rx="8" class="c-tra"/><text x="100" y="121" text-anchor="middle" class="t t-b">RED</text><text x="100" y="137" text-anchor="middle" class="t" style="font-size:12px">del operador</text>
+  <rect x="210" y="100" width="160" height="44" rx="8" class="c-red"/><text x="290" y="121" text-anchor="middle" class="t t-b">EQUIPO</text><text x="290" y="137" text-anchor="middle" class="t" style="font-size:12px">ONT y fuente</text>
+  <rect x="400" y="100" width="160" height="44" rx="8" class="c-enl"/><text x="480" y="121" text-anchor="middle" class="t t-b">INST</text><text x="480" y="137" text-anchor="middle" class="t" style="font-size:12px">instalación</text>
+  <rect x="590" y="100" width="160" height="44" rx="8" class="d-casa"/><text x="670" y="121" text-anchor="middle" class="t t-b">CASA</text><text x="670" y="137" text-anchor="middle" class="t" style="font-size:12px">del cliente</text>
+  <rect x="780" y="100" width="160" height="44" rx="8" class="caja"/><text x="860" y="121" text-anchor="middle" class="t t-b">SIN-FALLA</text><text x="860" y="137" text-anchor="middle" class="t" style="font-size:12px">no se encontró</text>
+
+  <g class="t t-mono" style="font-size:11.5px">
+    <path d="M100 144 V262 M100 180 H112 M100 220 H112 M100 260 H112" class="ln"/>
+    <text x="116" y="184">AVERIA-MASIVA</text><text x="116" y="224">CORTE-ACOMETIDA</text><text x="116" y="264">NAP-HUMEDAD</text>
+    <path d="M290 144 V222 M290 180 H302 M290 220 H302" class="ln"/>
+    <text x="306" y="184">ONT-FALLA</text><text x="306" y="224">ONT-ALIMENTACION</text>
+    <path d="M480 144 V262 M480 180 H492 M480 220 H492 M480 260 H492" class="ln"/>
+    <text x="496" y="184">CONECTOR-SUCIO</text><text x="496" y="224">ACOMETIDA-MAL-FIJADA</text><text x="496" y="264">WIFI-CONFIG</text>
+    <path d="M670 144 V222 M670 180 H682 M670 220 H682" class="ln"/>
+    <text x="686" y="184">LATIGUILLO-DANADO</text><text x="686" y="224">SIN-ENERGIA</text>
+    <path d="M860 144 V182 M860 180 H872" class="ln"/>
+    <text x="876" y="184">(un solo</text><text x="876" y="200">código)</text>
+  </g>
+
+  <text x="20" y="318" class="t t-b t-m" style="font-size:12px;letter-spacing:.08em">QUIÉN LA USA DESPUÉS</text>
+  <g class="t" style="font-size:12px">
+    <rect x="20" y="330" width="160" height="58" rx="6" class="caja"/><text x="30" y="352">se excluye de la</text><text x="30" y="370">reincidencia (cap. 13)</text>
+    <rect x="210" y="330" width="160" height="58" rx="6" class="caja"/><text x="220" y="352">dispara el RMA al</text><text x="220" y="370">fabricante (cap. 12)</text>
+    <rect x="400" y="330" width="160" height="58" rx="6" class="caja"/><text x="410" y="352">garantía de mano de</text><text x="410" y="370">obra (cap. 12)</text>
+    <rect x="590" y="330" width="160" height="58" rx="6" class="caja"/><text x="600" y="352">el CRM decide si</text><text x="600" y="370">se cobra; exige foto</text>
+    <rect x="780" y="330" width="160" height="58" rx="6" class="caja"/><text x="790" y="352">su tasa vigila que</text><text x="790" y="370">no se escondan causas</text>
+  </g>
+  <text x="480" y="424" text-anchor="middle" class="t t-m" style="font-size:12px">Cada código se escribe FAMILIA-DETALLE: se cuenta por familia en gerencia y por detalle en calidad.</text>
+</svg></div><figcaption><b>El catálogo de causas como árbol.</b> En la raíz, «¿qué tenía la falla?». Cinco ramas, una por familia, cada una con su color: red del operador, equipo, instalación, casa del cliente y sin falla. De cada familia cuelgan sus códigos de detalle: tres de la red, dos del equipo, tres de la instalación, dos de la casa del cliente y uno sin falla. Debajo de cada familia, quién la usa después: la red excluye de la reincidencia, el equipo dispara el RMA al fabricante, la instalación dispara la garantía de mano de obra, la casa del cliente la decide el CRM y la tasa de sin falla vigila que no se escondan causas. A la derecha, tachada, la casilla «otros», que no existe.</figcaption></figure><div class="prose"><p>Ahora te toca a ti. Tienes cuarenta descripciones reales del estilo de las que escriben los técnicos, y un catálogo que puedes recortar o ampliar.</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Diseña el catálogo</h3></div><p class="hint">Cuarenta descripciones de cierre escritas por técnicos de Las Acacias, cada una con el código que le toca. Quita códigos del catálogo y mira a dónde van a parar sus descripciones: a «otros», si existe, o al código equivocado más cercano, si no. Mira qué indicadores del resto del curso se vuelven imposibles de calcular.</p><style>
+[id="10-lab-1"] .f10a-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:4px 12px;font:500 .84rem var(--f-display)}
+[id="10-lab-1"] .f10a-cat label{display:flex;gap:6px;align-items:center}
+[id="10-lab-1"] .f10a-cat i{width:10px;height:10px;border-radius:2px;flex:none}
+[id="10-lab-1"] .f10a-cat code{font-size:.78rem}
+[id="10-lab-1"] .f10a-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+[id="10-lab-1"] .f10a-g{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card)}
+[id="10-lab-1"] .f10a-g h4{margin:0 0 4px;font:700 .8rem var(--f-mono);display:flex;justify-content:space-between;gap:6px;overflow-wrap:anywhere}
+[id="10-lab-1"] .f10a-g.otros{border-color:var(--warm);background:var(--warm-soft)}
+[id="10-lab-1"] .f10a-g ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+[id="10-lab-1"] .f10a-g li{font-size:.8rem;line-height:1.3;padding:2px 4px;border-radius:4px}
+[id="10-lab-1"] .f10a-g li.mal{background:var(--warm-soft);color:var(--ink);border-left:3px solid var(--warm)}
+[id="10-lab-1"] .f10a-ind{display:grid;gap:4px;font-size:.88rem}
+[id="10-lab-1"] .f10a-ind span.no{color:var(--warm);font-weight:600}
+[id="10-lab-1"] .f10a-ind span.si{color:var(--good);font-weight:600}
+</style>
+<p class="hint">Códigos del catálogo (quita los que quieras):</p>
+<div class="f10a-cat" id="f10a-cat"></div>
+<div class="btns"><button type="button" id="f10a-otros" aria-pressed="false">El catálogo tiene «otros»</button><button type="button" id="f10a-todo">Catálogo completo</button><button type="button" id="f10a-cinco">Solo cinco códigos</button></div>
+<div class="readout texto" id="f10a-out" aria-live="polite"></div>
+<div class="f10a-ind" id="f10a-ind"></div>
+<div class="f10a-grupos" id="f10a-grupos"></div>
+<p class="hint">Si un código no existe, el técnico elige el más parecido que quede (con «otros», elige «otros» la mitad de las veces que duda). Las descripciones marcadas en naranja quedaron mal clasificadas.</p></div><div class="prose"><p>Fíjate en lo que pasa al sacar <code>RED-AVERIA-MASIVA</code>: las reparaciones del domingo de la tarjeta 5 caen en <code>SIN-FALLA</code> o en «otros», y la reincidencia de Raúl se dispara, como cuenta el capítulo <a href="13-reincidencias.html">Reincidencias</a>. Un código que falta no solo esconde un dato: culpa a alguien.</p></div></section>
+<section><h2>Las cinco familias de causa</h2><div class="prose"><p>Cada familia corresponde a un tramo del camino que recorre la luz desde la central hasta el teléfono del cliente, y a un responsable distinto. Elegir bien la familia es lo más importante del cierre; el detalle ayuda, pero la familia decide quién paga y qué se corrige.</p><p><b>Red del operador.</b> Todo lo que está antes de la acometida o fuera de la casa y es de Fibra Ejemplo: la OLT y su tarjeta, la fibra de distribución, la caja de la manzana (<code>NAP-ACA-NN</code>), la acometida en la calle. Se reconoce porque la falla está «aguas arriba» de la roseta: la potencia ya llega mal a la casa, o falta en varias casas a la vez. Una avería masiva, como la caída de la tarjeta 5 de la <code>OLT-NORTE-1</code>, es de esta familia aunque cada casa tenga su orden. La planta y sus valores son del curso <a href="https://aaramirez.github.io/gpon/temario.html" target="_blank" rel="noopener">GPON</a>.</p><p><b>Equipo.</b> La ONT o su fuente, el aparato que el operador entrega en comodato. Se reconoce porque la potencia llega bien a la roseta (dentro del umbral de −24 dBm de Fibra Ejemplo) y el equipo igual no funciona: no enciende, se reinicia solo, no levanta el enlace. El curso de <a href="https://aaramirez.github.io/ont/temario.html" target="_blank" rel="noopener">ONT</a> explica cómo se diagnostica.</p><p><b>Instalación.</b> Lo que quedó mal hecho en la visita de instalación: un conector, una acometida, el Wi-Fi. Se reconoce porque la falla vuelve a lo que se tocó en esa visita y casi siempre aparece en los primeros meses. Es la familia que dispara la garantía de mano de obra.</p><p><b>Casa del cliente.</b> Lo que pasó dentro de la casa, después de la instalación, y no es responsabilidad del técnico: el latiguillo pisado bajo el sillón de Carmen, la ONT desenchufada para conectar la aspiradora. Se reconoce por la evidencia física, y por eso esta familia siempre exige foto: es la más tentadora para esconder una mala instalación.</p><p><b>Sin falla.</b> El técnico revisó todo y funcionaba. Es un resultado legítimo, porque a veces la falla fue un corte de luz que ya pasó o un problema del teléfono del cliente. Pero una tasa de <code>SIN-FALLA</code> que sube es una señal: o hay fallas intermitentes que nadie encuentra, o hay técnicos que prefieren no comprometerse con una causa.</p></div><figure class="fig fig-arquitectura" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 380" style="min-width:780px" role="img" aria-label="Dónde vive cada familia de causa a lo largo del camino de la luz. En la red del operador: la OLT-NORTE-1 con RED-AVERIA-MASIVA, la fibra de distribución, la caja NAP-ACA-14 con RED-NAP-HUMEDAD y la acometida en la calle con RED-CORTE-ACOMETIDA. En la casa del cliente: la roseta, el latiguillo y la ONT con su fuente. Una banda verde marca lo que tocó el instalador, INST: acometida, roseta y Wi-Fi. Una banda azul marca el equipo, EQUIPO: la ONT y su fuente. Una banda celeste marca lo que es de la casa, CASA: el latiguillo y el enchufe. Abajo, la pregunta que separa las familias: la potencia llega bien a la roseta.">
+  <rect x="10" y="40" width="560" height="190" rx="10" class="d-oper"/>
+  <text x="24" y="62" class="t t-b k-oper" style="font-size:12px;letter-spacing:.08em">RED DEL OPERADOR</text>
+  <rect x="580" y="40" width="370" height="190" rx="10" class="d-casa"/>
+  <text x="594" y="62" class="t t-b k-casa" style="font-size:12px;letter-spacing:.08em">CASA DEL CLIENTE</text>
+
+  
+  <rect x="30" y="100" width="110" height="50" rx="8" class="caja"/><text x="85" y="122" text-anchor="middle" class="t t-b" style="font-size:12px">OLT-NORTE-1</text><text x="85" y="139" text-anchor="middle" class="t t-m" style="font-size:12px">tarjeta 5</text>
+  <line x1="140" y1="125" x2="250" y2="125" class="ln s-fis" style="stroke-width:3"/>
+  <text x="195" y="116" text-anchor="middle" class="t t-m" style="font-size:12px">distribución</text>
+  <rect x="250" y="100" width="110" height="50" rx="8" class="caja"/><text x="305" y="122" text-anchor="middle" class="t t-b" style="font-size:12px">NAP-ACA-14</text><text x="305" y="139" text-anchor="middle" class="t t-m" style="font-size:12px">caja de manzana</text>
+  <line x1="360" y1="125" x2="640" y2="125" class="ln s-fis" style="stroke-width:3"/>
+  <text x="465" y="116" text-anchor="middle" class="t t-m" style="font-size:12px">acometida</text>
+  <rect x="640" y="104" width="70" height="42" rx="8" class="caja"/><text x="675" y="130" text-anchor="middle" class="t t-b" style="font-size:12px">roseta</text>
+  <line x1="710" y1="125" x2="790" y2="125" class="ln s-fis" style="stroke-width:3"/>
+  <text x="750" y="116" text-anchor="middle" class="t t-m" style="font-size:12px">latiguillo</text>
+  <rect x="790" y="100" width="80" height="50" rx="8" class="caja"/><text x="830" y="130" text-anchor="middle" class="t t-b" style="font-size:12px">ONT</text>
+  <line x1="870" y1="140" x2="900" y2="150" class="ln"/>
+  <text x="902" y="156" class="t t-m" style="font-size:12px">fuente</text>
+
+  
+  <g class="t t-mono" style="font-size:12px">
+    <text x="30" y="176" class="k-tra">RED-AVERIA-MASIVA</text>
+    <text x="250" y="176" class="k-tra">RED-NAP-HUMEDAD</text>
+    <text x="390" y="176" class="k-tra">RED-CORTE-ACOMETIDA</text>
+    <text x="408" y="192" class="t-m" style="font-family:var(--f-display)">(en la calle)</text>
+  </g>
+  
+  <rect x="520" y="204" width="270" height="18" rx="9" class="c-enl"/>
+  <text x="530" y="217" class="t t-b" style="font-size:11px">INST · acometida, roseta, Wi-Fi</text>
+  <rect x="790" y="78" width="150" height="16" rx="8" class="c-red"/>
+  <text x="798" y="90" class="t t-b" style="font-size:11px">EQUIPO · ONT y fuente</text>
+  <rect x="700" y="160" width="240" height="18" rx="9" class="c-apl" style="fill:var(--d-casa-s);stroke:var(--d-casa)"/>
+  <text x="710" y="173" class="t t-b" style="font-size:11px">CASA · latiguillo, enchufe</text>
+
+  
+  <rect x="160" y="260" width="640" height="104" rx="10" class="caja"/>
+  <text x="480" y="286" text-anchor="middle" class="t t-b">¿La potencia llega bien a la roseta (−24 dBm o mejor)?</text>
+  <text x="180" y="314" class="t" style="font-size:12px">No: la falla está antes de la casa → RED, o la acometida que dejó el instalador → INST.</text>
+  <text x="180" y="334" class="t" style="font-size:12px">Sí: la falla está adentro → EQUIPO, CASA o la configuración (INST-WIFI-CONFIG).</text>
+  <text x="180" y="354" class="t t-m" style="font-size:12px">Varias casas a la vez, sin tocar nada → RED-AVERIA-MASIVA.</text>
+</svg></div><figcaption><b>Dónde vive cada familia de causa.</b> El camino de la luz de izquierda a derecha, sobre dos franjas: la red del operador y la casa del cliente. En la red, la <code>OLT-NORTE-1</code>, la fibra de distribución, la caja <code>NAP-ACA-14</code> y la acometida en la calle, con los códigos <code>RED-AVERIA-MASIVA</code>, <code>RED-NAP-HUMEDAD</code> y <code>RED-CORTE-ACOMETIDA</code> señalando cada tramo. En la casa, la roseta, el latiguillo y la ONT con su fuente. Sobre la acometida, la roseta y el Wi-Fi, una banda verde marca lo que tocó el instalador (<code>INST-…</code>); sobre la ONT, una banda azul marca el equipo (<code>EQUIPO-…</code>); sobre el latiguillo y el enchufe, una banda celeste marca lo que es de la casa (<code>CASA-…</code>). Abajo, la pregunta que separa las familias: ¿la potencia llega bien a la roseta?</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Cuenta los códigos de un mes de Las Acacias con pandas</h3></div><p>Con el código de ejemplo del curso, vas a contar los cierres y las causas de dos meses de órdenes de Las Acacias, a dos niveles (familia y detalle), y a comprobar dos validaciones de cierre. Necesitas Python 3.11 o más nuevo y el proyecto <code>fsm-ejemplo</code> instalado como dice su <code>README.md</code>. Los comandos van desde la carpeta <code>fsm-ejemplo</code>, con el entorno virtual activado. Guarda este script como <code>codigos.py</code> en esa carpeta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import pandas as pd</span>
+<span class="ln"></span>
+<span class="ln">o = pd.read_csv("datos/ordenes.csv", dtype=str, keep_default_na=False)</span>
+<span class="ln">hechas = o[o["estado_final"] == "completada"]</span>
+<span class="ln"></span>
+<span class="ln">print("Cierres:")</span>
+<span class="ln">print(o["codigo_cierre"].replace("", "(abierta)").value_counts())</span>
+<span class="ln"></span>
+<span class="ln">rep = hechas[hechas["tipo"].isin(["reparacion", "garantia"])].copy()</span>
+<span class="ln">rep["familia"] = rep["codigo_causa"].str.split("-").str[0]</span>
+<span class="ln">print("\nReparaciones por familia y código de causa:")</span>
+<span class="ln">print(rep.groupby(["familia", "codigo_causa"]).size())</span>
+<span class="ln"></span>
+<span class="ln"># Validaciones de cierre</span>
+<span class="ln">sin_serial = hechas[(hechas["tipo"] == "instalacion") &amp; (hechas["serial_instalado"] == "")]</span>
+<span class="ln">sin_causa = rep[rep["codigo_causa"] == ""]</span>
+<span class="ln">print("\nInstalaciones completadas sin serial:", len(sin_serial))</span>
+<span class="ln">print("Reparaciones completadas sin código de causa:", len(sin_causa))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python codigos.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira la tabla de cierres: cuántas órdenes se completaron, cuántas se cancelaron y por qué.</span></li><li><span>Mira las reparaciones por familia y suma cada familia.</span></li><li><span>Filtra las órdenes con <code>RED-AVERIA-MASIVA</code> y mira la fecha de creación (<code>o[o["codigo_causa"] == "RED-AVERIA-MASIVA"]["creada"]</code>).</span></li></ol><p><b>Qué observar:</b> ninguna reparación cae en «otros», porque el catálogo no lo tiene, y las dos validaciones dan cero: el generador de datos no deja cerrar una instalación sin serial ni una reparación sin causa, igual que la app de Fibra Ejemplo. Las familias del equipo y de la instalación son las más grandes, casi empatadas, y <code>SIN-FALLA</code> aparece en una de cada nueve reparaciones. En <code>ordenes.csv</code> no verás <code>CLIENTE_AUSENTE</code>, <code>SIN_ACCESO</code> ni <code>FALTA_MATERIAL</code>: esas visitas vuelven a la agenda y la orden termina con otro código; quedan como <code>motivo</code> en <code>eventos.csv</code>. Todas las órdenes con <code>RED-AVERIA-MASIVA</code> se crearon el domingo 1 de noviembre, el día de la tarjeta 5: con el código bien puesto, excluirlas de la reincidencia es un filtro de una línea.</p></div></section>
+<section><h2>Validaciones al cerrar</h2><div class="prose"><p>Un buen catálogo no sirve si el técnico puede cerrar sin usarlo, o usarlo de cualquier manera. Por eso el cierre pasa por <b>validaciones</b> (<i>validation rules</i>): reglas que la app revisa antes de aceptar el cierre, y que el servidor vuelve a revisar cuando el cierre llega. Estas son las de Fibra Ejemplo:</p><ol class="steps"><li><span><b>Sin serial no se cierra una instalación.</b> Una instalación <code>COMPLETADA</code> necesita el serial escaneado, y ese serial tiene que estar en la camioneta de quien cierra (capítulo <a href="09-inventario-en-campo.html">Inventario en campo</a>).</span></li><li><span><b>Sin medición no se cierra una instalación.</b> La potencia medida en la roseta tiene que estar en el umbral de aceptación de Fibra Ejemplo, −24 dBm o mejor (capítulo <a href="08-medir-y-activar.html">Medir y activar</a>).</span></li><li><span><b>Sin causa no se cierra una reparación.</b> Una reparación o garantía <code>COMPLETADA</code> necesita un código de causa del catálogo.</span></li><li><span><b>Sin foto no se cierra una reparación.</b> La foto del punto reparado, antes y después. Con causa de la familia «casa del cliente», además, la foto del daño.</span></li><li><span><b>Los códigos tienen que ser coherentes.</b> <code>COMPLETADA_SIN_FALLA</code> exige <code>SIN-FALLA</code>, y <code>SIN-FALLA</code> exige <code>COMPLETADA_SIN_FALLA</code>. Un cierre fallido o cancelado no lleva causa, salvo la avería masiva.</span></li><li><span><b>Sin prueba no hay cliente ausente.</b> <code>CLIENTE_AUSENTE</code> exige que la app haya registrado la llegada en la casa con la ubicación del teléfono y una llamada al cliente sin respuesta. Así se evita el «cliente ausente» marcado desde la esquina (capítulo <a href="04-agenda-y-capacidad.html">Agenda y capacidad</a>).</span></li><li><span><b>Sin serial retirado no se cierra un retiro.</b> Un retiro <code>COMPLETADA</code> necesita la serie del equipo que vuelve; si el cliente no lo entregó, el cierre es <code>EQUIPO_NO_RECUPERADO</code>.</span></li></ol><p>Hay dos lugares donde se validan, y conviene tener los dos. <b>En la app</b>, las reglas que se pueden revisar sin conexión: campos obligatorios, coherencia entre códigos, rango de la potencia. Así el técnico se entera en la casa, aunque esté en un sótano sin señal (capítulo <a href="07-app-del-tecnico.html">La app del técnico</a>). <b>En el servidor</b>, las que necesitan datos que el teléfono no tiene: si el serial está de verdad en la camioneta, si la OLT ve esa ONT en el puerto, si la orden ya la cerró otro. El servidor es la última palabra, porque una app vieja o una sincronización tardía pueden dejar pasar lo que la regla no permite.</p></div><figure class="fig fig-flujo" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:760px" role="img" aria-label="Flujo de un cierre validado dos veces. Uno: el técnico aprieta Cerrar y la app revisa sin red los campos obligatorios, la coherencia de los códigos y la potencia; si falla una regla no envía nada. Dos: con señal, la app envía el cierre. Tres: el servidor revisa que el serial esté en la camioneta del técnico. Cuatro: pregunta al gestor de OLT si la ONT con ese serial está en línea en el puerto de la casa. Cinco: el gestor contesta. Seis: el servidor acepta el cierre o lo devuelve con el motivo.">
+  <defs>
+    <marker id="f103-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f103-fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--warm)"/></marker>
+  </defs>
+  <rect x="40" y="14" width="170" height="52" rx="10" class="d-casa"/><text x="125" y="36" text-anchor="middle" class="t t-b">App del técnico</text><text x="125" y="54" text-anchor="middle" class="t t-m" style="font-size:12px">funciona sin red</text>
+  <rect x="300" y="14" width="170" height="52" rx="10" class="c-apl"/><text x="385" y="36" text-anchor="middle" class="t t-b">Servidor del FSM</text><text x="385" y="54" text-anchor="middle" class="t" style="font-size:12px">la última palabra</text>
+  <rect x="560" y="14" width="150" height="52" rx="10" class="d-sis"/><text x="635" y="36" text-anchor="middle" class="t t-b">Gestor de OLT</text><text x="635" y="54" text-anchor="middle" class="t" style="font-size:12px">ve la red</text>
+  <line x1="125" y1="66" x2="125" y2="440" class="vida"/>
+  <line x1="385" y1="66" x2="385" y2="440" class="vida"/>
+  <line x1="635" y1="66" x2="635" y2="440" class="vida"/>
+
+  <rect x="110" y="88" width="30" height="70" rx="4" class="d-casa"/>
+  <text x="148" y="104" class="t t-b" style="font-size:12px">① reglas locales:</text>
+  <text x="148" y="122" class="t" style="font-size:12px">obligatorios, coherencia,</text>
+  <text x="148" y="140" class="t" style="font-size:12px">potencia ≥ −24 dBm</text>
+  <text x="20" y="182" class="t" style="font-size:12px;fill:var(--warm)">si falla: lo dice en</text>
+  <text x="20" y="198" class="t" style="font-size:12px;fill:var(--warm)">pantalla, no envía</text>
+
+  <line x1="125" y1="230" x2="383" y2="230" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f103-fa)"/>
+  <text x="133" y="222" class="t" style="font-size:12px">② cierre (cuando hay señal)</text>
+  <rect x="370" y="246" width="30" height="40" rx="4" class="c-apl"/>
+  <text x="408" y="270" class="t" style="font-size:12px">③ ¿el serial está en la camioneta?</text>
+  <line x1="385" y1="310" x2="633" y2="310" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#f103-fa)"/>
+  <text x="393" y="302" class="t" style="font-size:12px">④ ¿esta ONT está en línea en 0/5/3?</text>
+  <line x1="635" y1="346" x2="387" y2="346" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#f103-fa)"/>
+  <text x="440" y="366" class="t" style="font-size:12px">⑤ sí, −21,5 dBm</text>
+  <line x1="385" y1="404" x2="127" y2="404" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f103-fa)"/>
+  <text x="140" y="396" class="t t-b" style="font-size:12px">⑥ aceptado, o devuelto con el motivo</text>
+
+  <g>
+    <rect x="740" y="90" width="210" height="150" rx="10" class="caja"/>
+    <text x="756" y="114" class="t t-b" style="font-size:12px">En la app (sin red)</text>
+    <text x="756" y="136" class="t" style="font-size:12px">· campos obligatorios</text>
+    <text x="756" y="156" class="t" style="font-size:12px">· coherencia de códigos</text>
+    <text x="756" y="176" class="t" style="font-size:12px">· potencia en el umbral</text>
+    <text x="756" y="196" class="t" style="font-size:12px">· fotos y llegada (GPS)</text>
+    <rect x="740" y="260" width="210" height="130" rx="10" class="caja"/>
+    <text x="756" y="284" class="t t-b" style="font-size:12px">En el servidor (con datos)</text>
+    <text x="756" y="306" class="t" style="font-size:12px">· serial en la camioneta</text>
+    <text x="756" y="326" class="t" style="font-size:12px">· la OLT ve esa ONT</text>
+    <text x="756" y="346" class="t" style="font-size:12px">· nadie la cerró antes</text>
+    <text x="756" y="366" class="t" style="font-size:12px">· todas las de la app, otra vez</text>
+  </g>
+</svg></div><figcaption><b>Un cierre validado dos veces.</b> Tres participantes: la app del técnico, el servidor del FSM y el gestor de OLT; el tiempo corre hacia abajo. ① El técnico aprieta «Cerrar» y la app revisa sola, sin red, los campos obligatorios, la coherencia de los códigos y la potencia: si falla una regla, lo dice en la pantalla y no envía nada. ② Con señal, la app envía el cierre. ③ El servidor revisa que el serial esté en la camioneta del técnico. ④ Le pregunta al gestor de OLT si la ONT con ese serial está en línea en el puerto de la casa. ⑤ El gestor contesta. ⑥ El servidor acepta el cierre o lo devuelve con el motivo, y la app lo muestra. A la derecha, qué reglas viven en cada lugar.</figcaption></figure><div class="prose"><p>Prueba las reglas tú mismo: intenta cerrar órdenes con datos que faltan.</p></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Cierre con validaciones</h3></div><p class="hint">Elige una orden (una instalación, una reparación o un retiro) y llena el cierre como quieras: código de cierre, código de causa, serial, potencia, foto y llegada registrada. Aprieta «Cerrar» y mira qué regla te detiene y por qué. Encuentra la combinación mínima que la app acepta para cada tipo de orden.</p><style>
+[id="10-lab-2"] .f10b-tel{border:2px solid var(--line);border-radius:18px;padding:12px;background:var(--paper);display:grid;gap:10px;max-width:460px}
+[id="10-lab-2"] .f10b-tel h4{margin:0;font:700 .9rem var(--f-display)}
+[id="10-lab-2"] .f10b-chk{display:flex;gap:8px;align-items:center;font:500 .86rem var(--f-display)}
+[id="10-lab-2"] .f10b-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:700px){[id="10-lab-2"] .f10b-wrap{grid-template-columns:minmax(0,1fr)}}
+[id="10-lab-2"] .f10b-reglas{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.84rem}
+[id="10-lab-2"] .f10b-reglas li{padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+[id="10-lab-2"] .f10b-reglas li.no{border-color:var(--warm);background:var(--warm-soft)}
+[id="10-lab-2"] .f10b-reglas li.si{border-color:var(--good)}
+[id="10-lab-2"] .f10b-reglas li.na{opacity:.55}
+[id="10-lab-2"] .f10b-reglas b{font-family:var(--f-mono);margin-right:6px}
+</style>
+<div class="btns" role="group" aria-label="Tipo de orden">
+  <button type="button" data-t="instalacion" aria-pressed="true">Instalación · casa 433</button>
+  <button type="button" data-t="reparacion" aria-pressed="false">Reparación · casa 333</button>
+  <button type="button" data-t="retiro" aria-pressed="false">Retiro · casa 362</button>
+</div>
+<div class="f10b-wrap">
+  <div class="f10b-tel">
+    <h4 id="f10b-tit">Cierre de la orden</h4>
+    <div class="opciones">
+      <label>Código de cierre<select id="f10b-cierre" aria-label="Código de cierre"></select></label>
+      <label>Código de causa<select id="f10b-causa" aria-label="Código de causa"></select></label>
+      <label>Serial<select id="f10b-serial" aria-label="Serial"><option value="ok">Escaneado, está en la camioneta</option><option value="fuera">Tecleado, no está en la camioneta</option><option value="vacio">Sin serial</option></select></label>
+    </div>
+    <div class="ctls"><label class="ctl">Potencia en la roseta <output id="f10b-pv">-21,4 dBm</output><input type="range" id="f10b-p" min="-28" max="-18" step="0.1" value="-21.4" aria-label="Potencia medida en la roseta en dBm"></label></div>
+    <label class="f10b-chk"><input type="checkbox" id="f10b-foto"> Fotos antes y después</label>
+    <label class="f10b-chk"><input type="checkbox" id="f10b-gps" checked> Llegada registrada en la casa (ubicación y llamada al cliente)</label>
+    <div class="btns"><button type="button" class="primary" id="f10b-cerrar">Cerrar la orden</button></div>
+  </div>
+  <ul class="f10b-reglas" id="f10b-reglas" aria-label="Reglas de validación"></ul>
+</div>
+<div class="readout texto" id="f10b-out" aria-live="polite"></div></div><div class="prose"><p>Las validaciones tienen un costo: cada regla es una oportunidad de que el técnico quede trabado en la casa por algo que no puede resolver, como una cámara que no lee la etiqueta o un servidor caído. Por eso cada regla necesita una salida controlada: el escaneo que falla deja teclear el serial dos veces, y la validación contra la OLT que no responde deja cerrar «con observación», para que un supervisor lo revise. Una regla sin salida termina en un técnico que inventa datos para poder irse.</p></div></section>
+<section><h2>Cerrar con lo que vuelve al resto</h2><div class="prose"><p>Cuando el servidor acepta el cierre, la orden deja de ser solo del FSM. El cierre es un <b>evento</b> (<i>event</i>), un aviso de «esto pasó» que el FSM publica una vez y que cada sistema interesado escucha y usa a su manera. En Fibra Ejemplo lo escuchan tres:</p><ul><li><b>El CRM</b> recibe el estado: la reparación de la casa 333 está completada, el servicio volvió. Con eso cierra el caso del cliente y, si corresponde, le manda una encuesta (capítulo <a href="11-auditoria-de-calidad.html">Auditoría de calidad</a>). La ficha del cliente y sus avisos son del curso <a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">Sistemas CRM</a>.</li><li><b>El inventario</b> recibe el consumo: el serial instalado, el retirado y los materiales, que mueven el stock de la camioneta y llegan al ERP para valorizarse (capítulo <a href="09-inventario-en-campo.html">Inventario en campo</a>).</li><li><b>El OSS</b> recibe el resultado técnico: en una instalación, la serie que quedó en el puerto, que destraba la activación; en una reparación, la causa y la potencia, que el inventario de red guarda con el servicio. El curso <a href="https://aaramirez.github.io/oss/temario.html" target="_blank" rel="noopener">OSS</a> cuenta qué hace la orden de servicio con ese resultado.</li></ul></div><figure class="fig fig-flujo" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="El evento de cierre y quién lo escucha. El FSM publica un solo evento orden cerrada con la orden, el código de cierre, el código de causa, los seriales, los materiales y la potencia. El bus de eventos lo reparte a tres suscriptores. El CRM toma el estado y cierra el caso del cliente. El inventario toma los seriales y materiales y al final del día manda el consumo al ERP. El OSS toma la serie y la potencia y destraba la activación o actualiza el servicio.">
+  <defs>
+    <marker id="f104-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <rect x="20" y="80" width="250" height="200" rx="12" class="c-apl"/>
+  <text x="40" y="108" class="t t-b">FSM publica</text>
+  <text x="40" y="130" class="t t-b t-mono" style="font-size:12px">«orden cerrada»</text>
+  <g class="t t-mono" style="font-size:11.5px">
+    <text x="40" y="158">orden: OT-61302</text>
+    <text x="40" y="178">cierre: COMPLETADA</text>
+    <text x="40" y="198">causa: INST-CONECTOR-SUCIO</text>
+    <text x="40" y="218">serial: EJMP0005B53B</text>
+    <text x="40" y="238">materiales: 2 conectores</text>
+    <text x="40" y="258">potencia: −21,5 dBm</text>
+  </g>
+  <line x1="270" y1="180" x2="348" y2="180" class="ln s-apl" style="stroke-width:2.6" marker-end="url(#f104-fa)"/>
+  <rect x="350" y="140" width="130" height="80" rx="40" class="caja"/>
+  <text x="415" y="176" text-anchor="middle" class="t t-b">Bus de</text>
+  <text x="415" y="194" text-anchor="middle" class="t t-b">eventos</text>
+  <path d="M480 170 C530 120 540 80 588 80" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f104-fa)"/>
+  <line x1="480" y1="180" x2="588" y2="180" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f104-fa)"/>
+  <path d="M480 190 C530 240 540 280 588 280" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f104-fa)"/>
+
+  <rect x="590" y="40" width="350" height="80" rx="10" class="d-sis"/>
+  <text x="608" y="64" class="t t-b">CRM</text>
+  <text x="608" y="84" class="t" style="font-size:12px">toma el estado: cierra el caso de la clienta</text>
+  <text x="608" y="102" class="t" style="font-size:12px">y, si corresponde, manda la encuesta</text>
+  <rect x="590" y="140" width="350" height="80" rx="10" class="d-sis"/>
+  <text x="608" y="164" class="t t-b">Inventario → ERP</text>
+  <text x="608" y="184" class="t" style="font-size:12px">toma seriales y materiales: mueve la camioneta;</text>
+  <text x="608" y="202" class="t" style="font-size:12px">al final del día, el consumo va al ERP</text>
+  <rect x="590" y="240" width="350" height="80" rx="10" class="d-sis"/>
+  <text x="608" y="264" class="t t-b">OSS</text>
+  <text x="608" y="284" class="t" style="font-size:12px">toma la serie y la potencia: destraba la</text>
+  <text x="608" y="302" class="t" style="font-size:12px">activación o actualiza el servicio</text>
+  <text x="480" y="370" text-anchor="middle" class="t t-m" style="font-size:12px">El FSM no llama a cada sistema: publica una vez y cada uno toma lo suyo. Un suscriptor nuevo no cambia el FSM.</text>
+</svg></div><figcaption><b>El evento de cierre y quién lo escucha.</b> A la izquierda, el FSM publica un solo evento «orden cerrada» con la orden, el código de cierre, el código de causa, los seriales, los materiales y la potencia. En el centro, el bus de eventos lo reparte. A la derecha, tres suscriptores, cada uno con lo que toma del mismo mensaje: el CRM toma el estado y cierra el caso del cliente; el inventario toma los seriales y los materiales, y al final del día manda el consumo al ERP; el OSS toma la serie y la potencia, y destraba la activación o actualiza el servicio. Abajo, la regla: el FSM no llama a cada sistema; publica y cada uno actúa.</figcaption></figure><div class="prose"><p>Que el cierre sea un evento y no tres llamadas tiene una consecuencia importante: el FSM no necesita saber quién lo escucha. Si mañana el área de calidad quiere recibir cada cierre con causa de la familia «instalación», se suscribe al mismo evento, y nadie toca el FSM. El capítulo <a href="16-integraciones.html">Integraciones</a> cuenta los identificadores comunes y qué pasa cuando un sistema no responde, y <a href="17-construir-el-nucleo.html">Construir el núcleo</a> muestra cómo se publica un evento sin perderlo.</p></div></section>
+<section><h2>Cuando el código está mal: corregir y dejar la huella</h2><div class="prose"><p>Por bueno que sea el catálogo, habrá códigos equivocados. El técnico eligió <code>EQUIPO-ONT-FALLA</code> y en el taller la ONT funcionó perfecto; la auditoría de fotos muestra que el «latiguillo dañado por el cliente» era un conector mal armado. El dato hay que corregirlo, porque de él dependen la garantía, la reincidencia y el pago al contratista. Pero hay una forma buena y una mala de hacerlo.</p><p>La mala es editar el campo y listo. El indicador del mes pasado cambia sin explicación, el contratista ve un descuento que no estaba, y nadie puede reconstruir qué se sabía cuando se tomó cada decisión.</p><p>La buena es una <b>corrección con huella</b> (<i>audit trail</i>): el código original no se borra; se agrega un registro nuevo que dice quién lo corrigió, cuándo, de qué valor a qué valor y por qué, con la evidencia que lo respalda. Fibra Ejemplo pone tres reglas:</p><ul><li><b>Ventana para el técnico.</b> El propio técnico puede corregir su cierre en las primeras 24 horas, por ejemplo si se equivocó de opción. Después, solo un supervisor.</li><li><b>Corrección con motivo.</b> Toda corrección lleva un motivo de una lista corta («resultado del taller», «hallazgo de auditoría», «reclamo del contratista», «error de carga») y una nota.</li><li><b>Los indicadores dicen con qué versión se calcularon.</b> El pago a Cuadrillas del Valle se calcula con los códigos al cierre del mes; una corrección posterior entra en la liquidación siguiente como ajuste, no reescribe la anterior.</li></ul><p>Las correcciones son también un dato. Si un técnico tiene muchas correcciones de «equipo» a «instalación» después del taller, está cambiando ONT que no estaban dañadas; si un contratista discute todos los cargos, el catálogo o la evidencia no son claros. El capítulo <a href="14-causa-raiz-y-contratistas.html">Causa raíz y contratistas</a> muestra cómo el código de cierre se usa, a veces, para esconder la falla.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía en su FSM un catálogo de más de cien códigos de cierre, heredado de años de pedidos de distintas áreas, con «otros» incluido. «Otros» era el código más usado, y el segundo era «solucionado». Cuando quiso cargar las garantías de mano de obra a sus contratistas, no pudo: no había forma de distinguir una falla de instalación de una del equipo. Rehízo el catálogo en tres semanas con técnicos, supervisores y el área de calidad: menos de veinte códigos de causa en cinco familias, una definición de una línea para cada uno y ningún «otros». Lo probó dos semanas con un grupo de técnicos, ajustó dos definiciones que se confundían y lo publicó con una capacitación de media hora. En el primer trimestre pudo cargar las garantías, descubrió un modelo de ONT que fallaba el doble que los demás y bajó la tasa de «sin falla encontrada» a la mitad.</p></div><div class="ml"><b>En la práctica</b><p>Si te toca diseñar o revisar un catálogo de códigos, empieza por las preguntas, no por los códigos: escribe las cinco o seis preguntas que la empresa le va a hacer al cierre (¿quién paga?, ¿se excluye de la reincidencia?, ¿se reclama al fabricante?, ¿qué se capacita?) y verifica que cada código ayude a responder al menos una. Un código que no responde ninguna pregunta sobra. Y antes de publicarlo, haz la prueba de los dos técnicos: dales diez casos reales por escrito y mira si eligen lo mismo.</p></div><div class="prose"><p>La regla con la que termina este capítulo es la del parte médico: <b>el código de cierre se diseña pensando en la pregunta que se le va a hacer después: qué falla, dónde y por qué.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre el código de cierre y el código de causa?</summary><p>El de cierre dice qué pasó con la orden (completada, cliente ausente, cancelada…) y lo lleva toda orden que termina. El de causa dice qué tenía la falla y solo lo llevan las reparaciones y garantías.</p></details><details><summary>¿Por qué un catálogo no debería tener la opción «otros»?</summary><p>Porque se llena con todo lo que genera dudas, se vuelve el código más usado y lo que cae ahí no se puede analizar. Sin «otros», cuando falta un código se nota y se agrega.</p></details><details><summary>¿Qué ventaja tiene que los códigos de causa sean jerárquicos (<code>FAMILIA-DETALLE</code>)?</summary><p>Se puede contar a dos niveles (familias para gerencia, detalles para calidad) y agregar un código nuevo dentro de una familia sin romper los reportes.</p></details><details><summary>Una reparación se cierra <code>COMPLETADA_SIN_FALLA</code> con la causa <code>INST-CONECTOR-SUCIO</code>. ¿Qué regla incumple?</summary><p>La de coherencia: <code>COMPLETADA_SIN_FALLA</code> exige la causa <code>SIN-FALLA</code>. Si se limpió un conector sucio, el cierre es <code>COMPLETADA</code> con <code>INST-CONECTOR-SUCIO</code>.</p></details><details><summary>¿Por qué la familia «casa del cliente» exige siempre foto?</summary><p>Porque libera de responsabilidad al técnico y al contratista, y por eso es la causa más tentadora para esconder una mala instalación; la foto es la evidencia que permite auditarla.</p></details><details><summary>¿Qué tiene que quedar registrado cuando un supervisor corrige un código de causa?</summary><p>Quién lo corrigió, cuándo, el valor anterior y el nuevo, el motivo y la evidencia; el código original no se borra.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la Clasificación Internacional de Enfermedades (CIE) de la OMS y cómo está organizada en capítulos y subcategorías?<small>Pista: busca «CIE-11 estructura OMS».</small></li><li>¿Qué es un evento en una arquitectura orientada a eventos y en qué se diferencia de un comando?<small>Pista: busca «event vs command event-driven architecture».</small></li><li>¿Qué es el índice kappa de Cohen y cómo mide si dos personas clasifican igual los mismos casos?<small>Pista: busca «kappa de Cohen acuerdo entre evaluadores».</small></li><li>¿Qué norma o buena práctica exige guardar una pista de auditoría de los cambios en sistemas financieros?<small>Pista: busca «audit trail SOX controles».</small></li><li>¿Qué es la ley de Goodhart y qué tiene que ver con los indicadores que se usan para pagar?<small>Pista: busca «ley de Goodhart ejemplos».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">OSS, cap. 9: «La fuerza de trabajo en campo» <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/42-no-tengo-internet.html" target="_blank" rel="noopener">«No tengo Internet»: el diagnóstico por capas, capítulo 42 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/07-vigilar-atender-y-reparar.html" target="_blank" rel="noopener">Arquitectura de los sistemas de un telco, cap. 7: «Vigilar, atender y reparar» <small>lectura</small></a><a class="vid" href="https://icd.who.int/es" target="_blank" rel="noopener">CIE-11, la clasificación de enfermedades de la OMS <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="10-lab-1"]');const q=s=>R.querySelector(s);
+  const FAM={RED:'var(--c-tra)',EQUIPO:'var(--c-red)',INST:'var(--c-enl)',CASA:'var(--d-casa)',SIN:'var(--muted)'};
+  // código: [respaldo si no existe]
+  const COD=[['RED-AVERIA-MASIVA','SIN-FALLA'],['RED-CORTE-ACOMETIDA','INST-ACOMETIDA-MAL-FIJADA'],['RED-NAP-HUMEDAD','INST-CONECTOR-SUCIO'],['EQUIPO-ONT-FALLA','EQUIPO-ONT-ALIMENTACION'],['EQUIPO-ONT-ALIMENTACION','EQUIPO-ONT-FALLA'],['INST-CONECTOR-SUCIO','RED-NAP-HUMEDAD'],['INST-ACOMETIDA-MAL-FIJADA','RED-CORTE-ACOMETIDA'],['INST-WIFI-CONFIG','SIN-FALLA'],['CASA-LATIGUILLO-DANADO','INST-CONECTOR-SUCIO'],['CASA-SIN-ENERGIA','SIN-FALLA'],['SIN-FALLA','EQUIPO-ONT-FALLA']];
+  const D=[
+    ['Sin servicio desde la madrugada, toda la manzana igual. Volvió solo a las 9','RED-AVERIA-MASIVA'],['Caída general del domingo, no se tocó nada','RED-AVERIA-MASIVA'],['Cliente reclama, era la caída de la central. Ok al llegar','RED-AVERIA-MASIVA'],['Avería masiva, se verificó luz y se fue','RED-AVERIA-MASIVA'],
+    ['Acometida cortada por camión de mudanza','RED-CORTE-ACOMETIDA'],['Poda de árbol cortó el drop en la vereda','RED-CORTE-ACOMETIDA'],['Fibra rota en el poste, se tendió nueva','RED-CORTE-ACOMETIDA'],
+    ['Caja NAP con agua, se secó y limpió puerto','RED-NAP-HUMEDAD'],['Puerto de la NAP oxidado, cambio de puerto','RED-NAP-HUMEDAD'],['NAP-ACA-22 húmeda otra vez','RED-NAP-HUMEDAD'],
+    ['ONT no enciende, se cambió','EQUIPO-ONT-FALLA'],['Cambio de ONT por falla, luz LOS fija con potencia ok','EQUIPO-ONT-FALLA'],['ONT se reinicia sola cada hora, reemplazo','EQUIPO-ONT-FALLA'],['Puerto LAN quemado, cambio de equipo','EQUIPO-ONT-FALLA'],['ONT colgada, no responde ni reiniciando, cambio','EQUIPO-ONT-FALLA'],
+    ['Fuente de la ONT quemada, se cambió la fuente','EQUIPO-ONT-ALIMENTACION'],['Cargador del módem no da voltaje','EQUIPO-ONT-ALIMENTACION'],['Fuente recalentada, reemplazo','EQUIPO-ONT-ALIMENTACION'],
+    ['Se limpió conector, potencia de -25,1 a -21,4','INST-CONECTOR-SUCIO'],['Conector mal armado en la roseta, se rehízo','INST-CONECTOR-SUCIO'],['Limpieza de conector y prueba ok','INST-CONECTOR-SUCIO'],['Polvo en el conector de la roseta','INST-CONECTOR-SUCIO'],['Pulido de conector, mejora 3 dB','INST-CONECTOR-SUCIO'],
+    ['Acometida floja en la fachada, se fijó con grapas','INST-ACOMETIDA-MAL-FIJADA'],['Drop muy tenso en la esquina de la casa, se rehízo','INST-ACOMETIDA-MAL-FIJADA'],['Curva muy cerrada en la entrada del cable','INST-ACOMETIDA-MAL-FIJADA'],
+    ['Wifi no llega al segundo piso, se movió el equipo','INST-WIFI-CONFIG'],['Canal saturado, se cambió canal y banda','INST-WIFI-CONFIG'],['Red de 5 GHz apagada desde la instalación','INST-WIFI-CONFIG'],['Equipo dentro de mueble metálico, se reubicó','INST-WIFI-CONFIG'],
+    ['Latiguillo pisado bajo el sillón','CASA-LATIGUILLO-DANADO'],['Perro mordió el cable de la roseta','CASA-LATIGUILLO-DANADO'],['Cliente dobló el patch cord al mover el mueble','CASA-LATIGUILLO-DANADO'],
+    ['Módem desenchufado','CASA-SIN-ENERGIA'],['Regleta apagada, cliente no sabía','CASA-SIN-ENERGIA'],['Sin luz en la casa al momento de la falla','CASA-SIN-ENERGIA'],
+    ['Todo ok al llegar, se probó y funciona','SIN-FALLA'],['Solucionado','SIN-FALLA'],['Cliente dice que ya anda, se midió y ok','SIN-FALLA'],['No se encontró falla, potencia y velocidad ok','SIN-FALLA']
+  ];
+  const IND=[['La exclusión de averías masivas en la reincidencia (cap. 13)',['RED-AVERIA-MASIVA']],['La garantía de mano de obra al contratista (cap. 12)',['INST-CONECTOR-SUCIO','INST-ACOMETIDA-MAL-FIJADA','INST-WIFI-CONFIG']],['El RMA al fabricante (cap. 12)',['EQUIPO-ONT-FALLA','EQUIPO-ONT-ALIMENTACION']],['La caja de manzana con humedad en el Pareto (cap. 14)',['RED-NAP-HUMEDAD']],['La capacitación en Wi-Fi (cap. 14)',['INST-WIFI-CONFIG']],['La decisión de cobrar un daño del cliente (CRM)',['CASA-LATIGUILLO-DANADO']],['La tasa de «sin falla encontrada»',['SIN-FALLA']]];
+  const on=new Set(COD.map(c=>c[0]));let otros=false;
+  q('#f10a-cat').innerHTML=COD.map((c,i)=>'<label><input type="checkbox" data-c="'+c[0]+'" checked><i style="background:'+FAM[c[0].split('-')[0]]+'"></i><code>'+c[0]+'</code></label>').join('');
+  q('#f10a-cat').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{x.checked?on.add(x.dataset.c):on.delete(x.dataset.c);calc();}));
+  function sync(){q('#f10a-cat').querySelectorAll('input').forEach(x=>x.checked=on.has(x.dataset.c));q('#f10a-otros').setAttribute('aria-pressed',otros?'true':'false');}
+  q('#f10a-otros').addEventListener('click',()=>{otros=!otros;sync();calc();});
+  q('#f10a-todo').addEventListener('click',()=>{COD.forEach(c=>on.add(c[0]));otros=false;sync();calc();});
+  q('#f10a-cinco').addEventListener('click',()=>{on.clear();['EQUIPO-ONT-FALLA','INST-CONECTOR-SUCIO','CASA-LATIGUILLO-DANADO','SIN-FALLA','RED-CORTE-ACOMETIDA'].forEach(c=>on.add(c));otros=true;sync();calc();});
+  const RESP=Object.fromEntries(COD);
+  function destino(code,i){
+    if(on.has(code))return code;
+    if(otros&&i%2===0)return 'OTROS';
+    let c=RESP[code],k=0;while(c&&!on.has(c)&&k<12){c=RESP[c];k++;}
+    if(c&&on.has(c))return c;
+    if(otros)return 'OTROS';
+    const any=COD.find(x=>on.has(x[0]));return any?any[0]:'OTROS';
+  }
+  function calc(){
+    const g={};let mal=0,nOtros=0;
+    D.forEach((d,i)=>{const t=destino(d[1],i);(g[t]=g[t]||[]).push([d[0],t!==d[1]]);if(t==='OTROS')nOtros++;else if(t!==d[1])mal++;});
+    const orden=COD.map(c=>c[0]).filter(c=>g[c]).concat(g.OTROS?['OTROS']:[]);
+    q('#f10a-grupos').innerHTML=orden.map(c=>'<div class="f10a-g'+(c==='OTROS'?' otros':'')+'"><h4><span>'+(c==='OTROS'?'«otros»':c)+'</span><span>'+g[c].length+'</span></h4><ul>'+g[c].map(x=>'<li'+(x[1]&&c!=='OTROS'?' class="mal"':'')+'>'+x[0]+'</li>').join('')+'</ul></div>').join('');
+    const pct=Math.round(nOtros/D.length*100);
+    let o='<span class="'+(nOtros||mal?'warn':'ok')+'">'+on.size+' códigos'+(otros?' + «otros»':'')+' · '+nOtros+' en «otros» ('+pct+' %) · '+mal+' mal clasificadas de 40</span>';
+    if(!nOtros&&!mal)o+='<span>Cada descripción quedó en su código: el catálogo responde todas las preguntas.</span>';
+    if(mal)o+='<span>Sin su código, el técnico elige el más parecido: esas órdenes no desaparecen, mienten. Es peor que «otros», porque nadie sabe que están mal.</span>';
+    if(nOtros)o+='<span>Lo que cae en «otros» no se puede contar ni reclamar: es trabajo hecho que no deja información.</span>';
+    q('#f10a-out').innerHTML=o;
+    q('#f10a-ind').innerHTML=IND.map(x=>{const ok=x[1].every(c=>on.has(c));const parcial=!ok&&x[1].some(c=>on.has(c));return '<div><span class="'+(ok?'si':'no')+'">'+(ok?'Se puede':parcial?'A medias':'Imposible')+'</span> · '+x[0]+'</div>';}).join('');
+  }
+  calc();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="10-lab-2"]');const q=s=>R.querySelector(s);
+  const CIERRES=['COMPLETADA','COMPLETADA_SIN_FALLA','CLIENTE_AUSENTE','SIN_ACCESO','FALTA_MATERIAL','CANCELADA_CLIENTE','EQUIPO_NO_RECUPERADO'];
+  const CAUSAS=['','RED-CORTE-ACOMETIDA','RED-NAP-HUMEDAD','EQUIPO-ONT-FALLA','EQUIPO-ONT-ALIMENTACION','INST-CONECTOR-SUCIO','INST-ACOMETIDA-MAL-FIJADA','INST-WIFI-CONFIG','CASA-LATIGUILLO-DANADO','CASA-SIN-ENERGIA','SIN-FALLA'];
+  q('#f10b-cierre').innerHTML=CIERRES.map(c=>'<option>'+c+'</option>').join('');
+  q('#f10b-causa').innerHTML=CAUSAS.map(c=>'<option value="'+c+'">'+(c||'(sin causa)')+'</option>').join('');
+  let tipo='instalacion';
+  const TIT={instalacion:'Instalación · casa 433 · OT-61301',reparacion:'Reparación · casa 333 · OT-61302',retiro:'Retiro · casa 362 · OT-61303'};
+  // reglas: [n, texto, aplica(st), cumple(st)]
+  const REG=[
+    [1,'Instalación completada: serial escaneado y en la camioneta',s=>s.t==='instalacion'&&s.c==='COMPLETADA',s=>s.serial==='ok'],
+    [2,'Instalación completada: −24 dBm o mejor en la roseta',s=>s.t==='instalacion'&&s.c==='COMPLETADA',s=>s.p>=-24],
+    [3,'Reparación completada: código de causa del catálogo',s=>s.t==='reparacion'&&s.c.startsWith('COMPLETADA'),s=>s.causa!==''],
+    [4,'Reparación completada: fotos antes y después',s=>s.t==='reparacion'&&s.c.startsWith('COMPLETADA'),s=>s.foto],
+    [5,'Códigos coherentes: sin falla ↔ SIN-FALLA; causa solo en reparaciones completadas',s=>true,s=>{if(s.c==='COMPLETADA_SIN_FALLA')return s.causa==='SIN-FALLA';if(s.causa==='SIN-FALLA')return s.c==='COMPLETADA_SIN_FALLA';if(!s.c.startsWith('COMPLETADA'))return s.causa==='';if(s.t!=='reparacion')return s.causa==='';return true;}],
+    [6,'Cliente ausente: llegada registrada en la casa',s=>s.c==='CLIENTE_AUSENTE',s=>s.gps],
+    [7,'Retiro completado: serial retirado',s=>s.t==='retiro'&&s.c==='COMPLETADA',s=>s.serial!=='vacio'],
+    [8,'Código de cierre válido para este tipo de orden',s=>true,s=>{if(s.c==='COMPLETADA_SIN_FALLA')return s.t==='reparacion';if(s.c==='EQUIPO_NO_RECUPERADO')return s.t==='retiro';return true;}]
+  ];
+  let intento=false;
+  function st(){return{t:tipo,c:q('#f10b-cierre').value,causa:q('#f10b-causa').value,serial:q('#f10b-serial').value,p:+q('#f10b-p').value,foto:q('#f10b-foto').checked,gps:q('#f10b-gps').checked};}
+  function calc(){
+    const s=st();q('#f10b-pv').textContent=s.p.toFixed(1).replace('.',',').replace('-','−')+' dBm';q('#f10b-tit').textContent=TIT[tipo];
+    const res=REG.map(r=>{const ap=r[2](s);return{r,ap,ok:!ap||r[3](s)};});
+    q('#f10b-reglas').innerHTML=res.map(x=>'<li class="'+(!x.ap?'na':x.ok?'si':(intento?'no':''))+'"><b>'+x.r[0]+'</b>'+x.r[1]+(x.ap?(x.ok?' ✓':(intento?' ✗':'')):' · no aplica')+'</li>').join('');
+    if(!intento){q('#f10b-out').innerHTML='<span>Llena el cierre y aprieta «Cerrar la orden». Las reglas que no aplican a esta combinación aparecen atenuadas.</span>';return;}
+    const fallan=res.filter(x=>x.ap&&!x.ok);
+    let o;
+    if(!fallan.length){
+      const est=s.c.startsWith('COMPLETADA')?'completada':s.c==='FALTA_MATERIAL'?'suspendida':['CLIENTE_AUSENTE','SIN_ACCESO'].includes(s.c)?'fallida':'cancelada';
+      o='<span class="ok">Cierre aceptado: estado «'+est+'», código '+s.c+(s.causa?' y causa '+s.causa:'')+'.</span><span>El FSM publica el evento de cierre: el CRM recibe el estado, el inventario el consumo y el OSS el resultado.</span>';
+      if(s.serial==='fuera'&&tipo!=='instalacion'&&s.c==='COMPLETADA')o+='<span>Ojo: el serial tecleado pasó porque esta regla solo se exige en instalaciones; el servidor lo marcará en la conciliación de la camioneta.</span>';
+      if(s.causa.startsWith('CASA')&&s.foto)o+='<span>Causa de la casa del cliente con foto: queda lista para que el CRM decida si cobra.</span>';
+    }else{
+      o='<span class="warn">La app no deja cerrar: '+fallan.length+' regla'+(fallan.length>1?'s':'')+' sin cumplir.</span>'+fallan.map(x=>'<span>Regla '+x.r[0]+': '+x.r[1]+'.</span>').join('');
+      if(fallan.some(x=>x.r[0]===2))o+='<span>Con menos de −24 dBm la instalación no se acepta: se limpia o rehace el conector y se vuelve a medir.</span>';
+    }
+    q('#f10b-out').innerHTML=o;
+  }
+  R.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{tipo=b.dataset.t;R.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    q('#f10b-cierre').value='COMPLETADA';q('#f10b-causa').value='';q('#f10b-foto').checked=false;intento=false;calc();}));
+  ['#f10b-cierre','#f10b-causa','#f10b-serial','#f10b-foto','#f10b-gps'].forEach(x=>q(x).addEventListener('change',calc));q('#f10b-p').addEventListener('input',calc);
+  q('#f10b-cerrar').addEventListener('click',()=>{intento=true;calc();});
+  calc();
+})();
+</script>
+</body>
+</html>

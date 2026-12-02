@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garantías y RMA · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="garantias-y-rma">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 18</span><h1>Garantías: del equipo, de la mano de obra y el reclamo al fabricante</h1><p class="lede">Cuando una casa vuelve a fallar, alguien paga la visita y el equipo. Este capítulo muestra cómo un FSM decide si la visita está en garantía, a quién se le carga y cómo viaja la ONT fallada hasta el fabricante y de vuelta.</p></header>
+<section><div class="prose"><p>Diez de abril, ocho y media de la mañana. Ismael, el despachador de la central Norte, tiene en la bandeja una reparación nueva: la casa 333 de Las Acacias se quedó sin servicio anoche. La app le muestra algo que hace un año no mostraba: «Instalada hace 20 días por Cuadrillas del Valle. Posible garantía de mano de obra».</p><p>Ismael le asigna la orden a Raúl. A las once, Raúl llega, mide en la roseta y encuentra el problema en un minuto: el conector de la acometida quedó sucio y mal armado, con polvo en la punta. Lo rehace, mide −21,5 dBm y cierra con el código de causa <code>INST-CONECTOR-SUCIO</code>. Con ese cierre, el FSM confirma la garantía: la visita no le cuesta nada a la clienta, pero tampoco a Fibra Ejemplo. Se le carga a Cuadrillas del Valle, que hizo la instalación, y va a aparecer como un descuento en su liquidación del mes.</p><p>La misma semana, Marta cubre una guardia en un barrio vecino de la central Norte, encendido mucho antes que Las Acacias, y cambia una ONT que se apagó y no volvió a encender. El código de causa es <code>EQUIPO-ONT-FALLA</code>, falla del equipo. Esa ONT lleva 18 meses instalada y el fabricante cubre doce: ya no está en garantía. Paga el operador.</p><p>Dos fallas, dos respuestas distintas, y en las dos la decisión salió de los datos de la orden original. Este capítulo cuenta cómo se toma esa decisión, qué cambia en la orden cuando hay garantía y cómo se devuelve al fabricante el equipo que falló.</p></div></section>
+<section><h2>La garantía del electrodoméstico</h2><div class="analogia"><b>Imagínalo así</b><p>Compras una lavadora y te la instala un técnico de la tienda. Si a los seis meses el motor se quema, responde el fabricante: es el aparato. Si a la semana gotea porque la manguera quedó floja, responde el instalador: es cómo la dejó. Si la inundas porque metiste una alfombra que no correspondía, no responde nadie más que tú. Y para saber cuál de los tres casos es, el servicio técnico pregunta siempre lo mismo: cuándo la compraste, quién la instaló y qué tiene.</p></div><div class="prose"><p>En un operador pasa exactamente lo mismo, con una diferencia: la ONT no es del cliente. En casi todos los planes residenciales el equipo se entrega en <b>comodato</b> (<i>equipment on loan</i>): sigue siendo del operador, y el cliente lo usa mientras tenga el servicio. Por eso la garantía, en el día a día, no es una conversación con el cliente sino entre empresas: el operador, el contratista que instaló y el fabricante del equipo.</p><p>El cliente sí entra en un caso: cuando la falla la causó él. Ahí el operador puede decidir cobrar el latiguillo o el equipo, o no hacerlo. Esa decisión es comercial y se toma en el CRM, como se verá al final.</p></div></section>
+<section><h2>Garantía del equipo y garantía de la mano de obra</h2><div class="prose"><p>Hay dos garantías, con dos relojes distintos.</p><p>La <b>garantía del equipo</b> (<i>equipment warranty</i>, <i>hardware warranty</i>) la da el <b>fabricante</b> (<i>manufacturer</i>) y cubre las fallas del aparato: una ONT que no enciende, una fuente que se quema, un puerto óptico que deja de transmitir. En Fibra Ejemplo, el contrato con los fabricantes de las ONT de las marcas A, B y C dice que cubren <b>365 días desde la instalación</b>. No todos los contratos cuentan igual: muchos fabricantes cuentan el plazo desde que entregan el lote, y entonces una ONT que pasó seis meses en un estante ya gastó seis meses de garantía antes de llegar a una casa. Fibra Ejemplo negoció contar desde la instalación, y por eso necesita la fecha de cierre de cada orden.</p><p>La <b>garantía de la mano de obra</b> (<i>workmanship warranty</i>) la da <b>quien hizo el trabajo</b> y cubre lo que quedó mal hecho: un conector sucio o mal armado, una acometida tensada o mal fijada, una roseta floja, un equipo mal ubicado. En Fibra Ejemplo son <b>30 días corridos desde el cierre de la instalación</b>. Si el trabajo lo hizo Cuadrillas del Valle, el contrato dice que la visita para corregirlo la paga el contratista. Si lo hizo un técnico propio, como Jorge o Marta, la paga el operador, pero cuenta en el puntaje de calidad del técnico (capítulo <a href="11-auditoria-de-calidad.html">Auditoría de calidad</a>).</p><p>Las dos tienen <b>exclusiones</b> (<i>exclusions</i>), las situaciones que no cubren aunque estén dentro del plazo:</p><ul><li><b>Daño del cliente o de terceros</b>: el latiguillo pisado bajo el sillón, la ONT que se cayó, el perro que mordió la acometida.</li><li><b>Causas externas</b>: un rayo o una sobretensión, una inundación, un poste derribado por un camión. Muchos contratos de fabricante las llaman <b>fuerza mayor</b> (<i>force majeure</i>).</li><li><b>Equipo manipulado</b>: la etiqueta de la serie adulterada o arrancada, la carcasa abierta.</li><li><b>Fallas de la red del operador</b>: la tarjeta 5 de la <code>OLT-NORTE-1</code> que se cae un domingo no es culpa del instalador ni del fabricante de la ONT.</li></ul></div><figure class="fig fig-comparacion" id="12-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 380" style="min-width:740px" role="img" aria-label="Dos relojes que arrancan el mismo día para la ONT de la casa 333, instalada por Cuadrillas del Valle el 21 de marzo de 2026, el día 0. El reloj del fabricante cubre 365 días, hasta el 21 de marzo de 2027. El reloj de la mano de obra cubre 30 días, hasta el 20 de abril. La falla del 10 de abril, día 20, cae dentro de los dos: el código de causa decide cuál aplica. Punteado, el reloj del fabricante si contara desde la entrega del lote, dos meses antes: empezaría antes y vencería antes. Abajo, cuatro exclusiones: daño del cliente, rayo o inundación, equipo manipulado y falla de la red.">
+  <line x1="40" y1="236" x2="900" y2="236" class="ln" style="stroke-width:1.6"/>
+  <g class="t t-m" style="font-size:12px" text-anchor="middle">
+    <line x1="120" y1="230" x2="120" y2="242" class="ln"/><text x="120" y="258">21 mar 2026</text>
+    <line x1="357" y1="230" x2="357" y2="242" class="ln"/><text x="357" y="258">sep 2026</text>
+    <line x1="595" y1="230" x2="595" y2="242" class="ln"/><text x="595" y="258">21 mar 2027</text>
+    <line x1="832" y1="230" x2="832" y2="242" class="ln"/><text x="832" y="258">sep 2027</text>
+  </g>
+  <line x1="120" y1="40" x2="120" y2="236" class="ln ln-d"/>
+  <text x="126" y="34" class="t t-b" style="font-size:12px">día 0: cierre de la instalación</text>
+
+  <text x="610" y="73" class="t t-b">Reloj del fabricante (equipo)</text>
+  <rect x="120" y="54" width="475" height="28" rx="6" class="c-red"/>
+  <text x="300" y="73" class="t" style="font-size:12px">365 días</text>
+  <rect x="42" y="92" width="475" height="20" rx="5" class="caja" style="stroke-dasharray:4 3"/>
+  <text x="530" y="107" class="t t-m" style="font-size:12px">si contara desde la entrega del lote (2 meses antes)</text>
+
+  <text x="200" y="152" class="t t-b">Reloj de la mano de obra</text>
+  <rect x="120" y="134" width="39" height="28" rx="6" class="c-enl"/>
+  <text x="200" y="172" class="t" style="font-size:12px">30 días, hasta el 20 de abril (Cuadrillas del Valle)</text>
+
+  <line x1="146" y1="186" x2="146" y2="236" style="stroke:var(--warm);stroke-width:3"/>
+  <circle cx="146" cy="236" r="6" style="fill:var(--warm)"/>
+  <text x="146" y="282" text-anchor="middle" class="t t-b" style="font-size:12px;fill:var(--warm)">falla: 10 de abril, día 20</text>
+  <text x="560" y="200" class="t t-b" style="font-size:12px">Dentro de los dos relojes: el código de causa decide.</text>
+  <text x="560" y="218" class="t" style="font-size:12px">EQUIPO-… → fabricante · INST-… → Cuadrillas del Valle</text>
+
+  <text x="40" y="318" class="t t-b t-m" style="font-size:12px;letter-spacing:.08em">EXCLUSIONES (NO CUBRE NINGÚN RELOJ)</text>
+  <rect x="40" y="328" width="200" height="34" rx="6" class="caja"/><text x="140" y="350" text-anchor="middle" class="t" style="font-size:12px">daño del cliente</text>
+  <rect x="255" y="328" width="200" height="34" rx="6" class="caja"/><text x="355" y="350" text-anchor="middle" class="t" style="font-size:12px">rayo, inundación</text>
+  <rect x="470" y="328" width="200" height="34" rx="6" class="caja"/><text x="570" y="350" text-anchor="middle" class="t" style="font-size:12px">equipo manipulado</text>
+  <rect x="685" y="328" width="200" height="34" rx="6" class="caja"/><text x="785" y="350" text-anchor="middle" class="t" style="font-size:12px">falla de la red</text>
+</svg></div><figcaption><b>Dos relojes que arrancan el mismo día.</b> Una línea de tiempo de un año y medio para la ONT de la casa 333, instalada por Cuadrillas del Valle el 21 de marzo de 2026. Los dos relojes empiezan ese día, el día 0. Arriba, el reloj del fabricante: cubre 365 días, hasta el 21 de marzo de 2027. Abajo, el reloj de la mano de obra: cubre 30 días, hasta el 20 de abril. Una marca naranja en el 10 de abril, día 20, cae dentro de los dos relojes: el código de causa decide cuál aplica. Debajo, punteado, cómo se vería el reloj del fabricante si contara desde la entrega del lote: empezaría antes y vencería antes. Abajo, las cuatro exclusiones, que no cubre ningún reloj.</figcaption></figure><div class="prose"><p>Los plazos de este capítulo son los de Fibra Ejemplo, elegidos para el curso. Cada operador negocia los suyos: hay fabricantes que dan doce meses, otros que dan treinta y seis, y contratos de mano de obra de treinta, sesenta o ciento ochenta días. Lo que no cambia es la estructura: <b>un reloj por responsable, cada uno con su fecha de inicio, y el código de causa como llave.</b></p></div></section>
+<section><h2>Cómo se determina: cuatro datos de la orden original</h2><div class="prose"><p>Cuando llega una reparación, el FSM no tiene que preguntarle nada al cliente para saber si puede ser garantía. Le basta con buscar la orden original de esa casa y leer cuatro datos:</p><ol class="steps"><li><span><b>La fecha de cierre de la instalación.</b> Arranca los dos relojes, el de la mano de obra y el del equipo. Sale de la historia de estados de la orden, del momento en que pasó a completada (capítulo <a href="03-ciclo-de-vida-de-la-orden.html">El ciclo de vida de la orden</a>).</span></li><li><span><b>El serial instalado.</b> Con él se sabe qué equipo es, de qué fabricante y de qué lote, que es a quien se le reclama. Si el serial está mal registrado, como en la casa 231, la garantía se reclama sobre el equipo equivocado.</span></li><li><span><b>El técnico y la empresa que hicieron la instalación.</b> Dicen a quién se le carga la mano de obra.</span></li><li><span><b>El código de causa de la orden nueva.</b> Dice qué falló: el equipo, la instalación, la casa del cliente, la red o nada. Lo pone el técnico que repara al cerrar, con el catálogo del capítulo <a href="10-cierre-y-codigos.html">Cierre y códigos</a>.</span></li></ol><p>Los tres primeros están en la orden original y se conocen apenas entra el reclamo; el cuarto se conoce recién al cerrar la reparación. Por eso la garantía se decide dos veces: <b>al abrir</b>, como «posible garantía», para darle prioridad y avisar al responsable; y <b>al cerrar</b>, con el código de causa, como garantía confirmada o descartada.</p></div><figure class="fig fig-esquema" id="12-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 440" style="min-width:760px" role="img" aria-label="Árbol de decisión de la garantía. Arriba, la orden de reparación cerrada con su código de causa. Cinco ramas. EQUIPO: si pasaron 365 días o menos desde la instalación, garantía del equipo y RMA al fabricante; si no, paga el operador. INST, instalación: si pasaron 30 días o menos desde la instalación, garantía de mano de obra, que se carga al contratista o la absorbe el operador si fue un técnico propio; si no, paga el operador. CASA, casa del cliente: sin garantía, el CRM decide si cobra. RED, red del operador: sin garantía, paga el operador. SIN-FALLA, sin falla encontrada: sin garantía, paga el operador y la casa queda en observación.">
+  <defs>
+    <marker id="f122-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="300" y="12" width="360" height="46" rx="10" class="c-apl"/>
+  <text x="480" y="32" text-anchor="middle" class="t t-b">Orden de reparación cerrada</text>
+  <text x="480" y="50" text-anchor="middle" class="t" style="font-size:12px">con su código de causa</text>
+  <path d="M480 58 V76 M105 76 H855 M105 76 V96 M295 76 V96 M485 76 V96 M675 76 V96 M865 76 V96" class="ln" style="stroke-width:1.6"/>
+  
+  <g>
+    <rect x="20" y="98" width="170" height="40" rx="8" class="c-red"/><text x="105" y="123" text-anchor="middle" class="t t-b">EQUIPO</text>
+    <rect x="210" y="98" width="170" height="40" rx="8" class="c-enl"/><text x="295" y="123" text-anchor="middle" class="t t-b">INST · instalación</text>
+    <rect x="400" y="98" width="170" height="40" rx="8" class="d-casa"/><text x="485" y="123" text-anchor="middle" class="t t-b">CASA · del cliente</text>
+    <rect x="590" y="98" width="170" height="40" rx="8" class="c-tra"/><text x="675" y="123" text-anchor="middle" class="t t-b">RED · red</text>
+    <rect x="780" y="98" width="170" height="40" rx="8" class="caja"/><text x="865" y="123" text-anchor="middle" class="t t-b">SIN-FALLA</text>
+  </g>
+  
+  <rect x="20" y="160" width="170" height="54" rx="27" class="caja"/>
+  <text x="105" y="183" text-anchor="middle" class="t" style="font-size:12px">¿365 días o menos</text>
+  <text x="105" y="200" text-anchor="middle" class="t" style="font-size:12px">desde la instalación?</text>
+  <rect x="210" y="160" width="170" height="54" rx="27" class="caja"/>
+  <text x="295" y="183" text-anchor="middle" class="t" style="font-size:12px">¿30 días o menos</text>
+  <text x="295" y="200" text-anchor="middle" class="t" style="font-size:12px">desde la instalación?</text>
+  <path d="M105 138 V158 M295 138 V158" class="ln" marker-end="url(#f122-fl)"/>
+  
+  <path d="M70 214 V258" class="ln" marker-end="url(#f122-fl)"/><text x="76" y="242" class="t t-b" style="font-size:12px">sí</text>
+  <path d="M140 214 V340" class="ln" marker-end="url(#f122-fl)"/><text x="146" y="242" class="t t-b" style="font-size:12px">no</text>
+  <rect x="20" y="260" width="110" height="70" rx="8" class="c-red"/>
+  <text x="75" y="282" text-anchor="middle" class="t t-b" style="font-size:12px">Del equipo</text>
+  <text x="75" y="300" text-anchor="middle" class="t" style="font-size:12px">RMA al</text>
+  <text x="75" y="316" text-anchor="middle" class="t" style="font-size:12px">fabricante</text>
+  
+  <path d="M250 214 V258" class="ln" marker-end="url(#f122-fl)"/><text x="256" y="242" class="t t-b" style="font-size:12px">sí</text>
+  <path d="M340 214 V340" class="ln" marker-end="url(#f122-fl)"/><text x="346" y="242" class="t t-b" style="font-size:12px">no</text>
+  <rect x="200" y="260" width="130" height="70" rx="8" class="c-enl"/>
+  <text x="265" y="282" text-anchor="middle" class="t t-b" style="font-size:12px">De mano de obra</text>
+  <text x="265" y="300" text-anchor="middle" class="t" style="font-size:12px">contratista: paga él</text>
+  <text x="265" y="316" text-anchor="middle" class="t" style="font-size:12px">propio: el operador</text>
+  
+  <path d="M485 138 V158" class="ln" marker-end="url(#f122-fl)"/>
+  <rect x="400" y="160" width="170" height="54" rx="8" class="caja"/>
+  <text x="485" y="183" text-anchor="middle" class="t" style="font-size:12px">Sin garantía (exclusión)</text>
+  <text x="485" y="200" text-anchor="middle" class="t t-b" style="font-size:12px">el CRM decide si cobra</text>
+  <path d="M675 138 V158" class="ln" marker-end="url(#f122-fl)"/>
+  <rect x="590" y="160" width="170" height="54" rx="8" class="caja"/>
+  <text x="675" y="183" text-anchor="middle" class="t" style="font-size:12px">Sin garantía (exclusión)</text>
+  <text x="675" y="200" text-anchor="middle" class="t t-b" style="font-size:12px">paga el operador</text>
+  <path d="M865 138 V158" class="ln" marker-end="url(#f122-fl)"/>
+  <rect x="780" y="160" width="170" height="54" rx="8" class="caja"/>
+  <text x="865" y="183" text-anchor="middle" class="t" style="font-size:12px">Sin garantía</text>
+  <text x="865" y="200" text-anchor="middle" class="t t-b" style="font-size:12px">casa en observación</text>
+  
+  <rect x="20" y="342" width="370" height="40" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+  <text x="205" y="367" text-anchor="middle" class="t t-b" style="font-size:12px">Fuera de plazo: paga el operador</text>
+  <text x="480" y="420" text-anchor="middle" class="t t-m" style="font-size:12px">En ninguna rama paga el cliente por una garantía: el equipo es del operador y está en comodato.</text>
+</svg></div><figcaption><b>El árbol de la garantía.</b> Arriba, la orden de reparación cerrada con su código de causa. Cinco ramas, una por familia de causa. <code>EQUIPO</code>: ¿pasaron 365 días o menos desde la instalación? Si sí, garantía del equipo y RMA al fabricante; si no, paga el operador. <code>INST</code> (instalación): ¿pasaron 30 días o menos desde la instalación? Si sí, garantía de mano de obra, que se carga al contratista o, si fue un técnico propio, la absorbe el operador y cuenta en su calidad; si no, paga el operador. <code>CASA</code> (casa del cliente): sin garantía, el CRM decide si se cobra. <code>RED</code> (red del operador): sin garantía, paga el operador. <code>SIN-FALLA</code> (sin falla encontrada): sin garantía, paga el operador y la casa queda en observación.</figcaption></figure></section>
+<section><h2>Quién paga</h2><div class="prose"><p>Con los cuatro datos, la respuesta cabe en una tabla. Es la que el FSM de Fibra Ejemplo tiene escrita como reglas:</p><div class="tbl"><table><thead><tr><th>Causa de la orden nueva</th><th>Dentro del plazo</th><th>Garantía</th><th>La visita la paga</th><th>El equipo lo repone</th></tr></thead><tbody><tr><td>Equipo (<code>EQUIPO-…</code>)</td><td>365 días desde la instalación</td><td>del equipo</td><td>el operador</td><td>el fabricante, con un RMA</td></tr><tr><td>Equipo (<code>EQUIPO-…</code>)</td><td>fuera de plazo</td><td>ninguna</td><td>el operador</td><td>el operador</td></tr><tr><td>Instalación (<code>INST-…</code>), contratista</td><td>30 días desde la instalación</td><td>de mano de obra</td><td>Cuadrillas del Valle</td><td>—</td></tr><tr><td>Instalación (<code>INST-…</code>), técnico propio</td><td>30 días desde la instalación</td><td>de mano de obra</td><td>el operador (cuenta en calidad)</td><td>—</td></tr><tr><td>Instalación (<code>INST-…</code>)</td><td>fuera de plazo</td><td>ninguna</td><td>el operador</td><td>—</td></tr><tr><td>Casa del cliente (<code>CASA-…</code>)</td><td>cualquiera</td><td>ninguna</td><td>el operador; el CRM decide si cobra</td><td>el CRM decide</td></tr><tr><td>Red (<code>RED-…</code>) o sin falla (<code>SIN-FALLA</code>)</td><td>cualquiera</td><td>ninguna</td><td>el operador</td><td>—</td></tr></tbody></table></div><p>Fíjate en la segunda fila con atención: <b>cuando la garantía del equipo vence, la paga el operador, no el cliente.</b> El cliente tiene la ONT en comodato y su contrato dice que el operador le mantiene el servicio. Y en la primera, aunque el fabricante reponga la ONT, la visita sigue siendo del operador: los fabricantes reponen equipos, no pagan técnicos.</p><p>Abre las órdenes de seis casas de Las Acacias y mira cómo cambia la respuesta al mover un solo dato.</p></div><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Está en garantía?</h3></div><p class="hint">Elige una de las seis reparaciones de Las Acacias. Mira en la línea de tiempo cuándo se instaló, hasta cuándo corre cada reloj y cuándo falló. Mueve la fecha de la falla, cambia la causa o quién hizo la instalación, y mira qué garantía aplica, quién paga la visita, quién repone el equipo y a quién se le carga.</p><style>
+[id="12-lab-1"] .f12a-casos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px}
+[id="12-lab-1"] .f12a-casos button{text-align:left;font-weight:500;line-height:1.3}
+[id="12-lab-1"] .f12a-casos button b{display:block;font-weight:700}
+[id="12-lab-1"] svg{min-width:560px;width:100%;height:auto;display:block;font-family:var(--f-display)}
+[id="12-lab-1"] .f12a-tx{fill:var(--muted);font-size:12px}
+[id="12-lab-1"] .f12a-tb{fill:var(--ink);font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+[id="12-lab-1"] .f12a-dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+[id="12-lab-1"] .f12a-dec div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
+[id="12-lab-1"] .f12a-dec small{display:block;color:var(--muted);font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+[id="12-lab-1"] .f12a-dec b{font:700 .95rem var(--f-display)}
+</style>
+<div class="f12a-casos" id="f12a-casos" role="group" aria-label="Reparaciones de Las Acacias"></div>
+<div class="opciones">
+  <label>Causa de la reparación<select id="f12a-causa" aria-label="Código de causa"></select></label>
+  <label>Quién hizo la instalación<select id="f12a-quien" aria-label="Quién hizo la instalación"><option value="Jorge">Jorge (propio)</option><option value="Marta">Marta (propia)</option><option value="Cuadrillas del Valle">Cuadrillas del Valle (contratista)</option></select></label>
+</div>
+<div class="ctls"><label class="ctl">La falla llega a los <output id="f12a-dv">40 días</output><input type="range" id="f12a-d" min="0" max="600" step="1" value="40" aria-label="Días desde el cierre de la instalación hasta la falla"></label></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f12a-svg" viewBox="0 0 640 170" role="img" aria-label="Línea de tiempo: instalación, plazos de garantía y falla"></svg></div>
+<div class="f12a-dec" id="f12a-dec" aria-live="polite"></div>
+<div class="readout texto" id="f12a-out" aria-live="polite"></div>
+<p class="hint">Reglas de Fibra Ejemplo: equipo 365 días y mano de obra 30 días, los dos desde el cierre de la instalación (el día 0), con el último día incluido.</p></div><div class="prose"><p>Las reglas se escriben una vez y se prueban con los casos límite. El caso límite de cualquier garantía es el día exacto en que vence: ¿la acometida que falla el día 30 está cubierta? Si el contrato no lo dice, la discusión con el contratista va a durar más que la reparación. En Fibra Ejemplo el contrato dice «el día de la instalación es el día 0 y el día 30 todavía está cubierto», y el código tiene que decir lo mismo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Las reglas de garantía en Python, con pruebas</h3></div><p>Vas a escribir las reglas de garantía de Fibra Ejemplo como una función y a probarlas con <b>pytest</b>, la herramienta de pruebas más usada en Python, sobre los casos límite. Necesitas Python 3.11 o más nuevo. Crea una carpeta vacía, instala pytest y guarda ahí los dos archivos de abajo. La solución completa, con más casos, está en la carpeta <code>cap12</code> del código de ejemplo del curso (<code>fsm-ejemplo.zip</code>).</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pip install pytest</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest -q</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Primer archivo, <code>garantia.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Reglas de garantía de Fibra Ejemplo: del equipo (fabricante) y de la mano de obra (quien instaló)."""</span>
+<span class="ln">from dataclasses import dataclass</span>
+<span class="ln">from datetime import date</span>
+<span class="ln"></span>
+<span class="ln">PLAZO_EQUIPO = 365        # días desde la instalación</span>
+<span class="ln">PLAZO_MANO_DE_OBRA = 30   # días desde la instalación</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@dataclass</span>
+<span class="ln">class Instalacion:</span>
+<span class="ln">    cierre: date          # día en que se cerró la orden de instalación (día 0)</span>
+<span class="ln">    empresa: str          # "propio" o "Cuadrillas del Valle"</span>
+<span class="ln">    serial: str</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@dataclass</span>
+<span class="ln">class Decision:</span>
+<span class="ln">    garantia: str         # "equipo", "mano de obra" o "ninguna"</span>
+<span class="ln">    cargo: str            # a quién se carga el costo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def dentro_del_plazo(desde: date, hasta: date, plazo: int) -&gt; bool:</span>
+<span class="ln">    """El día 0 es el día de inicio; el último día cubierto es el día `plazo`."""</span>
+<span class="ln">    return 0 &lt;= (hasta - desde).days &lt;= plazo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def decidir(inst: Instalacion, falla: date, causa: str) -&gt; Decision:</span>
+<span class="ln">    familia = causa.split("-")[0]</span>
+<span class="ln">    if familia == "EQUIPO":</span>
+<span class="ln">        if dentro_del_plazo(inst.cierre, falla, PLAZO_EQUIPO):</span>
+<span class="ln">            return Decision("equipo", "fabricante")</span>
+<span class="ln">        return Decision("ninguna", "operador")</span>
+<span class="ln">    if familia == "INST":</span>
+<span class="ln">        if dentro_del_plazo(inst.cierre, falla, PLAZO_MANO_DE_OBRA):</span>
+<span class="ln">            quien = "operador" if inst.empresa == "propio" else inst.empresa</span>
+<span class="ln">            return Decision("mano de obra", quien)</span>
+<span class="ln">        return Decision("ninguna", "operador")</span>
+<span class="ln">    if familia == "CASA":</span>
+<span class="ln">        return Decision("ninguna", "cliente (lo decide el CRM)")</span>
+<span class="ln">    return Decision("ninguna", "operador")    # RED y SIN-FALLA</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 40 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Segundo archivo, <code>test_garantia.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from datetime import date, timedelta</span>
+<span class="ln"></span>
+<span class="ln">from garantia import Instalacion, decidir</span>
+<span class="ln"></span>
+<span class="ln">CDV = Instalacion(cierre=date(2026, 3, 21), empresa="Cuadrillas del Valle", serial="EJMP0005B53B")</span>
+<span class="ln">PROPIO = Instalacion(cierre=date(2026, 3, 21), empresa="propio", serial="EJMP0009B433")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_conector_a_los_20_dias_lo_paga_el_contratista():</span>
+<span class="ln">    d = decidir(CDV, date(2026, 4, 10), "INST-CONECTOR-SUCIO")</span>
+<span class="ln">    assert (d.garantia, d.cargo) == ("mano de obra", "Cuadrillas del Valle")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_el_dia_30_todavia_cubre():</span>
+<span class="ln">    d = decidir(CDV, CDV.cierre + timedelta(days=30), "INST-ACOMETIDA-MAL-FIJADA")</span>
+<span class="ln">    assert d.garantia == "mano de obra"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_el_dia_31_ya_no_cubre():</span>
+<span class="ln">    d = decidir(CDV, CDV.cierre + timedelta(days=31), "INST-ACOMETIDA-MAL-FIJADA")</span>
+<span class="ln">    assert (d.garantia, d.cargo) == ("ninguna", "operador")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_tecnico_propio_lo_paga_el_operador():</span>
+<span class="ln">    d = decidir(PROPIO, date(2026, 4, 10), "INST-CONECTOR-SUCIO")</span>
+<span class="ln">    assert (d.garantia, d.cargo) == ("mano de obra", "operador")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_ont_con_18_meses_ya_no_la_cubre_el_fabricante():</span>
+<span class="ln">    vieja = Instalacion(cierre=date(2025, 4, 2), empresa="propio", serial="EJMP0001C3F7")</span>
+<span class="ln">    d = decidir(vieja, date(2026, 10, 5), "EQUIPO-ONT-FALLA")   # 551 días instalada</span>
+<span class="ln">    assert (d.garantia, d.cargo) == ("ninguna", "operador")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_dia_365_y_366_del_equipo():</span>
+<span class="ln">    assert decidir(CDV, CDV.cierre + timedelta(days=365), "EQUIPO-ONT-ALIMENTACION").cargo == "fabricante"</span>
+<span class="ln">    assert decidir(CDV, CDV.cierre + timedelta(days=366), "EQUIPO-ONT-ALIMENTACION").cargo == "operador"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_dano_del_cliente_no_es_garantia():</span>
+<span class="ln">    d = decidir(CDV, date(2026, 6, 2), "CASA-LATIGUILLO-DANADO")</span>
+<span class="ln">    assert d.garantia == "ninguna" and d.cargo.startswith("cliente")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_sin_falla_encontrada_lo_absorbe_el_operador():</span>
+<span class="ln">    assert decidir(CDV, date(2026, 4, 1), "SIN-FALLA").cargo == "operador"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def test_una_falla_antes_del_cierre_no_es_garantia():</span>
+<span class="ln">    assert decidir(CDV, date(2026, 3, 20), "INST-CONECTOR-SUCIO").garantia == "ninguna"</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 50 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Corre <code>python -m pytest -q</code> y confirma que pasan las nueve pruebas.</span></li><li><span>Cambia en <code>dentro_del_plazo</code> el <code>&lt;=</code> por <code>&lt;</code> y vuelve a correr las pruebas.</span></li><li><span>Agrega una prueba para la ONT del barrio vecino, instalada el 2 de abril de 2025: una falla <code>EQUIPO-ONT-FALLA</code> el 2 de abril de 2026 y otra el 3 de abril de 2026.</span></li><li><span>Corre la solución del curso desde la carpeta <code>fsm-ejemplo</code>, que aplica las mismas reglas a las reparaciones de noviembre de Las Acacias:</span></li></ol><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m pytest cap12 -v</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap12.garantias</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> con <code>&lt;=</code>, el día 30 está cubierto y el 31 no; con <code>&lt;</code>, fallan las pruebas del día 30 y del día 365, y nada más cambia. Ese único carácter es la diferencia entre lo que firmó el contrato y lo que hace el sistema, y una prueba con el día exacto es la única forma de verlo antes de que lo vea el contratista. En el paso 3, la ONT del barrio vecino queda fuera por un día: el 2 de abril de 2026 es el día 365 y todavía estaba cubierta; el 3 ya no. En el paso 4, siete reparaciones de noviembre por causas de instalación llegan los días 31 y 32: por uno o dos días, las paga Fibra Ejemplo y no el contratista. Y 29 órdenes abiertas como reparación común tenían, según la regla del equipo, que reclamarse al fabricante: sin las reglas escritas, el operador las habría pagado.</p></div></section>
+<section><h2>La orden de garantía</h2><div class="prose"><p>Cuando el FSM detecta una posible garantía, la orden de reparación cambia de tipo: pasa a ser una <b>orden de garantía</b> (<i>warranty work order</i>). El trabajo en la casa es el mismo (el capítulo <a href="02-tipos-de-orden.html">Tipos de orden</a> lo dice así: el mismo trabajo, otro dueño del costo), pero cambian cuatro cosas:</p><ul><li><b>La prioridad.</b> Una falla que el cliente no causó y que vuelve a los pocos días de instalar es la peor experiencia posible. Fibra Ejemplo le da a la garantía la misma prioridad que a un cliente sin servicio por avería, y la agenda en la primera ventana libre (capítulo <a href="04-agenda-y-capacidad.html">Agenda y capacidad</a>).</li><li><b>El costo para el cliente es cero.</b> Ninguna garantía se le cobra al cliente, y la orden lleva esa marca para que nadie la facture por error.</li><li><b>El vínculo con la orden original.</b> La orden de garantía apunta a la instalación que la originó. Ese vínculo es el que usan después la reincidencia (capítulo <a href="13-reincidencias.html">Reincidencias</a>) y la liquidación del contratista (capítulo <a href="14-causa-raiz-y-contratistas.html">Causa raíz y contratistas</a>).</li><li><b>El cargo al responsable.</b> Al cerrar, con la garantía confirmada, el FSM genera un cargo: a Cuadrillas del Valle en su liquidación, al fabricante a través del RMA, o a ninguno si la absorbe el operador.</li></ul><p>Hay una trampa que conviene ver de frente: <b>quien repara una garantía de otro tiene un incentivo para culpar al instalador</b>, y el instalador, para culpar al cliente. Por eso la orden de garantía pide más evidencia que una reparación común: la foto del conector o de la acometida antes de rehacerla, la medición en la roseta antes y después, y la foto del equipo con su etiqueta. Con esa evidencia, el contratista puede revisar el cargo y, si no está de acuerdo, <b>disputarlo</b>: la orden queda marcada, Leonor revisa las fotos y decide. El capítulo <a href="11-auditoria-de-calidad.html">Auditoría de calidad</a> cuenta cómo se revisan esas fotos.</p></div><figure class="fig fig-flujo" id="12-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 560" style="min-width:780px" role="img" aria-label="Flujo de una orden de garantía. Uno: la clienta de la casa 333 reclama y el CRM pide una visita. Dos: el FSM busca la orden original, ve 20 días y Cuadrillas del Valle, y crea una orden de garantía con prioridad alta y costo cero. Tres: el FSM avisa al contratista de la posible garantía. Cuatro: Raúl repara, fotografía el conector y cierra con INST-CONECTOR-SUCIO. Cinco: el FSM confirma la garantía y avisa al CRM que el servicio volvió. Seis: el FSM agrega el cargo a la liquidación del contratista. Siete: a fin de mes la liquidación viaja al ERP, que descuenta el cargo de la factura del contratista.">
+  <defs>
+    <marker id="f123-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f123-fs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--d-sis)"/></marker>
+  </defs>
+  <g>
+    <rect x="20" y="14" width="120" height="50" rx="10" class="d-sis"/><text x="80" y="44" text-anchor="middle" class="t t-b">CRM</text>
+    <rect x="190" y="14" width="120" height="50" rx="10" class="c-apl"/><text x="250" y="44" text-anchor="middle" class="t t-b">FSM</text>
+    <rect x="360" y="14" width="120" height="50" rx="10" class="d-casa"/><text x="420" y="36" text-anchor="middle" class="t t-b">App de Raúl</text><text x="420" y="54" text-anchor="middle" class="t t-m" style="font-size:12px">casa 333</text>
+    <rect x="520" y="14" width="140" height="50" rx="10" class="caja"/><text x="590" y="36" text-anchor="middle" class="t t-b">Contratista</text><text x="590" y="54" text-anchor="middle" class="t t-m" style="font-size:12px">Cuadrillas del Valle</text>
+    <rect x="690" y="14" width="110" height="50" rx="10" class="d-sis"/><text x="745" y="44" text-anchor="middle" class="t t-b">ERP</text>
+  </g>
+  <line x1="80" y1="64" x2="80" y2="530" class="vida"/>
+  <line x1="250" y1="64" x2="250" y2="530" class="vida"/>
+  <line x1="420" y1="64" x2="420" y2="530" class="vida"/>
+  <line x1="590" y1="64" x2="590" y2="530" class="vida"/>
+  <line x1="745" y1="64" x2="745" y2="530" class="vida"/>
+
+  <line x1="80" y1="104" x2="248" y2="104" class="ln" style="stroke:var(--d-sis);stroke-width:2.2" marker-end="url(#f123-fs)"/>
+  <text x="88" y="96" class="t" style="font-size:12px">① caso: «sin servicio»</text>
+  <rect x="234" y="120" width="32" height="56" rx="4" class="c-apl"/>
+  <text x="274" y="138" class="t" style="font-size:12px">② orden original: 20 días, Cuadrillas del Valle</text>
+  <text x="274" y="156" class="t t-b" style="font-size:12px">orden de garantía · prioridad alta · costo cero</text>
+  <line x1="250" y1="210" x2="588" y2="210" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#f123-fa)"/>
+  <text x="300" y="202" class="t" style="font-size:12px">③ aviso: «posible garantía de su instalación»</text>
+  <line x1="250" y1="250" x2="418" y2="250" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f123-fa)"/>
+  <text x="258" y="242" class="t" style="font-size:12px">despacho</text>
+  <line x1="420" y1="300" x2="252" y2="300" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f123-fa)"/>
+  <text x="262" y="292" class="t" style="font-size:12px">④ cierre: INST-CONECTOR-SUCIO,</text>
+  <text x="262" y="318" class="t t-m" style="font-size:12px">fotos antes y después, −21,5 dBm</text>
+  <line x1="250" y1="356" x2="82" y2="356" class="ln" style="stroke:var(--d-sis);stroke-width:2.2" marker-end="url(#f123-fs)"/>
+  <text x="90" y="348" class="t" style="font-size:12px">⑤ servicio restablecido</text>
+  <line x1="250" y1="406" x2="588" y2="406" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f123-fa)"/>
+  <text x="300" y="398" class="t" style="font-size:12px">⑥ cargo en la liquidación (puede disputarlo)</text>
+  <line x1="590" y1="466" x2="743" y2="466" class="ln ln-d" style="stroke:var(--d-sis);stroke-width:2.2" marker-end="url(#f123-fs)"/>
+  <text x="598" y="458" class="t" style="font-size:12px">⑦ fin de mes: liquidación</text>
+  <text x="598" y="486" class="t t-m" style="font-size:12px">descuento en su factura</text>
+
+  <g>
+    <path d="M840 90 v130" class="ln s-apl" style="stroke-width:3"/><text x="852" y="140" class="t t-b k-apl" style="font-size:12px">ABRIR</text><text x="852" y="156" class="t t-m" style="font-size:12px">posible</text><text x="852" y="172" class="t t-m" style="font-size:12px">garantía</text>
+    <path d="M840 236 v96" class="ln s-apl" style="stroke-width:3"/><text x="852" y="278" class="t t-b k-apl" style="font-size:12px">REPARAR</text><text x="852" y="294" class="t t-m" style="font-size:12px">con evidencia</text>
+    <path d="M840 344 v150" class="ln" style="stroke:var(--d-sis);stroke-width:3"/><text x="852" y="410" class="t t-b k-sis" style="font-size:12px">CARGAR</text><text x="852" y="426" class="t t-m" style="font-size:12px">al responsable</text>
+  </g>
+</svg></div><figcaption><b>Una orden de garantía de punta a punta.</b> Cinco participantes: el CRM, el FSM, la app de Raúl, el contratista y el ERP; el tiempo corre hacia abajo. ① La clienta de la casa 333 reclama y el CRM crea el caso y pide una visita. ② El FSM busca la orden original, ve que tiene 20 días y que la hizo Cuadrillas del Valle, y crea una orden de garantía con prioridad alta y costo cero para el cliente. ③ El FSM avisa al contratista: «posible garantía de su instalación». ④ Raúl repara, fotografía el conector y cierra con <code>INST-CONECTOR-SUCIO</code>. ⑤ El FSM confirma la garantía y avisa al CRM que el servicio volvió. ⑥ El FSM agrega el cargo a la liquidación de Cuadrillas del Valle. ⑦ A fin de mes, la liquidación viaja al ERP, que descuenta el cargo de la factura del contratista. A la derecha, las tres fases: abrir como posible garantía, reparar con evidencia y cargar al responsable.</figcaption></figure></section>
+<section><h2>El RMA: devolver el equipo fallado al fabricante</h2><div class="prose"><p>Cuando la garantía es del equipo, falta la segunda mitad: que el fabricante reponga la ONT. El proceso se llama <b>RMA</b> (<i>Return Merchandise Authorization</i>, autorización de devolución de mercadería), porque empieza con un permiso: el fabricante no acepta cajas que lleguen sin aviso. Tiene seis pasos.</p><ol class="steps"><li><span><b>Se junta el lote.</b> Las ONT que fallaron en garantía vuelven de las casas como cualquier equipo retirado (capítulo <a href="09-inventario-en-campo.html">Inventario en campo</a>) y pasan por el taller, que confirma la falla. No se mandan de a una: se acumulan hasta armar un <b>lote de devolución</b> por fabricante, una vez por mes o cuando se llega a una cantidad.</span></li><li><span><b>Se pide la autorización.</b> El operador manda al fabricante la lista de series con la falla de cada una. El fabricante revisa que estén en plazo y responde con un <b>número de RMA</b>, que identifica el envío.</span></li><li><span><b>Se envía.</b> Las ONT viajan con el número de RMA en la caja y en la guía. En el inventario, cada serie pasa a la ubicación «con el fabricante», con el número de RMA como documento.</span></li><li><span><b>El fabricante prueba.</b> Algunas ONT fallan de verdad; otras no tienen nada. A estas últimas se les dice <b>sin falla encontrada</b> (<i>No Fault Found</i>, NFF): el fabricante las devuelve y, según el contrato, cobra la prueba.</span></li><li><span><b>El fabricante repone.</b> Por cada falla confirmada manda una ONT nueva o reparada, o da un <b>crédito</b> (<i>credit note</i>) para la próxima compra. Las series nuevas entran a la bodega como cualquier recepción.</span></li><li><span><b>Se cierra el RMA.</b> Cuando vuelven todas las series (reemplazadas, devueltas sin falla o rechazadas por estar fuera de plazo), el RMA se cierra y el ERP registra el crédito o el costo.</span></li></ol><p>Dos variantes cambian mucho los números. En el <b>reemplazo anticipado</b> (<i>advance replacement</i>), el fabricante manda los reemplazos apenas recibe la autorización, sin esperar a probar las fallas; cuesta más, pero el operador no tiene que comprar ONT de más para cubrir el hueco. Y la falla al instalar, la ONT que no enciende en la primera visita, se llama <b>DOA</b> (<i>Dead On Arrival</i>, muerta al llegar): los contratos suelen tratarla aparte, con reemplazo inmediato y sin discusión.</p></div><figure class="fig fig-esquema" id="12-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 360" style="min-width:760px" role="img" aria-label="El viaje de una ONT fallada, en días. Primera línea, sin reemplazo anticipado: camioneta 5 días, taller 3, espera del lote mensual 15 en promedio, tránsito de ida 7, fabricante 45, tránsito de vuelta 7: unos 82 días. Segunda línea, con reemplazo anticipado: se salta el tramo del fabricante y el total baja a unos 37 días. Abajo, la ley de Little: 20 ONT falladas por mes por 82 días son unas 55 ONT siempre en el viaje.">
+  <text x="60" y="34" class="t t-b">Sin reemplazo anticipado</text>
+  <g>
+    <rect x="60" y="46" width="49" height="40" class="c-fis"/>
+    <rect x="109" y="46" width="29" height="40" class="c-tra"/>
+    <rect x="138" y="46" width="146" height="40" class="caja"/>
+    <rect x="284" y="46" width="69" height="40" class="c-red"/>
+    <rect x="353" y="46" width="439" height="40" class="c-apl"/>
+    <rect x="792" y="46" width="68" height="40" class="c-red"/>
+  </g>
+  <g class="t" style="font-size:12px" text-anchor="middle">
+    <text x="84" y="71">5</text><text x="123" y="71">3</text><text x="211" y="71">15</text><text x="318" y="71">7</text><text x="572" y="71">45 días: prueba y reemplazo</text><text x="826" y="71">7</text>
+  </g>
+  <g class="t t-m" style="font-size:12px">
+    <text x="60" y="106">camioneta</text>
+    <text x="104" y="124">taller</text>
+    <text x="150" y="106">espera del lote</text>
+    <text x="286" y="124">ida</text>
+    <text x="360" y="106">fabricante</text>
+    <text x="794" y="106">vuelta</text>
+  </g>
+  <text x="870" y="71" class="t t-b">82 días</text>
+
+  <text x="60" y="170" class="t t-b">Con reemplazo anticipado</text>
+  <g>
+    <rect x="60" y="182" width="49" height="40" class="c-fis"/>
+    <rect x="109" y="182" width="29" height="40" class="c-tra"/>
+    <rect x="138" y="182" width="146" height="40" class="caja"/>
+    <rect x="284" y="182" width="69" height="40" class="c-red"/>
+    <rect x="353" y="182" width="68" height="40" class="c-red"/>
+  </g>
+  <g class="t" style="font-size:12px" text-anchor="middle">
+    <text x="84" y="207">5</text><text x="123" y="207">3</text><text x="211" y="207">15</text><text x="318" y="207">7</text><text x="387" y="207">7</text>
+  </g>
+  <text x="432" y="207" class="t t-b">37 días</text>
+  <text x="520" y="200" class="t t-m" style="font-size:12px">el reemplazo sale apenas hay número de RMA;</text>
+  <text x="520" y="216" class="t t-m" style="font-size:12px">la prueba del fabricante ya no frena al operador</text>
+
+  <rect x="560" y="260" width="380" height="84" rx="10" class="caja" style="stroke:var(--warm)"/>
+  <text x="580" y="286" class="t t-b">Ley de Little</text>
+  <text x="580" y="308" class="t" style="font-size:12px">20 ONT por mes × 82 días ÷ 30 ≈ 55 ONT en el viaje</text>
+  <text x="580" y="328" class="t" style="font-size:12px">con reemplazo anticipado: 20 × 37 ÷ 30 ≈ 25 ONT</text>
+  <text x="60" y="290" class="t t-m" style="font-size:12px">Días desde que se retira la ONT de la casa</text>
+  <text x="60" y="308" class="t t-m" style="font-size:12px">hasta que el reemplazo llega a la bodega.</text>
+  <text x="60" y="326" class="t t-m" style="font-size:12px">La espera del lote mensual es, en promedio, la mitad.</text>
+</svg></div><figcaption><b>El viaje de una ONT fallada, en días.</b> Una línea de tiempo horizontal con siete tramos de colores, de la casa del cliente al fabricante y de vuelta a la bodega: por devolver en la camioneta (5 días), prueba en el taller (3), espera hasta que se arma el lote mensual (15 en promedio), tránsito al fabricante (7), prueba y reemplazo del fabricante (45), tránsito de vuelta (7) y recepción en bodega. Total: unos 82 días. Debajo, la misma línea con reemplazo anticipado: el tramo del fabricante se salta y el total baja a unos 37 días. Abajo a la derecha, la cuenta del stock inmovilizado: 20 ONT falladas por mes por 82 días son unas 55 ONT que siempre están en algún punto del viaje.</figcaption></figure><div class="prose"><p>¿Por qué importan tanto los días? Por una cuenta sencilla que se conoce como la <b>ley de Little</b> (<i>Little's law</i>): las unidades que hay en un proceso son las que entran por unidad de tiempo multiplicadas por el tiempo que pasa cada una adentro. Si a Fibra Ejemplo le fallan 20 ONT en garantía por mes y cada una tarda 82 días en volver como reemplazo, en todo momento hay unas 55 ONT en el viaje. Son 55 ONT que el operador tuvo que comprar de más para que las camionetas no se queden sin equipos. Mira qué pasa al mover cada tramo.</p></div><div class="lab" id="12-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El viaje del RMA</h3></div><p class="hint">Mueve cuántas ONT fallan por mes en garantía, cada cuánto se arma el lote, cuántos días tarda el fabricante y qué parte vuelve sin falla encontrada. Activa el reemplazo anticipado. Mira cuánto dura el viaje, cuántas ONT quedan inmovilizadas en todo momento y cuánto dinero representan.</p><style>
+[id="12-lab-2"] svg{min-width:560px;width:100%;height:auto;display:block;font-family:var(--f-display)}
+[id="12-lab-2"] .f12b-tx{fill:var(--ink);font-size:12px;font-weight:600}
+[id="12-lab-2"] .f12b-tm{fill:var(--muted);font-size:12px}
+[id="12-lab-2"] .f12b-ley{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:4px 14px;font:500 .84rem var(--f-display)}
+[id="12-lab-2"] .f12b-ley span{display:flex;align-items:center;gap:8px}
+[id="12-lab-2"] .f12b-ley i{width:12px;height:12px;border-radius:3px;flex:none}
+[id="12-lab-2"] .f12b-ley b{margin-left:auto;font-family:var(--f-mono)}
+[id="12-lab-2"] .f12b-chk{display:flex;gap:8px;align-items:center;font:500 .88rem var(--f-display)}
+</style>
+<div class="ctls">
+  <label class="ctl">ONT que fallan en garantía por mes <output id="f12b-nv">20</output><input type="range" id="f12b-n" min="5" max="60" step="1" value="20" aria-label="ONT que fallan en garantía por mes"></label>
+  <label class="ctl">El lote se arma cada <output id="f12b-lv">30 días</output><input type="range" id="f12b-l" min="7" max="60" step="1" value="30" aria-label="Cada cuántos días se arma el lote de devolución"></label>
+  <label class="ctl">Días que tarda el fabricante <output id="f12b-fv">45</output><input type="range" id="f12b-f" min="10" max="90" step="1" value="45" aria-label="Días que tarda el fabricante en probar y reponer"></label>
+  <label class="ctl">Vuelven sin falla encontrada <output id="f12b-sv">15 %</output><input type="range" id="f12b-s" min="0" max="40" step="1" value="15" aria-label="Porcentaje de ONT que vuelven sin falla encontrada"></label>
+</div>
+<label class="f12b-chk"><input type="checkbox" id="f12b-a"> Reemplazo anticipado: el fabricante manda los reemplazos al recibir la autorización</label>
+<label class="f12b-chk"><input type="checkbox" id="f12b-t" checked> El taller prueba cada ONT antes de meterla en el lote</label>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f12b-svg" viewBox="0 0 640 190" role="img" aria-label="Línea de tiempo del viaje de una ONT fallada, tramo por tramo, y el stock inmovilizado"></svg></div>
+<div class="f12b-ley" id="f12b-ley"></div>
+<div class="readout texto" id="f12b-out" aria-live="polite"></div>
+<p class="hint">Valores de ejemplo: 5 días en la camioneta, 3 en el taller, 7 de tránsito de ida y 7 de vuelta, ONT nueva US$ 40, prueba sin falla encontrada US$ 6 por equipo. Sin la prueba del taller, el doble de equipos vuelve sin falla.</p></div><div class="prose"><p>En el FSM, el RMA es sobre todo un <b>estado del serial</b>: «en RMA, con el fabricante, número tal». Lo que el FSM tiene que garantizar es que ninguna serie se pierda en el camino y que la que vuelve como reemplazo entre al stock con su serie nueva, sin heredar la historia de la vieja. El seguimiento del envío, el crédito y la conciliación con la factura del fabricante son del ERP.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región notó que su stock de ONT nuevas se acababa antes de lo previsto aunque las instalaciones no crecían. Al revisar, encontró varios cientos de equipos en «devolución al fabricante» desde hacía meses: los lotes se armaban cuando alguien se acordaba, y algunos esperaban en la bodega la autorización que nadie había pedido. Además, casi un tercio de las ONT devueltas volvía como «sin falla encontrada», con un cargo por la prueba. Hizo dos cambios: el lote se arma solo cada quince días, con la solicitud de autorización automática, y ninguna ONT entra al lote sin pasar antes la prueba del taller. El stock inmovilizado bajó a menos de la mitad, y los cargos por equipos sin falla casi desaparecieron.</p></div></section>
+<section><h2>La decisión ante el cliente y el registro contable</h2><div class="prose"><p>Dos partes de la garantía no son del FSM, y aquí solo se nombran.</p><p><b>La decisión ante el cliente es del CRM.</b> Si la causa fue un daño del cliente, cobrarle o no el latiguillo, el equipo o la visita es una decisión comercial que depende de su historia, de su plan y de la política del operador. Cuando la luz roja de Carmen resultó ser el latiguillo pisado bajo el sillón, el FSM cerró con <code>CASA-LATIGUILLO-DANADO</code> y el CRM decidió no cobrarle: era una clienta con un año sin reclamos y un latiguillo cuesta menos que la llamada. Esa conversación y sus reglas están en <a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">Sistemas CRM</a>.</p><p><b>El registro contable del reclamo es del ERP.</b> El crédito del fabricante, el descuento en la factura del contratista y el costo de las garantías que absorbe el operador son asientos contables, y muchas empresas guardan además una <b>provisión de garantías</b> (<i>warranty provision</i>), un monto reservado para las que van a llegar. Todo eso se cuenta en <a href="https://aaramirez.github.io/sistemas-erp/temario.html" target="_blank" rel="noopener">Sistemas ERP</a>. El FSM le entrega los datos: qué orden, qué serie, qué causa y a quién se cargó.</p></div><div class="ml"><b>En la práctica</b><p>Las garantías se pierden por datos, no por discusiones. Un serial mal registrado hace que se reclame la ONT equivocada; una fecha de cierre que se cambió a mano mueve el reloj de la mano de obra; un código de causa genérico no deja decidir. Antes de discutir con un contratista o un fabricante, conviene revisar que la orden original tenga los cuatro datos bien puestos. Y para la operación diaria hay un indicador simple que vale la pena mirar cada mes: qué parte de las reparaciones de los primeros 30 días terminó como garantía confirmada. Si es muy baja, o se instala muy bien o alguien está eligiendo causas que no la disparan.</p></div><div class="prose"><p>La regla con la que termina este capítulo es la de la tabla: <b>la garantía se decide con los datos de la orden original (serial, fecha, técnico y causa); sin ellos, siempre paga el operador.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre la garantía del equipo y la de la mano de obra?</summary><p>La del equipo la da el fabricante y cubre fallas del aparato; la de la mano de obra la da quien hizo el trabajo y cubre lo que quedó mal instalado. Tienen relojes distintos: en Fibra Ejemplo, 365 días y 30 días, los dos contados desde el cierre de la instalación.</p></details><details><summary>Si un contrato cuenta la garantía del equipo desde la entrega del lote y no desde la instalación, ¿qué pasa con una ONT que pasó ocho meses en la bodega?</summary><p>Que ya gastó ocho meses de garantía antes de instalarse: con un plazo de doce meses, en la casa le quedan solo cuatro.</p></details><details><summary>Cuadrillas del Valle instaló una casa y a los 25 días falla la acometida mal fijada. ¿Quién paga la visita y qué paga el cliente?</summary><p>La paga Cuadrillas del Valle, porque es garantía de mano de obra dentro de los 30 días. El cliente no paga nada.</p></details><details><summary>¿Qué cuatro datos usa el FSM para decidir la garantía?</summary><p>La fecha de cierre de la instalación, el serial instalado (que dice qué equipo y de qué fabricante), quién hizo la instalación y el código de causa de la orden nueva.</p></details><details><summary>¿Qué significa NFF en un RMA y por qué conviene probar antes de devolver?</summary><p><i>No Fault Found</i>, sin falla encontrada: el fabricante no encuentra la falla y suele cobrar la prueba. Probar en el taller antes de armar el lote evita esos cargos y devuelve al stock equipos que sirven.</p></details><details><summary>Fallan 30 ONT por mes en garantía y el viaje completo del RMA dura 60 días. ¿Cuántas ONT hay inmovilizadas en promedio?</summary><p>Unas 60 (30 por mes × 2 meses), por la ley de Little.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué dice la ley de protección al consumidor de tu país sobre la garantía mínima de un equipo, y aplica a un equipo entregado en comodato?<small>Pista: busca «garantía legal mínima» junto con el nombre de tu país.</small></li><li>¿Qué son los Incoterms y cuál suele usarse en un envío de RMA al exterior?<small>Pista: busca «Incoterms 2020 DAP EXW».</small></li><li>¿Qué es el MTBF de un equipo y cómo lo usa un fabricante para fijar el plazo de garantía?<small>Pista: busca «MTBF tiempo medio entre fallas garantía».</small></li><li>¿Cómo se calcula una provisión contable de garantías según las normas NIIF?<small>Pista: busca «NIC 37 provisión garantías».</small></li><li>¿Qué es la curva de la bañera en confiabilidad y por qué explica que haya tantas fallas al instalar (DOA)?<small>Pista: busca «curva de la bañera mortalidad infantil».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/ont/12-ciclo-de-vida-de-la-ont.html" target="_blank" rel="noopener">ONT, cap. 12: «La vida de una ONT» <small>lectura</small></a><a class="vid" href="https://docs.pytest.org/en/stable/" target="_blank" rel="noopener">Documentación de pytest (inglés) <small>referencia</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Little%27s_law" target="_blank" rel="noopener">Ley de Little (Wikipedia, inglés) <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">OSS, cap. 9: «La fuerza de trabajo en campo» <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="12-lab-1"]');const q=s=>R.querySelector(s);
+  const CAUSAS=[['EQUIPO-ONT-FALLA','EQUIPO-ONT-FALLA · ONT dañada'],['EQUIPO-ONT-ALIMENTACION','EQUIPO-ONT-ALIMENTACION · fuente de la ONT'],['INST-CONECTOR-SUCIO','INST-CONECTOR-SUCIO · conector sucio o mal armado'],['INST-ACOMETIDA-MAL-FIJADA','INST-ACOMETIDA-MAL-FIJADA · acometida mal fijada'],['INST-WIFI-CONFIG','INST-WIFI-CONFIG · equipo mal ubicado o configurado'],['CASA-LATIGUILLO-DANADO','CASA-LATIGUILLO-DANADO · latiguillo dañado por el cliente'],['CASA-SIN-ENERGIA','CASA-SIN-ENERGIA · equipo sin energía'],['RED-AVERIA-MASIVA','RED-AVERIA-MASIVA · avería masiva (OLT, tarjeta)'],['RED-CORTE-ACOMETIDA','RED-CORTE-ACOMETIDA · acometida cortada en la calle'],['RED-NAP-HUMEDAD','RED-NAP-HUMEDAD · humedad en la caja de manzana'],['SIN-FALLA','SIN-FALLA · sin falla encontrada']];
+  const CASOS=[
+    {t:'Casa 333',s:'conector a los 20 días',quien:'Cuadrillas del Valle',causa:'INST-CONECTOR-SUCIO',d:20},
+    {t:'Casa 433',s:'acometida el día 30',quien:'Jorge',causa:'INST-ACOMETIDA-MAL-FIJADA',d:30},
+    {t:'Barrio vecino',s:'ONT que no enciende',quien:'Marta',causa:'EQUIPO-ONT-FALLA',d:551},
+    {t:'Casa 214 · Carmen',s:'luz roja a los tres meses',quien:'Jorge',causa:'CASA-LATIGUILLO-DANADO',d:92},
+    {t:'Casa 422',s:'fuente quemada a los 8 meses',quien:'Cuadrillas del Valle',causa:'EQUIPO-ONT-ALIMENTACION',d:240},
+    {t:'Casa 407',s:'reclamo a los 20 días',quien:'Cuadrillas del Valle',causa:'SIN-FALLA',d:20}
+  ];
+  q('#f12a-causa').innerHTML=CAUSAS.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('');
+  q('#f12a-casos').innerHTML=CASOS.map((c,i)=>'<button type="button" data-i="'+i+'" aria-pressed="false"><b>'+c.t+'</b>'+c.s+'</button>').join('');
+  let caso=0;
+  function elegir(i){caso=i;const c=CASOS[i];q('#f12a-causa').value=c.causa;q('#f12a-quien').value=c.quien;q('#f12a-d').value=c.d;
+    q('#f12a-casos').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));calc();}
+  q('#f12a-casos').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>elegir(+b.dataset.i)));
+  function decidir(causa,quien,dInst){
+    const fam=causa.split('-')[0];
+    if(fam==='EQUIPO'){if(dInst>=0&&dInst<=365)return{g:'Del equipo',v:'El operador',e:'El fabricante (RMA)',c:'Fabricante, con un RMA',ok:true};return{g:'Ninguna',v:'El operador',e:'El operador',c:'Nadie: lo absorbe el operador',ok:false,por:'la instalación tiene '+dInst+' días (más de 365)'};}
+    if(fam==='INST'){if(dInst>=0&&dInst<=30){const cdv=quien==='Cuadrillas del Valle';return{g:'De mano de obra',v:cdv?'Cuadrillas del Valle':'El operador',e:'—',c:cdv?'Cuadrillas del Valle, en su liquidación':'El operador; cuenta en la calidad de '+quien,ok:true};}return{g:'Ninguna',v:'El operador',e:'—',c:'Nadie: pasaron más de 30 días',ok:false,por:'la instalación se cerró hace '+dInst+' días (más de 30)'};}
+    if(fam==='CASA')return{g:'Ninguna (exclusión)',v:'El operador; el CRM decide si cobra',e:'El CRM decide',c:'Posible cargo al cliente, si el CRM lo decide',ok:false,por:'la causa es de la casa del cliente'};
+    if(fam==='RED')return{g:'Ninguna (exclusión)',v:'El operador',e:'—',c:'Nadie: es la red del operador',ok:false,por:'la falla es de la red, no de la instalación ni del equipo'};
+    return{g:'Ninguna',v:'El operador',e:'—',c:'Nadie; la casa queda en observación',ok:false,por:'no se encontró falla'};
+  }
+  function calc(){
+    const c=CASOS[caso],causa=q('#f12a-causa').value,quien=q('#f12a-quien').value,d=+q('#f12a-d').value;
+    q('#f12a-dv').textContent=d+' días';
+    const r=decidir(causa,quien,d);
+    // línea de tiempo: desde la instalación (día 0) hasta el día 640
+    const T=640, X=t=>40+t/T*570;
+    let h='<line x1="30" y1="120" x2="620" y2="120" style="stroke:var(--line);stroke-width:2"/>';
+    const xf=X(d);h+='<line x1="'+xf+'" y1="28" x2="'+xf+'" y2="128" style="stroke:var(--warm);stroke-width:3"/>';
+    // ventana equipo
+    const fe=365;
+    h+='<rect x="'+X(0)+'" y="36" width="'+(X(fe)-X(0))+'" height="20" rx="4" style="fill:var(--c-red-s);stroke:var(--c-red);fill-opacity:.7"/><text x="'+(X(0)+6)+'" y="50" class="f12a-tb">equipo: 365 días</text>';
+    h+='<rect x="'+X(0)+'" y="66" width="'+(X(30)-X(0))+'" height="20" rx="4" style="fill:var(--c-enl-s);stroke:var(--c-enl);fill-opacity:.7"/><text x="'+(X(30)+6)+'" y="80" class="f12a-tb">mano de obra: 30 días</text>';
+    h+='<text x="'+X(365)+'" y="146" class="f12a-tx" text-anchor="middle">día 365</text>';
+    h+='<line x1="'+X(0)+'" y1="106" x2="'+X(0)+'" y2="134" style="stroke:var(--ink);stroke-width:3"/><text x="'+X(0)+'" y="162" class="f12a-tx">instalación (día 0)</text>';
+    h+='<circle cx="'+xf+'" cy="120" r="7" style="fill:var(--warm)"/><text x="'+Math.min(xf+8,560)+'" y="104" class="f12a-tb" style="fill:var(--warm)">falla: día '+d+'</text>';
+    h+='<text x="30" y="18" class="f12a-tx">'+c.t+' · instalada por '+quien+'</text>';
+    q('#f12a-svg').innerHTML=h;
+    q('#f12a-dec').innerHTML=[['Garantía',r.g],['La visita la paga',r.v],['El equipo lo repone',r.e],['Se carga a',r.c]].map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
+    let o='<span class="'+(r.ok?'ok':'warn')+'">'+(r.ok?'Orden de garantía: prioridad alta y costo cero para el cliente.':'No es garantía: '+r.por+'.')+'</span>';
+    if(causa.startsWith('EQUIPO')&&d>365)o+='<span>El fabricante cubre 365 días desde la instalación: esta ONT ya los pasó.</span>';
+    if(causa.startsWith('INST')&&(d===30||d===31))o+='<span>El día '+d+' es el caso límite: el contrato dice que el día 30 todavía está cubierto.</span>';
+    if(causa.startsWith('CASA'))o+='<span>El cliente no paga por la garantía, pero aquí no hay garantía: el daño es suyo. Cobrar o no lo decide el CRM.</span>';
+    if(causa==='SIN-FALLA')o+='<span>Nadie paga un cargo, pero una casa con «sin falla encontrada» a los pocos días de instalar es candidata a volver: el capítulo 13 la sigue.</span>';
+    if(causa.startsWith('INST')&&d<=30&&quien==='Cuadrillas del Valle')o+='<span>El contratista recibe el aviso y puede disputar el cargo con las fotos de la reparación.</span>';
+    q('#f12a-out').innerHTML=o;
+  }
+  ['#f12a-causa','#f12a-quien'].forEach(s=>q(s).addEventListener('change',calc));q('#f12a-d').addEventListener('input',calc);
+  elegir(0);
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="12-lab-2"]');const q=s=>R.querySelector(s);
+  const f=(x,d)=>{const t=(+x).toFixed(d||0).split('.');t[0]=t[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return t.join(',');};
+  function calc(){
+    const n=+q('#f12b-n').value,l=+q('#f12b-l').value,fab=+q('#f12b-f').value,adv=q('#f12b-a').checked,taller=q('#f12b-t').checked;
+    let s=+q('#f12b-s').value/100;
+    q('#f12b-nv').textContent=n;q('#f12b-lv').textContent=l+' días';q('#f12b-fv').textContent=fab;q('#f12b-sv').textContent=Math.round(s*100)+' %';
+    const sEf=taller?s:Math.min(2*s,0.8);
+    const T=[['Camioneta',5,'var(--c-fis)'],['Taller',taller?3:0,'var(--c-tra)'],['Espera del lote',l/2,'var(--muted)'],['Ida',7,'var(--c-red)'],['Fabricante',adv?0:fab,'var(--c-apl)'],['Vuelta',7,'var(--c-red)']];
+    const total=T.reduce((a,x)=>a+x[1],0);
+    const esc=500/150;
+    let h='<text x="20" y="20" class="f12b-tm">días desde que se retira de la casa hasta que el reemplazo llega a la bodega</text>';
+    let x=20;
+    T.forEach((t,i)=>{if(t[1]<=0)return;const w=t[1]*esc;h+='<rect x="'+x+'" y="34" width="'+w+'" height="34" rx="3" style="fill:'+t[2]+';opacity:.85"><title>'+t[0]+': '+f(t[1],1)+' días</title></rect>';
+      if(w>30)h+='<text x="'+(x+w/2)+'" y="56" text-anchor="middle" class="f12b-tx" style="fill:var(--card)">'+f(t[1])+'</text>';
+      x+=w;});
+    h+='<text x="'+(x+8)+'" y="56" class="f12b-tx">'+f(total)+' días</text>';
+    // inmovilizado
+    const inm=n*total/30;
+    const maxInm=60*(5+3+30+7+90+7)/30;
+    const wI=Math.max(4,inm/maxInm*560);
+    h+='<text x="20" y="120" class="f12b-tm">ONT inmovilizadas en todo momento (ley de Little: '+n+' por mes × '+f(total)+' días)</text>';
+    h+='<rect x="20" y="130" width="560" height="26" rx="4" style="fill:var(--paper);stroke:var(--line)"/><rect x="20" y="130" width="'+wI+'" height="26" rx="4" style="fill:var(--warm)"/>';
+    h+='<text x="'+(wI>90?20+wI-8:24+wI)+'" y="148" text-anchor="'+(wI>90?'end':'start')+'" class="f12b-tx" style="fill:'+(wI>90?'var(--card)':'var(--ink)')+'">'+f(inm)+' ONT</text>';
+    q('#f12b-svg').innerHTML=h;
+    q('#f12b-ley').innerHTML=T.filter(t=>t[1]>0).map(t=>'<span><i style="background:'+t[2]+'"></i>'+t[0]+'<b>'+f(t[1],t[1]%1?1:0)+' d</b></span>').join('');
+    const nff=n*sEf, costoNff=nff*6, valor=inm*40;
+    let o='<span class="big">Viaje de '+f(total)+' días · '+f(inm)+' ONT inmovilizadas · US$ '+f(valor)+' comprados de más</span>';
+    o+='<span>Cada mes vuelven unas '+f(nff,1)+' ONT sin falla encontrada (US$ '+f(costoNff)+' en pruebas que cobra el fabricante).</span>';
+    if(!taller)o+='<span>Sin la prueba del taller, al fabricante le llegan equipos que funcionan: el doble de «sin falla encontrada» y su cargo.</span>';
+    if(adv)o+='<span>Con reemplazo anticipado, los '+fab+' días del fabricante salen del viaje: el operador recibe la ONT nueva sin esperar la prueba.</span>';
+    else if(fab>=45)o+='<span>El tramo más largo es el del fabricante ('+fab+' días). Es el que se negocia en el contrato o se evita con reemplazo anticipado.</span>';
+    if(l>=30)o+='<span>Esperar un lote de '+l+' días suma en promedio '+f(l/2)+' días por ONT. Armarlo cada quince días ahorra '+f(Math.max(0,l/2-7.5))+' días sin cambiar nada más.</span>';
+    q('#f12b-out').innerHTML=o;
+  }
+  ['#f12b-n','#f12b-l','#f12b-f','#f12b-s'].forEach(s=>q(s).addEventListener('input',calc));
+  ['#f12b-a','#f12b-t'].forEach(s=>q(s).addEventListener('change',calc));
+  calc();
+})();
+</script>
+</body>
+</html>

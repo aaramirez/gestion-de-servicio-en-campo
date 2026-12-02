@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventario en campo · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="inventario-en-campo">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 18</span><h1>El inventario en campo: la camioneta, los seriales y lo que vuelve</h1><p class="lede">Cada técnico maneja una pequeña bodega con ruedas. Este capítulo sigue a la ONT y al metro de cable desde la carga de la mañana hasta la casa del cliente, y a la ONT retirada de vuelta, para que cada serial tenga siempre un lugar conocido.</p></header>
+<section><div class="prose"><p>Último viernes del mes, seis de la tarde, en la bodega de la central Norte de Fibra Ejemplo. Jorge estaciona la camioneta, abre las puertas de atrás y vacía los estantes sobre una mesa larga. Leonor, la supervisora de campo, tiene en la mano una tableta con la lista de lo que el sistema dice que Jorge debería tener: seis ONT con sus números de serie, 214 metros de cable de acometida, 31 conectores, nueve rosetas.</p><p>Leonor escanea las cajas una por una. Cinco ONT coinciden. La sexta no: el sistema espera la <code>EJMP0002E531</code> y en la mesa hay una <code>EJMP0002E351</code>. Las dos series se parecen tanto que Jorge tarda un momento en ver la diferencia. Es la casa 231 otra vez: la orden de instalación llegó con la serie <code>E351</code>, Jorge instaló la <code>E531</code> que tenía a mano y la app aceptó la serie de la orden. La oficina de altas corrigió la OLT esa misma mañana, como cuenta el curso de ONT, pero nadie corrigió el movimiento de stock. Durante tres semanas, el sistema creyó que la <code>E531</code> paseaba en la camioneta y que la <code>E351</code> estaba colgada en una pared.</p><p>Este capítulo cuenta cómo un FSM lleva el inventario que viaja con los técnicos: qué hay en cada camioneta, qué se descuenta en cada orden, qué vuelve de las casas y cómo se encuentra el serial que nadie sabe dónde está.</p></div></section>
+<section><h2>El maletín del médico a domicilio</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un médico que hace visitas a domicilio. Sale de la clínica con un maletín: jeringas, vendas, un par de medicamentos con número de lote. En cada casa usa algo y lo anota en la ficha del paciente: «vacuna lote 4471, una dosis». Al volver, repone lo que gastó para que el maletín esté completo mañana. Y si un día se lleva de vuelta un frasco que el paciente no usó, también lo anota, porque un medicamento con lote no puede desaparecer sin que nadie sepa dónde fue.</p></div><div class="prose"><p>La camioneta del técnico es ese maletín. Jorge sale cada mañana con equipos y materiales, usa una parte en cada casa, recupera equipos viejos y repone al final del día o de la semana. El <b>inventario en campo</b> (<i>field inventory</i>) es el registro de todo eso: qué lleva cada técnico, qué deja en cada orden y qué trae de vuelta.</p><p>La analogía tiene un límite útil. El médico no decide cuánto cuesta la vacuna ni la compra: eso lo hace la farmacia de la clínica. Con el técnico pasa lo mismo: el FSM sabe dónde está cada cosa y quién la usó; cuánto vale y a quién se le compró lo sabe otro sistema, el ERP, como se verá más adelante.</p></div></section>
+<section><h2>La camioneta como bodega</h2><div class="prose"><p>Para el sistema, una camioneta es una <b>ubicación</b> (<i>location</i>) más del inventario, igual que la bodega central. Se llama <b>bodega móvil</b> o <b>stock de camioneta</b> (<i>van stock</i>, <i>truck stock</i>). Cada técnico tiene la suya, y todo lo que entra o sale de ella queda registrado con un <b>movimiento</b> (<i>stock movement</i>): de dónde salió, a dónde fue, cuánto, cuándo y con qué documento.</p><p>En Fibra Ejemplo hay cuatro tipos de ubicación:</p><ul><li><b>La bodega central</b> de la central Norte, donde llega lo que compra el operador.</li><li><b>La bodega del contratista.</b> Cuadrillas del Valle, la empresa que pone dos cuadrillas en Las Acacias, recibe equipos de Fibra Ejemplo en <b>consignación</b> (<i>consignment</i>): los guarda y los instala, pero siguen siendo del operador hasta que quedan en una casa. Por eso el sistema los sigue igual que a los de las camionetas propias.</li><li><b>Las camionetas</b>, una por técnico o por cuadrilla: la de cada técnico propio (Jorge, Marta, Raúl y los demás) y las de las dos cuadrillas de Cuadrillas del Valle.</li><li><b>Las casas de los clientes.</b> Una ONT instalada en la casa 214 está «en la ubicación casa 214», con el número de servicio de Carmen.</li></ul><p>A esas cuatro se suman dos ubicaciones de paso, que son las que más se olvidan: <b>por devolver</b> (el equipo retirado que todavía viaja en la camioneta de Raúl) y <b>en taller o con el fabricante</b> (el que se prueba, se reacondiciona o vuelve en garantía).</p></div><figure class="fig fig-esquema" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:760px" role="img" aria-label="Dónde puede estar un serial: siete ubicaciones. Camino de ida: bodega central, bodega del contratista en consignación, camioneta del técnico y casa del cliente, movidos por la guía de carga, la entrega firmada y el cierre de la orden. Camino de vuelta: la orden de retiro deja el equipo como por devolver en la camioneta; la entrega en bodega lo pasa al taller; del taller sale reacondicionado de vuelta al stock, al fabricante en garantía con un RMA o al descarte. Regla: un serial está en una sola ubicación a la vez.">
+  <defs>
+    <marker id="f91-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f91-fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-fis)"/></marker>
+  </defs>
+  <text x="20" y="24" class="t t-b t-m" style="font-size:12px;letter-spacing:.08em">IDA</text>
+  
+  <rect x="40" y="40" width="190" height="72" rx="10" class="d-oper"/>
+  <text x="135" y="68" text-anchor="middle" class="t t-b">Bodega central</text>
+  <text x="135" y="90" text-anchor="middle" class="t t-m" style="font-size:12px">central Norte</text>
+  <rect x="270" y="40" width="190" height="72" rx="10" class="d-oper"/>
+  <text x="365" y="68" text-anchor="middle" class="t t-b">Bodega del contratista</text>
+  <text x="365" y="90" text-anchor="middle" class="t t-m" style="font-size:12px">en consignación</text>
+  <rect x="500" y="40" width="190" height="72" rx="10" class="d-oper"/>
+  <text x="595" y="68" text-anchor="middle" class="t t-b">Camioneta</text>
+  <text x="595" y="90" text-anchor="middle" class="t t-m" style="font-size:12px">una por técnico o cuadrilla</text>
+  <rect x="730" y="40" width="200" height="72" rx="10" class="d-casa"/>
+  <text x="830" y="68" text-anchor="middle" class="t t-b">Casa del cliente</text>
+  <text x="830" y="90" text-anchor="middle" class="t t-m" style="font-size:12px">instalada, con su servicio</text>
+
+  <line x1="230" y1="76" x2="268" y2="76" class="ln" style="stroke-width:2" marker-end="url(#f91-fl)"/>
+  <line x1="460" y1="76" x2="498" y2="76" class="ln" style="stroke-width:2" marker-end="url(#f91-fl)"/>
+  <line x1="690" y1="76" x2="728" y2="76" class="ln" style="stroke-width:2" marker-end="url(#f91-fl)"/>
+  <path d="M135 112 V140 H595 V114" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#f91-fl)"/>
+  <text x="365" y="160" text-anchor="middle" class="t" style="font-size:12px">guía de carga (técnicos propios)</text>
+  <text x="249" y="30" text-anchor="middle" class="t" style="font-size:12px">entrega</text>
+  <text x="479" y="30" text-anchor="middle" class="t" style="font-size:12px">entrega firmada</text>
+  <text x="709" y="30" text-anchor="middle" class="t t-b" style="font-size:12px">cierre de la orden</text>
+
+  <text x="20" y="214" class="t t-b t-m" style="font-size:12px;letter-spacing:.08em">VUELTA</text>
+  
+  <rect x="730" y="230" width="200" height="72" rx="10" class="c-fis"/>
+  <text x="830" y="258" text-anchor="middle" class="t t-b">Por devolver</text>
+  <text x="830" y="280" text-anchor="middle" class="t" style="font-size:12px">en la camioneta, máx. 7 días</text>
+  <path d="M830 112 V228" class="ln s-fis" style="stroke-width:2" marker-end="url(#f91-fw)"/>
+  <text x="840" y="176" class="t t-b" style="font-size:12px">orden de retiro</text>
+
+  <rect x="500" y="230" width="190" height="72" rx="10" class="d-oper"/>
+  <text x="595" y="258" text-anchor="middle" class="t t-b">Taller</text>
+  <text x="595" y="280" text-anchor="middle" class="t t-m" style="font-size:12px">borrado, pruebas, clase</text>
+  <line x1="730" y1="266" x2="692" y2="266" class="ln" style="stroke-width:2" marker-end="url(#f91-fl)"/>
+  <text x="711" y="222" text-anchor="middle" class="t" style="font-size:12px">entrega en bodega</text>
+
+  <rect x="270" y="230" width="190" height="72" rx="10" class="d-oper"/>
+  <text x="365" y="258" text-anchor="middle" class="t t-b">Reacondicionada</text>
+  <text x="365" y="280" text-anchor="middle" class="t t-m" style="font-size:12px">vuelve al stock</text>
+  <line x1="500" y1="266" x2="462" y2="266" class="ln" style="stroke-width:2" marker-end="url(#f91-fl)"/>
+  <path d="M270 266 H135 V114" class="ln" style="stroke-width:2" marker-end="url(#f91-fl)"/>
+
+  <rect x="500" y="370" width="190" height="64" rx="10" class="caja"/>
+  <text x="595" y="396" text-anchor="middle" class="t t-b">Fabricante</text>
+  <text x="595" y="418" text-anchor="middle" class="t t-m" style="font-size:12px">garantía, con un RMA</text>
+  <line x1="595" y1="302" x2="595" y2="368" class="ln" style="stroke-width:2" marker-end="url(#f91-fl)"/>
+  <rect x="730" y="370" width="200" height="64" rx="10" class="caja"/>
+  <text x="830" y="396" text-anchor="middle" class="t t-b">Descarte</text>
+  <text x="830" y="418" text-anchor="middle" class="t t-m" style="font-size:12px">reciclaje electrónico</text>
+  <path d="M650 302 L760 368" class="ln" style="stroke-width:2" marker-end="url(#f91-fl)"/>
+
+  <rect x="40" y="350" width="400" height="84" rx="10" class="caja" style="stroke-dasharray:5 4"/>
+  <text x="60" y="378" class="t t-b">La regla</text>
+  <text x="60" y="400" class="t">En cada momento, un serial está en una</text>
+  <text x="60" y="420" class="t">sola ubicación, y cada cambio tiene su documento.</text>
+</svg></div><figcaption><b>Dónde puede estar un serial.</b> Siete ubicaciones unidas por flechas, cada una con el documento que mueve el equipo de una a otra. De izquierda a derecha, el camino de ida: bodega central, bodega del contratista (en consignación), camioneta del técnico y casa del cliente, con la guía de carga y el cierre de la orden como documentos. Abajo, el camino de vuelta: la orden de retiro lleva el equipo a «por devolver» en la camioneta, la entrega en bodega lo pasa al taller, y del taller salen tres flechas: reacondicionado de vuelta a la bodega, garantía hacia el fabricante (RMA) y descarte. En el centro, la regla del capítulo: en cada momento, un serial está en una sola ubicación.</figcaption></figure><div class="prose"><p>Que la camioneta sea una ubicación tiene una consecuencia práctica: <b>el despacho puede mirar el stock antes de asignar.</b> Si mañana Jorge tiene cinco instalaciones y solo lleva tres ONT, el sistema lo avisa hoy, no cuando Jorge está frente a la cuarta casa. Muchos FSM del mercado, como Salesforce Field Service o Dynamics 365 Field Service, tratan el vehículo como un almacén más y cruzan su stock con los materiales previstos de cada orden; en el código abierto, el módulo de servicio en campo de la OCA para Odoo apoya el stock en el módulo de inventario de Odoo, con una ubicación por vehículo.</p><h3>Por técnico y por contratista</h3><p>El stock se puede asignar a una persona o a una cuadrilla. Fibra Ejemplo asigna cada camioneta propia a un técnico con nombre, porque así sabe a quién preguntar cuando falta algo. Con el contratista es distinto: Cuadrillas del Valle tiene un responsable de bodega que firma la recepción de los equipos, y el operador le exige un registro por cuadrilla. El contrato dice que lo que falte en un conteo se le descuenta al contratista al precio de reposición; el capítulo <a href="14-causa-raiz-y-contratistas.html">Causa raíz y contratistas</a> muestra cómo entra eso en la liquidación mensual.</p></div></section>
+<section><h2>Equipos con serial y materiales a granel</h2><div class="prose"><p>No todo lo que lleva la camioneta se sigue igual. Hay dos clases, y la diferencia ordena todo el resto del capítulo.</p><p>Los <b>equipos serializados</b> (<i>serialized items</i>) tienen un <b>número de serie</b> (<i>serial number</i>) único y se siguen uno por uno. La ONT es el caso principal: además de costar dinero, la red la reconoce por su serie, como explica el curso de <a href="https://aaramirez.github.io/ont/temario.html" target="_blank" rel="noopener">ONT</a>. También son serializados el router o el punto de malla Wi-Fi, el decodificador de TV y el adaptador de voz. De cada uno se sabe exactamente dónde está.</p><p>Los <b>materiales a granel</b> (<i>bulk materials</i>, también <i>non-serialized</i>) se cuentan por cantidad: metros de cable de acometida, conectores, rosetas, latiguillos, grapas, cinta. De ellos se sabe cuántos hay en cada ubicación, no cuál es cuál. Nadie pregunta dónde está el conector número 4.812.</p><div class="tbl"><table><thead><tr><th></th><th>Equipos serializados</th><th>Materiales a granel</th></tr></thead><tbody><tr><td>Ejemplos</td><td>ONT, router de malla, decodificador</td><td>Cable de acometida, conectores, rosetas, grapas</td></tr><tr><td>Se cuentan</td><td>Uno por uno, por serie</td><td>Por cantidad: metros, unidades, rollos</td></tr><tr><td>Se registra en la orden</td><td>El serial instalado y el retirado</td><td>La cantidad consumida</td></tr><tr><td>Se lee con</td><td>Escáner de código de barras o QR</td><td>Lo declara el técnico, a veces con un tope</td></tr><tr><td>Qué duele perder</td><td>Cada unidad (vale decenas de dólares y la red la conoce)</td><td>El total del mes</td></tr><tr><td>Diferencia típica</td><td>El serial cruzado o desconocido</td><td>El consumo inflado o no declarado</td></tr></tbody></table></div><p>Entre los dos hay una zona gris: los <b>materiales con lote</b> (<i>lot-controlled</i>), como un rollo de fibra cuyo fabricante tiene un número de lote. No se siguen por unidad, pero si un lote sale defectuoso hay que saber a qué casas fue. Fibra Ejemplo, como muchos operadores, solo sigue por lote el cable de acometida.</p><p>Cada material tiene además una <b>unidad de medida</b> (<i>unit of measure</i>). Parece un detalle hasta que el cable se compra en bobinas de 1.000 metros, se carga en la camioneta en rollos de 300 y se consume en metros. Si el sistema confunde las unidades, el conteo del mes da diferencias que no son pérdidas sino aritmética.</p></div></section>
+<section><h2>Consumo en la orden: lo que deja cada visita</h2><div class="prose"><p>El momento en que el inventario se mueve es el <b>cierre de la orden</b> (capítulo <a href="10-cierre-y-codigos.html">Cierre y códigos</a>). Al cerrar, el técnico registra en la app tres tipos de dato de inventario:</p><ol class="steps"><li><span><b>El serial instalado</b>: la ONT que quedó en la casa. Se lee con la cámara del teléfono, desde el código de barras de la etiqueta, como se vio en <a href="08-medir-y-activar.html">Medir y activar</a>.</span></li><li><span><b>El serial retirado</b>, si lo hay: la ONT vieja de una reparación con cambio de equipo, o la de un retiro.</span></li><li><span><b>Los materiales consumidos</b>: 85 metros de acometida, dos conectores, una roseta, veinte grapas.</span></li></ol><p>Con esos datos, el FSM genera los movimientos: la ONT pasa de «camioneta de Jorge» a «casa 214», la retirada pasa de «casa 214» a «por devolver en la camioneta de Jorge», y los 85 metros se restan del stock de la camioneta. Después avisa al resto: el inventario de red del OSS necesita saber qué serie quedó conectada a qué puerto, y el ERP necesita saber qué se consumió para valorizarlo.</p></div><figure class="fig fig-flujo" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 520" style="min-width:760px" role="img" aria-label="Flujo del cierre de una instalación que mueve el inventario. Uno: la app manda el cierre con el serial escaneado, los metros y los materiales. Dos: el FSM comprueba que el serial esté en la camioneta del técnico y, si no está, rechaza el cierre. Tres: el FSM registra los movimientos de la camioneta a la casa y descuenta el material. Cuatro: el FSM publica el evento de cierre y el inventario de red del OSS anota la serie en el puerto de la caja. Cinco: al final del día el FSM manda al ERP el consumo agrupado por técnico y material.">
+  <defs>
+    <marker id="f92-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f92-fs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--d-sis)"/></marker>
+    <marker id="f92-fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--warm)"/></marker>
+  </defs>
+  <rect x="20" y="14" width="160" height="54" rx="10" class="d-casa"/><text x="100" y="38" text-anchor="middle" class="t t-b">App del técnico</text><text x="100" y="56" text-anchor="middle" class="t t-m" style="font-size:12px">Jorge, casa 214</text>
+  <rect x="240" y="14" width="160" height="54" rx="10" class="c-apl"/><text x="320" y="38" text-anchor="middle" class="t t-b">FSM</text><text x="320" y="56" text-anchor="middle" class="t" style="font-size:12px">órdenes y stock</text>
+  <rect x="460" y="14" width="160" height="54" rx="10" class="d-sis"/><text x="540" y="38" text-anchor="middle" class="t t-b">Inventario de red</text><text x="540" y="56" text-anchor="middle" class="t" style="font-size:12px">en el OSS</text>
+  <rect x="680" y="14" width="120" height="54" rx="10" class="d-sis"/><text x="740" y="38" text-anchor="middle" class="t t-b">ERP</text><text x="740" y="56" text-anchor="middle" class="t" style="font-size:12px">costo y compras</text>
+  <line x1="100" y1="68" x2="100" y2="490" class="vida"/>
+  <line x1="320" y1="68" x2="320" y2="490" class="vida"/>
+  <line x1="540" y1="68" x2="540" y2="490" class="vida"/>
+  <line x1="740" y1="68" x2="740" y2="490" class="vida"/>
+
+  
+  <line x1="100" y1="112" x2="318" y2="112" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f92-fa)"/>
+  <text x="108" y="102" class="t" style="font-size:12px">① cierre: EJMP0002D214, 85 m,</text>
+  <text x="108" y="130" class="t t-m" style="font-size:12px">2 conectores, 1 roseta</text>
+  
+  <rect x="300" y="152" width="40" height="64" rx="4" class="c-apl"/>
+  <text x="352" y="172" class="t t-b" style="font-size:12px">② ¿el serial está en la</text>
+  <text x="352" y="190" class="t t-b" style="font-size:12px">camioneta de Jorge?</text>
+  <line x1="300" y1="206" x2="102" y2="206" class="ln ln-d" style="stroke:var(--warm);stroke-width:2" marker-end="url(#f92-fw)"/>
+  <text x="108" y="226" class="t" style="font-size:12px;fill:var(--warm)">si no: rechazo, se corrige en la casa</text>
+  
+  <rect x="300" y="250" width="40" height="60" rx="4" class="c-apl"/>
+  <text x="352" y="270" class="t" style="font-size:12px">③ movimientos: camioneta → casa 214;</text>
+  <text x="352" y="288" class="t" style="font-size:12px">−85 m, −2 conectores, −1 roseta</text>
+  
+  <line x1="320" y1="350" x2="538" y2="350" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f92-fa)"/>
+  <text x="328" y="340" class="t" style="font-size:12px">④ evento «orden cerrada»</text>
+  <text x="548" y="346" class="t" style="font-size:12px">serie en el puerto 6</text>
+  <text x="548" y="364" class="t" style="font-size:12px">de la NAP-ACA-14</text>
+  
+  <line x1="320" y1="430" x2="738" y2="430" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#f92-fa)"/>
+  <text x="328" y="420" class="t" style="font-size:12px">⑤ al final del día: consumo por técnico y por material</text>
+  <text x="560" y="450" class="t t-m" style="font-size:12px">el ERP lo valoriza</text>
+
+  
+  <g>
+    <path d="M830 96v120" class="ln s-apl" style="stroke-width:3"/><text x="842" y="140" class="t t-b k-apl" style="font-size:12px">DÓNDE ESTÁ</text><text x="842" y="158" class="t t-m" style="font-size:12px">FSM: ubicación</text><text x="842" y="174" class="t t-m" style="font-size:12px">y quién la movió</text>
+    <path d="M830 330v50" class="ln s-sis" style="stroke:var(--d-sis);stroke-width:3"/><text x="842" y="346" class="t t-b k-sis" style="font-size:12px">QUÉ ESTÁ</text><text x="842" y="362" class="t t-b k-sis" style="font-size:12px">CONECTADO</text><text x="842" y="378" class="t t-m" style="font-size:12px">OSS</text>
+    <path d="M830 410v50" class="ln" style="stroke:var(--d-sis);stroke-width:3"/><text x="842" y="428" class="t t-b k-sis" style="font-size:12px">CUÁNTO VALE</text><text x="842" y="446" class="t t-m" style="font-size:12px">ERP</text>
+  </g>
+  <text x="440" y="510" text-anchor="middle" class="t t-m" style="font-size:12px">Las flechas punteadas no son inmediatas: el rechazo vuelve a la app y el consumo viaja en lote.</text>
+</svg></div><figcaption><b>El cierre de una instalación mueve el inventario.</b> Cuatro participantes de izquierda a derecha: la app del técnico, el FSM, el inventario de red del OSS y el ERP; el tiempo corre hacia abajo. ① La app manda el cierre con el serial escaneado, los metros y los materiales. ② El FSM comprueba que ese serial esté en la camioneta de Jorge; si no está, rechaza el cierre y la app lo muestra. ③ El FSM registra los movimientos: la ONT pasa de la camioneta a la casa y el material se descuenta. ④ El FSM publica el evento de cierre y el OSS anota la serie en el puerto de la caja. ⑤ Al final del día, el FSM manda al ERP el consumo agrupado por técnico y por material. A la derecha, qué responde cada paso: «dónde está» (FSM), «qué está conectado» (OSS) y «cuánto vale» (ERP).</figcaption></figure><div class="prose"><p>La validación del paso ② atrapa la mayoría de los seriales mal tecleados. <b>Si el serial que se instala no está en la camioneta del técnico, algo anda mal</b>: o se tecleó mal, o el equipo vino de otra camioneta sin registrar el traspaso, o es un equipo que nadie cargó. En los tres casos conviene saberlo en la casa, con el técnico ahí, y no un mes después en la mesa de la bodega.</p><p>En la casa 231, sin embargo, no habría bastado: las dos ONT, la <code>E351</code> y la <code>E531</code>, viajaban en la camioneta de Jorge, así que la serie equivocada también «estaba en la camioneta». Para ese caso hace falta la segunda validación, comparar con lo que ve la OLT en el puerto, que cuenta el curso de OSS (<a href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">Fuerza de campo</a>). Juntas, cierran casi todas las puertas al serial cruzado.</p><p>Con los materiales a granel la validación es más blanda, porque no hay un serial que comparar. Lo habitual es poner <b>topes por tipo de orden</b>: una instalación en Las Acacias usa entre 40 y 200 metros de acometida (la casa más lejana de su caja tiene unos 200 metros de acometida), así que un cierre con 450 metros pide una justificación. El tope no prueba nada, pero hace visible lo raro.</p><p>Ahora hazlo tú. La camioneta de Jorge tiene seis ONT y material para la semana. Cierra cinco órdenes y mira cómo cambia su stock.</p></div><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La camioneta de un técnico</h3></div><p class="hint">Cierra las cinco órdenes del día de Jorge, una por una. Para cada una, elige cómo registra el técnico el cierre: bien, olvidando el serial, con dos dígitos invertidos o sin declarar los metros. Mira cómo cambia el stock que cree el sistema y el que de verdad hay en la camioneta, y dónde aparece cada diferencia cuando se hace el conteo.</p><style>
+[id="09-lab-1"] .f9a-ords{display:grid;gap:8px}
+[id="09-lab-1"] .f9a-ord{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
+[id="09-lab-1"] .f9a-ord.hecha{border-color:var(--good);background:var(--good-soft)}
+[id="09-lab-1"] .f9a-ord.rech{border-color:var(--warm);background:var(--warm-soft)}
+[id="09-lab-1"] .f9a-ord b{font-family:var(--f-display);font-size:.9rem}
+[id="09-lab-1"] .f9a-ord small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}
+[id="09-lab-1"] .f9a-ord select{width:100%}
+[id="09-lab-1"] .f9a-est{font:600 .78rem var(--f-display);color:var(--muted)}
+@media (max-width:620px){[id="09-lab-1"] .f9a-ord{grid-template-columns:minmax(0,1fr)}}
+[id="09-lab-1"] .f9a-val{display:flex;gap:8px;align-items:center;font:500 .88rem var(--f-display)}
+[id="09-lab-1"] table{font-size:.85rem}
+[id="09-lab-1"] td.f9a-ser{font-family:var(--f-mono);font-size:.8rem;overflow-wrap:anywhere}
+[id="09-lab-1"] .f9a-falt{color:var(--warm);font-weight:700}
+[id="09-lab-1"] .f9a-sob{color:var(--c-red);font-weight:700}
+[id="09-lab-1"] .f9a-cru{color:var(--c-apl);font-weight:700}
+[id="09-lab-1"] .f9a-okk{color:var(--good)}
+</style>
+<label class="f9a-val"><input type="checkbox" id="f9a-valida"> La app valida que el serial esté en la camioneta y no deja cerrar sin serial</label>
+<div class="f9a-ords" id="f9a-ords"></div>
+<div class="btns"><button type="button" class="primary" id="f9a-todas">Cerrar las que faltan</button><button type="button" id="f9a-reset">Empezar el día de nuevo</button></div>
+<div class="tbl"><table id="f9a-tabla" aria-label="Stock de la camioneta de Jorge: lo que cree el sistema, lo que hay y la diferencia"></table></div>
+<div class="readout texto" id="f9a-out" aria-live="polite"></div>
+<p class="hint">Las series que empiezan por EJMP0009 y las órdenes OT-612xx son de ejemplo. La camioneta sale con seis ONT, 400 m de acometida, 30 conectores y 8 rosetas.</p></div><div class="prose"><p>Fíjate en una cosa del laboratorio: un error de registro nunca desaparece. Se muda. El serial instalado que nadie registró aparece como un faltante en la camioneta (el sistema cree que la ONT sigue ahí); el retirado sin registrar, como un sobrante; el serial cruzado aparece como dos diferencias que se espejan, un faltante y un sobrante; los metros no declarados aparecen como un faltante de cable que nadie puede explicar. El conteo no dice qué pasó, pero dice dónde buscar.</p></div></section>
+<section><h2>Retiro y recuperación: lo que vuelve</h2><div class="prose"><p>El inventario en campo no termina cuando la ONT llega a la casa. Algún día vuelve: porque se dañó y se cambia, porque el cliente se da de baja o porque se muda (como Carmen, que un año después se muda a Los Pinos). Esa vuelta empieza con una <b>orden de retiro</b> (<i>pickup order</i>, <i>equipment recovery</i>), la orden que el cliente no pidió: el operador manda a alguien a buscar lo que es suyo. En Fibra Ejemplo, los retiros los hace Raúl, que solo atiende reparaciones y retiros.</p><p>Al retirar, Raúl registra en la app tres cosas:</p><ul><li><b>El serial retirado</b>, escaneado. Si la etiqueta está borrada, la app ofrece leer la serie desde la OLT, porque la última vez que la ONT se conectó dejó su serie registrada en el puerto.</li><li><b>El estado aparente</b>: «completa con su fuente», «sin fuente», «golpeada», «no entregada». Raúl no prueba el equipo; solo dice lo que ve.</li><li><b>Los accesorios</b>: la fuente de alimentación, el latiguillo, el decodificador si había TV.</li></ul><p>La ONT retirada pasa a la ubicación <b>por devolver</b> de la camioneta de Raúl. Ahí empieza un plazo: Fibra Ejemplo pide que todo equipo retirado llegue a la bodega en siete días. En la bodega se recibe con su serial, y la ubicación cambia a <b>en taller</b>, donde se borra, se prueba y se clasifica: vuelve al stock como <b>reacondicionada</b> (<i>refurbished</i>), va al fabricante por <b>garantía</b> o se <b>descarta</b>. Lo que pasa dentro del taller lo cuenta el curso de ONT en <a href="https://aaramirez.github.io/ont/12-ciclo-de-vida-de-la-ont.html" target="_blank" rel="noopener">La vida de una ONT</a>; la garantía y el reclamo al fabricante son el tema del capítulo <a href="12-garantias-y-rma.html">Garantías y RMA</a>.</p><p>¿Por qué tanto cuidado con un equipo viejo? Por tres razones. Una ONT reacondicionada cuesta una fracción de una nueva. Un equipo que no vuelve sigue figurando a nombre del cliente que se fue y, si nadie lo cierra, el inventario de la red termina lleno de fantasmas. Y una ONT perdida con su serie todavía autorizada en la OLT es un riesgo: alguien podría conectarla en otra casa. Por eso, en cuanto se registra el retiro, el FSM avisa al OSS para que la serie se desautorice.</p><p>No todos los retiros terminan con el equipo en la mano. El cliente no está, no lo encuentra o se niega a entregarlo. Cada intento fallido es una visita pagada sin nada a cambio, y llega un punto en que conviene dejar de ir: muchos operadores pasan a pedir la devolución en una tienda o en un punto de entrega, y cobran un cargo por equipo no devuelto, que decide y comunica el CRM (<a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">Sistemas CRM</a>).</p><p>Sigue cien ONT de bajas de Las Acacias y mira cuántas vuelven de verdad.</p></div><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Recuperación de equipos</h3></div><p class="hint">Cien clientes de Las Acacias se dieron de baja. Mueve cuántas visitas de retiro se intentan, la tasa de ausencia, cuántos clientes entregan el equipo, cuántos días tarda el técnico en devolverlo a la bodega y cuántas ONT pasan las pruebas del taller. Mira cuántas vuelven al stock, cuántas van al fabricante, cuántas se pierden y cuánto vale lo que se pierde.</p><style>
+[id="09-lab-2"] svg{width:100%;max-width:330px;height:auto;display:block;margin:0 auto}
+[id="09-lab-2"] .f9b-ley{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:4px 14px;font:500 .84rem var(--f-display)}
+[id="09-lab-2"] .f9b-ley span{display:flex;align-items:center;gap:8px}
+[id="09-lab-2"] .f9b-ley i{width:12px;height:12px;border-radius:3px;flex:none}
+[id="09-lab-2"] .f9b-ley b{margin-left:auto;font-family:var(--f-mono)}
+</style>
+<div class="ctls">
+  <label class="ctl">Intentos de visita de retiro <output id="f9b-nv">2</output><input type="range" id="f9b-n" min="1" max="3" step="1" value="2" aria-label="Intentos de visita de retiro"></label>
+  <label class="ctl">Cliente ausente en cada intento <output id="f9b-av">30 %</output><input type="range" id="f9b-a" min="0" max="70" step="5" value="30" aria-label="Porcentaje de clientes ausentes en cada intento"></label>
+  <label class="ctl">Entrega el equipo si está <output id="f9b-ev">85 %</output><input type="range" id="f9b-e" min="40" max="100" step="5" value="85" aria-label="Porcentaje de clientes que entregan el equipo cuando están"></label>
+  <label class="ctl">Días hasta llegar a la bodega <output id="f9b-dv">5</output><input type="range" id="f9b-d" min="1" max="30" step="1" value="5" aria-label="Días que tarda el equipo retirado en llegar a la bodega"></label>
+  <label class="ctl">Pasan las pruebas del taller <output id="f9b-pv">75 %</output><input type="range" id="f9b-p" min="30" max="95" step="5" value="75" aria-label="Porcentaje de ONT que pasan las pruebas del taller"></label>
+  <label class="ctl">Costo de cada visita de retiro <output id="f9b-cv">US$ 12</output><input type="range" id="f9b-c" min="4" max="30" step="1" value="12" aria-label="Costo de cada visita de retiro en dólares"></label>
+</div>
+<svg id="f9b-w" viewBox="0 0 310 300" role="img" aria-label="Cien cuadros, uno por cada ONT de una baja, coloreados según su destino"></svg>
+<div class="f9b-ley" id="f9b-ley"></div>
+<div class="readout texto" id="f9b-out" aria-live="polite"></div>
+<p class="hint">Valores de ejemplo: ONT nueva US$ 40, reacondicionar US$ 6, el fabricante repone en garantía el 40 % de las que fallan. Cada día en la camioneta suma un 0,4 % de probabilidad de que el equipo se pierda o se golpee.</p></div></section>
+<section><h2>Reponer la camioneta: mínimos, pedidos y conteos</h2><div class="prose"><p>Una camioneta vacía es una visita fallida; una camioneta llena de más es dinero parado y equipos que se golpean. Entre las dos, el FSM mantiene el stock de cada camioneta con tres herramientas.</p><p><b>Mínimos y máximos.</b> Para cada material y cada camioneta se fija un <b>stock mínimo</b> (<i>reorder point</i>, punto de pedido), debajo del cual hay que reponer, y un <b>stock máximo</b> (<i>max level</i>), hasta donde se repone. Para Jorge, que hace unas cuatro instalaciones por día, Fibra Ejemplo fijó un mínimo de 3 ONT y un máximo de 8; para el cable, un mínimo de 150 metros y un máximo de 600. Los valores salen de cuánto consume cada técnico por día y de cada cuánto puede pasar por la bodega.</p><p><b>Pedidos de reposición.</b> Cuando un material cae bajo el mínimo, el sistema arma solo un <b>pedido de reposición</b> (<i>replenishment request</i>) hasta el máximo. La bodega lo prepara de noche y Jorge lo recoge en la mañana, o se lo lleva un vehículo de reparto si la zona está lejos. El pedido es un traspaso entre ubicaciones de la misma empresa: no hay compra, por eso todavía no entra el ERP.</p><p><b>Conteos.</b> Por bien que se registre todo, el stock teórico y el físico se separan. La forma de alinearlos es contar. Hay dos estilos:</p><ul><li>El <b>conteo total</b> (<i>full count</i>): se vacía la camioneta y se cuenta todo, como en la escena del principio. Es exacto, pero detiene al técnico una hora.</li><li>El <b>conteo cíclico</b> (<i>cycle count</i>): cada día se cuenta solo una parte, por ejemplo las ONT de una camioneta distinta, de modo que en un mes se cuenta todo sin detener a nadie. Los equipos serializados se cuentan más seguido que los materiales a granel, porque cada unidad duele.</li></ul></div><figure class="fig fig-comparacion" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 410" style="min-width:700px" role="img" aria-label="Stock de ONT en la camioneta de Jorge durante diez días hábiles. La línea baja cada día con las instalaciones y sube de golpe hasta 8 con cada reposición. Hay un mínimo de 3 y un máximo de 8. Cuando el stock termina el día en 3 o menos, se genera un pedido y la reposición llega a la mañana siguiente. El día 7, con seis instalaciones agendadas y solo cuatro ONT, el stock llega a cero a media tarde y dos órdenes terminan en falta material. Conteos cíclicos el día 3, que coincide, y el día 9, con una ONT de diferencia.">
+  <defs>
+    <marker id="f93-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--good)"/></marker>
+  </defs>
+  
+  <line x1="60" y1="330" x2="880" y2="330" class="ln"/>
+  <line x1="60" y1="60" x2="60" y2="330" class="ln"/>
+  <g class="t t-m" style="font-size:12px" text-anchor="end">
+    <text x="52" y="334">0</text><text x="52" y="244">3</text><text x="52" y="214">4</text><text x="52" y="94">8</text>
+  </g>
+  <text x="20" y="44" class="t t-m" style="font-size:12px">ONT en la camioneta</text>
+  
+  <line x1="60" y1="240" x2="880" y2="240" class="ln ln-d" style="stroke:var(--warm);stroke-width:1.6"/>
+  <text x="876" y="234" text-anchor="end" class="t t-b" style="font-size:12px;fill:var(--warm)">mínimo 3</text>
+  <line x1="60" y1="90" x2="880" y2="90" class="ln ln-d" style="stroke:var(--good);stroke-width:1.6"/>
+  <text x="876" y="82" text-anchor="end" class="t t-b" style="font-size:12px;fill:var(--good)">máximo 8</text>
+  
+  <polyline points="70,90 140,210 150,210 220,300" style="fill:none;stroke:var(--accent);stroke-width:3"/>
+  <polyline points="230,90 300,210 310,210 380,300" style="fill:none;stroke:var(--accent);stroke-width:3"/>
+  <polyline points="390,90 460,150 470,150 540,210 550,210 597,330" style="fill:none;stroke:var(--accent);stroke-width:3"/>
+  <line x1="597" y1="330" x2="620" y2="330" style="stroke:var(--warm);stroke-width:5"/>
+  <polyline points="630,90 700,180 710,180 780,300" style="fill:none;stroke:var(--accent);stroke-width:3"/>
+  <polyline points="790,90 860,210" style="fill:none;stroke:var(--accent);stroke-width:3"/>
+  
+  <g style="stroke:var(--good);stroke-width:2;stroke-dasharray:3 3">
+    <line x1="225" y1="300" x2="225" y2="96" marker-end="url(#f93-fl)"/>
+    <line x1="385" y1="300" x2="385" y2="96" marker-end="url(#f93-fl)"/>
+    <line x1="625" y1="330" x2="625" y2="96" marker-end="url(#f93-fl)"/>
+    <line x1="785" y1="300" x2="785" y2="96" marker-end="url(#f93-fl)"/>
+  </g>
+  <text x="219" y="170" text-anchor="end" class="t" style="font-size:12px;fill:var(--good)">reposición</text>
+  
+  <rect x="394" y="258" width="150" height="40" rx="6" class="caja" style="stroke:var(--warm)"/>
+  <text x="469" y="274" text-anchor="middle" class="t t-b" style="font-size:12px;fill:var(--warm)">día 7: 6 instalaciones</text>
+  <text x="469" y="291" text-anchor="middle" class="t" style="font-size:12px">2 en «falta material»</text><line x1="544" y1="290" x2="600" y2="326" class="ln" style="stroke:var(--warm)"/>
+  
+  <g class="t t-m" style="font-size:12px" text-anchor="middle">
+    <text x="105" y="350">1</text><text x="185" y="350">2</text><text x="265" y="350">3</text><text x="345" y="350">4</text><text x="425" y="350">5</text>
+    <text x="505" y="350">6</text><text x="585" y="350">7</text><text x="665" y="350">8</text><text x="745" y="350">9</text><text x="825" y="350">10</text>
+  </g>
+  <text x="470" y="370" text-anchor="middle" class="t t-m" style="font-size:12px">día hábil</text>
+  
+  <rect x="215" y="380" width="100" height="24" rx="5" class="c-enl"/><text x="265" y="397" text-anchor="middle" class="t" style="font-size:12px">conteo: coincide</text>
+  <rect x="680" y="380" width="130" height="24" rx="5" class="c-fis"/><text x="745" y="397" text-anchor="middle" class="t" style="font-size:12px">conteo: falta 1 ONT</text>
+</svg></div><figcaption><b>El stock de ONT de la camioneta de Jorge en dos semanas.</b> El eje horizontal son los diez días hábiles; el vertical, cuántas ONT lleva. La línea baja cada día con las instalaciones y sube de golpe con cada reposición. Dos líneas horizontales marcan el mínimo (3) y el máximo (8). Cuando la línea toca el mínimo, se genera el pedido y la reposición llega a la mañana siguiente. El día 7, un día con seis instalaciones, la línea llega a cero a media tarde: la última orden del día termina en «falta material». Abajo, los conteos cíclicos del día 3 y del día 9, con su diferencia.</figcaption></figure><div class="prose"><p>El día 7 del diagrama enseña algo que los mínimos fijos no ven: <b>la demanda no es pareja.</b> Un FSM más fino repone según las órdenes ya agendadas para mañana, no según el promedio. Si mañana Jorge tiene seis instalaciones, el pedido de esta noche tiene que llevarlo a seis ONT más un margen, aunque esté sobre el mínimo. Así se juntan la agenda (capítulo <a href="04-agenda-y-capacidad.html">Agenda y capacidad</a>) y el inventario.</p></div></section>
+<section><h2>Lo que no es del FSM</h2><div class="prose"><p>El inventario de la camioneta toca a dos vecinos, y conviene tener clara la frontera para no construir dos veces lo mismo.</p><p><b>El inventario de red es del OSS.</b> El OSS sabe qué ONT está conectada a qué puerto de qué caja, con qué servicio y qué perfil. Ese inventario describe la red como funciona, y vive en el curso <a href="https://aaramirez.github.io/oss/temario.html" target="_blank" rel="noopener">OSS</a>. El FSM le entrega la serie instalada al cerrar la orden; el OSS no lleva la cuenta de cuántas ONT hay en la camioneta de Jorge, ni le interesa.</p><p><b>El costeo, las compras y el asiento contable son del ERP.</b> El ERP sabe cuánto costó cada ONT, a qué proveedor se le compró, cuánto vale el stock de la bodega y qué pasa en la contabilidad cuando una ONT queda en una casa: si es un gasto del mes o un <b>activo</b> (<i>asset</i>) que se deprecia en varios años. Cuando el stock de una camioneta cae y hay que comprar más, la orden de compra al fabricante la emite el ERP. Todo eso se cuenta en <a href="https://aaramirez.github.io/sistemas-erp/temario.html" target="_blank" rel="noopener">Sistemas ERP</a>.</p></div><figure class="fig fig-esquema" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:740px" role="img" aria-label="Tres sistemas, tres preguntas sobre la ONT EJMP0002D214 de Carmen. El FSM responde dónde está y quién la movió: en la casa 214, instalada por Jorge con la orden de alta. El OSS responde qué está conectado: puerto 6 de la NAP-ACA-14, posición 0/5/3/5, servicio SRV-48214-01. El ERP responde cuánto vale: costo de compra, proveedor y valor en libros. Abajo, lo que cruza la frontera: del FSM al OSS la serie instalada, del FSM al ERP el consumo del día, y del ERP al FSM nada en el día a día.">
+  <defs>
+    <marker id="f94-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <rect x="380" y="12" width="200" height="40" rx="20" class="caja"/>
+  <text x="480" y="37" text-anchor="middle" class="t t-b t-mono">EJMP0002D214</text>
+  <line x1="420" y1="52" x2="160" y2="78" class="ln"/><line x1="480" y1="52" x2="480" y2="78" class="ln"/><line x1="540" y1="52" x2="800" y2="78" class="ln"/>
+
+  <rect x="20" y="80" width="280" height="210" rx="12" class="c-apl"/>
+  <text x="40" y="108" class="t t-b">FSM</text>
+  <text x="40" y="130" class="t t-b k-apl">¿Dónde está y quién la movió?</text>
+  <text x="40" y="162" class="t">Ubicación: casa 214</text>
+  <text x="40" y="184" class="t">Antes: camioneta de Jorge</text>
+  <text x="40" y="206" class="t">Movida por: cierre de la orden</text>
+  <text x="40" y="228" class="t">de alta, firmado por Jorge</text>
+  <text x="40" y="262" class="t t-m" style="font-size:12px">Dueño mientras anda en la calle</text>
+
+  <rect x="340" y="80" width="280" height="210" rx="12" class="d-sis"/>
+  <text x="360" y="108" class="t t-b">Inventario de red (OSS)</text>
+  <text x="360" y="130" class="t t-b k-sis">¿Qué está conectado?</text>
+  <text x="360" y="162" class="t">Caja NAP-ACA-14, puerto 6</text>
+  <text x="360" y="184" class="t">Posición <tspan class="t-mono">0/5/3/5</tspan> en OLT-NORTE-1</text>
+  <text x="360" y="206" class="t">Servicio <tspan class="t-mono">SRV-48214-01</tspan></text>
+  <text x="360" y="228" class="t">Perfil acceso-500-250</text>
+  <text x="360" y="262" class="t t-m" style="font-size:12px">Dueño de su lugar en la red</text>
+
+  <rect x="660" y="80" width="280" height="210" rx="12" class="d-sis"/>
+  <text x="680" y="108" class="t t-b">ERP</text>
+  <text x="680" y="130" class="t t-b k-sis">¿Cuánto vale?</text>
+  <text x="680" y="162" class="t">Costo de compra del lote</text>
+  <text x="680" y="184" class="t">Proveedor y orden de compra</text>
+  <text x="680" y="206" class="t">Gasto o activo que se deprecia</text>
+  <text x="680" y="228" class="t">Valor en libros</text>
+  <text x="680" y="262" class="t t-m" style="font-size:12px">Dueño de su valor</text>
+
+  
+  <path d="M160 290 V340 H480 V292" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f94-fl)"/>
+  <text x="180" y="332" class="t" style="font-size:12px">la serie instalada, al cerrar</text>
+  <path d="M160 290 V380 H800 V292" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#f94-fl)"/>
+  <text x="180" y="372" class="t" style="font-size:12px">el consumo del día, en lote</text>
+  <text x="820" y="410" class="t t-m" style="font-size:12px" text-anchor="middle">del ERP al FSM: nada en el día a día</text>
+</svg></div><figcaption><b>Tres sistemas, tres preguntas sobre la misma ONT.</b> Tres columnas para la ONT <code>EJMP0002D214</code> de Carmen. El FSM responde «dónde está y quién la movió»: en la casa 214, instalada por Jorge con la orden de alta. El OSS responde «qué está conectado»: en el puerto 6 de la <code>NAP-ACA-14</code>, posición <code>0/5/3/5</code>, servicio <code>SRV-48214-01</code>. El ERP responde «cuánto vale»: costo de compra, proveedor, valor en libros. Las flechas de abajo muestran lo que cruza la frontera: del FSM al OSS, la serie instalada; del FSM al ERP, el consumo del día; del ERP al FSM, nada en el día a día.</figcaption></figure><div class="prose"><p>Muchas plataformas traen las tres cosas juntas, y ahí está la tentación. Odoo y ERPNext, por ejemplo, tienen inventario, compras, contabilidad y servicio en campo en la misma base. Que vivan en el mismo programa no cambia la regla: el dueño del dato sigue siendo uno solo. En Fibra Ejemplo, el FSM es dueño de la ubicación del equipo mientras anda en la calle, el OSS de su lugar en la red y el ERP de su valor.</p></div></section>
+<section><h2>Diferencias y pérdidas: el serial que nadie sabe dónde está</h2><div class="prose"><p>Volvamos a la mesa de la bodega. Cuando se compara el <b>stock teórico</b> (<i>book stock</i>), el que calcula el sistema, con el <b>conteo físico</b> (<i>physical count</i>), salen diferencias. La cuenta del stock teórico de una camioneta es simple:</p><blockquote><p>stock teórico = lo que se cargó − lo que se consumió en las órdenes + lo que se retiró de las casas − lo que se devolvió a la bodega</p></blockquote><p>Las diferencias tienen cuatro formas, y cada una apunta a una causa distinta:</p><ul><li><b>Faltante</b> (<i>shortage</i>): el sistema dice que hay y no está. Si es un serial, puede ser un equipo instalado sin registrar, uno perdido o uno robado. Si es material a granel, casi siempre es consumo no declarado.</li><li><b>Sobrante</b> (<i>overage</i>): está y el sistema no lo sabe. Un retiro que no se registró, o una carga que la bodega entregó sin anotar.</li><li><b>Cruzado</b> (<i>swap</i>): un faltante y un sobrante del mismo tipo de equipo, en la misma camioneta, con series casi iguales. Es la firma del dígito invertido. La casa 231 es el ejemplo de manual: falta la <code>EJMP0002E531</code>, sobra la <code>EJMP0002E351</code>.</li><li><b>Desconocido</b>: un serial que no figura en ninguna ubicación. Vino de otra camioneta en un traspaso sin registrar, o es un equipo que alguien recibió fuera del proceso.</li></ul><p>Cuando un serial no aparece en ningún conteo, el FSM tiene una última herramienta: <b>preguntarle a la red</b>. Si la ONT está instalada en alguna parte, la OLT la ve cuando se conecta, y el OSS sabe en qué puerto. Un cruce diario entre «series que el FSM cree en camionetas» y «series que la red ve en línea» encuentra los equipos instalados sin registrar antes del conteo. Es la reconciliación que el curso de <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/05-inventario-y-factibilidad.html" target="_blank" rel="noopener">Arquitectura de los sistemas de un telco</a> hace con el inventario de red, aplicada a la camioneta.</p><p>Cada diferencia se cierra con un <b>ajuste de inventario</b> (<i>inventory adjustment</i>): un movimiento que corrige el stock teórico y deja escrito por qué. En la casa 231, el ajuste mueve la <code>E531</code> de «camioneta de Jorge» a «casa 231», devuelve la <code>E351</code> a la camioneta y anota la causa: «serie de la orden distinta de la instalada; corregida en la OLT el mismo día; corregida en stock en el conteo». El ajuste no borra los movimientos equivocados; los compensa, para que la historia cuente lo que pasó.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Concilia el stock de tres camionetas con pandas</h3></div><p>Con el código de ejemplo del curso, vas a calcular el stock teórico de tres camionetas de Las Acacias en noviembre (cargas menos consumos más retiros) y compararlo con un conteo físico. Necesitas Python 3.11 o más nuevo; el proyecto se descarga de <code>https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip</code>, y su <code>README.md</code> explica la instalación con un entorno virtual. Los comandos van desde la carpeta <code>fsm-ejemplo</code>, con el entorno virtual activado.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap09.conciliar</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La solución del curso, <code>cap09/conciliar.py</code>, lee <code>datos/cargas.csv</code> (lo que se cargó en cada camioneta), <code>datos/consumos.csv</code> (lo que cada orden consumió o retiró, con la columna <code>movimiento</code>) y <code>datos/conteo.csv</code> (el conteo físico del 30 de noviembre), calcula el stock teórico por técnico, material y serial, lo compara con el conteo y clasifica cada diferencia («consumido sin cargar», «falta en la camioneta», «sobra en la camioneta» y posible serial mal tecleado). Las camionetas son las de Jorge (<code>T01</code>), Marta (<code>T02</code>) y Hugo (<code>T07</code>), de Cuadrillas del Valle. La parte central, si quieres escribirla tú, es esta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import pandas as pd</span>
+<span class="ln"></span>
+<span class="ln">cargas = pd.read_csv("datos/cargas.csv", dtype=str, keep_default_na=False)</span>
+<span class="ln">consumos = pd.read_csv("datos/consumos.csv", dtype=str, keep_default_na=False)</span>
+<span class="ln">conteo = pd.read_csv("datos/conteo.csv", dtype=str, keep_default_na=False)</span>
+<span class="ln">for df in (cargas, consumos, conteo):</span>
+<span class="ln">    df["cantidad"] = df["cantidad"].astype(int)</span>
+<span class="ln"></span>
+<span class="ln"># Lo que se carga suma; lo que se consume resta; lo que se retira de una casa suma.</span>
+<span class="ln">signo = consumos["movimiento"].map({"consumo": -1, "retiro": 1})</span>
+<span class="ln">consumos["cantidad"] = consumos["cantidad"] * signo</span>
+<span class="ln"></span>
+<span class="ln">claves = ["tecnico", "material", "serial"]</span>
+<span class="ln">teorico = pd.concat([cargas, consumos]).groupby(claves)["cantidad"].sum()</span>
+<span class="ln">fisico = conteo.groupby(claves)["cantidad"].sum()</span>
+<span class="ln"></span>
+<span class="ln">dif = pd.DataFrame({"teorico": teorico, "fisico": fisico}).fillna(0).astype(int)</span>
+<span class="ln">dif["diferencia"] = dif["fisico"] - dif["teorico"]</span>
+<span class="ln">print(dif[dif["diferencia"] != 0])</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Corre la solución del curso y, si escribiste la tuya, compara las dos tablas de diferencias.</span></li><li><span>Separa las diferencias de equipos con serial (<code>material</code> igual a <code>ont</code>) de las de material a granel.</span></li><li><span>En las ONT, busca pares de un faltante y un sobrante en la misma camioneta y compara las series carácter por carácter. Fíjate también en las series con stock teórico negativo: el sistema descontó una ONT que nunca se cargó en esa camioneta.</span></li></ol><p><b>Qué observar:</b> las diferencias no se reparten al azar. En la camioneta de Hugo aparecen tres pares cruzados de ONT, cada uno con la serie tecleada en stock teórico negativo (el sistema la descontó sin que nunca se hubiera cargado) y la serie real que el sistema todavía cree en la camioneta, aunque está instalada: es el mismo error de la casa 231, repetido. En la de Jorge sobra una ONT: la retiró en la orden <code>OT-30487</code> y no registró su serie. El material a granel casi siempre falta (consumo no declarado), sobre todo el cable de acometida. Esa repetición es la pista: no dice quién se llevó qué, sino qué paso del registro falla en esa camioneta.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región perdía en sus conteos trimestrales una cantidad de ONT que nadie sabía explicar. Al principio lo trató como un problema de robo y endureció la firma de entregas en la bodega, sin resultado. Cuando cruzó las series «perdidas» con las que su red veía en línea, encontró que la gran mayoría estaba instalada y funcionando: eran equipos que los técnicos se pasaban entre camionetas al final del día, sin registrar el traspaso, para no volver a la bodega. Agregó a la app un botón de traspaso entre técnicos con escaneo de ambos lados y una validación en el cierre (el serial tiene que estar en la camioneta de quien cierra). Las pérdidas «inexplicables» bajaron a casi nada en dos trimestres, y las que quedaron sí eran pérdidas.</p></div><div class="ml"><b>En la práctica</b><p>Cuando un conteo da diferencias, la conversación con el técnico cambia mucho si se empieza por los datos y no por la sospecha. Primero se buscan los cruces (series casi iguales), después se preguntan los traspasos y por último se cruza con lo que la red ve en línea. Lo que queda después de esos tres filtros es lo que de verdad falta. Y conviene mirar el patrón por técnico durante varios meses: una diferencia aislada es un error; la misma diferencia todos los meses es un paso del proceso que ese técnico no entendió, y se arregla capacitando.</p></div><div class="prose"><p>La regla con la que termina este capítulo es la del maletín: <b>cada serial tiene siempre un lugar conocido (bodega, camioneta, casa del cliente o de vuelta), y la orden es lo que lo mueve.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre un equipo serializado y un material a granel?</summary><p>El serializado tiene un número de serie único y se sigue uno por uno (la ONT, el router, el decodificador); el material a granel se cuenta por cantidad (metros de cable, conectores, grapas) y solo se sabe cuánto hay en cada ubicación.</p></details><details><summary>¿Qué tres datos de inventario registra el técnico al cerrar una orden?</summary><p>El serial instalado, el serial retirado si lo hay, y los materiales consumidos con su cantidad.</p></details><details><summary>En un conteo falta la ONT <code>EJMP0002E531</code> y sobra la <code>EJMP0002E351</code> en la misma camioneta. ¿Qué tipo de diferencia es y qué la causó probablemente?</summary><p>Un cruce: dos dígitos invertidos al registrar la serie. Se instaló una y se registró la otra.</p></details><details><summary>¿Por qué conviene que el FSM rechace el cierre si el serial instalado no está en la camioneta de quien cierra?</summary><p>Porque detecta en la casa, con el técnico presente, un serial mal tecleado, un traspaso sin registrar o un equipo cargado fuera del proceso, en lugar de descubrirlo semanas después en el conteo.</p></details><details><summary>¿Quién emite la orden de compra al fabricante cuando falta stock de ONT: el FSM, el OSS o el ERP?</summary><p>El ERP. El FSM genera traspasos entre ubicaciones de la empresa (reposición de la camioneta desde la bodega), pero la compra y su costo son del ERP.</p></details><details><summary>Con un mínimo de 3 ONT y un máximo de 8, la camioneta de Jorge queda con 2. ¿Cuántas pide el pedido de reposición?</summary><p>Seis, para volver al máximo de 8. Si mañana tiene más instalaciones agendadas que ese stock, conviene pedir según la agenda.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un código de barras Code 128 y en qué se diferencia de un código QR en la cantidad de datos que guarda?<small>Pista: busca «Code 128 vs QR capacidad».</small></li><li>¿Qué métodos de valorización de inventario existen (promedio ponderado, PEPS) y cómo cambian el costo de una ONT instalada?<small>Pista: busca «métodos de valuación de inventarios PEPS promedio ponderado».</small></li><li>¿Qué es la clasificación ABC de inventarios y cómo decide cada cuánto se cuenta cada artículo?<small>Pista: busca «análisis ABC inventario conteo cíclico».</small></li><li>¿Qué norma regula en tu país el manejo de residuos de aparatos eléctricos y electrónicos, y qué obliga a hacer con un equipo descartado?<small>Pista: busca «RAEE normativa» junto con el nombre de tu país.</small></li><li>¿Cómo se calcula un stock de seguridad cuando la demanda diaria varía?<small>Pista: busca «stock de seguridad fórmula desviación estándar».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">OSS, cap. 9: «La fuerza de trabajo en campo» <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/ont/12-ciclo-de-vida-de-la-ont.html" target="_blank" rel="noopener">ONT, cap. 12: «La vida de una ONT» <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/36-oss.html" target="_blank" rel="noopener">OSS y BSS, capítulo 36 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://github.com/OCA/field-service" target="_blank" rel="noopener">Módulos de servicio en campo de la OCA para Odoo (GitHub, inglés) <small>código abierto</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const R=$('[id="09-lab-1"]');
+  const q=s=>R.querySelector(s);
+  const INI={ser:['EJMP0002E351','EJMP0002E531','EJMP0009A101','EJMP0009A102','EJMP0009A103','EJMP0009A104'],m:400,c:30,r:8};
+  const ORD=[
+    {id:'OT-61201',tit:'Instalación · casa 231',det:'Instala la ONT EJMP0002E531 (la orden traía la E351) · 120 m · 2 conectores · 1 roseta',ins:'EJMP0002E531',m:120,c:2,r:1},
+    {id:'OT-61202',tit:'Instalación · casa 356',det:'Instala EJMP0009A101 · 70 m · 2 conectores · 1 roseta',ins:'EJMP0009A101',m:70,c:2,r:1},
+    {id:'OT-61203',tit:'Reparación con cambio de ONT · casa 341',det:'Instala EJMP0009A102 y retira la vieja EJMP0001C3F7 · 2 conectores',ins:'EJMP0009A102',ret:'EJMP0001C3F7',m:0,c:2,r:0},
+    {id:'OT-61204',tit:'Retiro por baja · casa 362',det:'Retira EJMP0001B9D0 con su fuente',ret:'EJMP0001B9D0',m:0,c:0,r:0},
+    {id:'OT-61205',tit:'Instalación · casa 377',det:'Instala EJMP0009A103 · 160 m · 2 conectores · 1 roseta',ins:'EJMP0009A103',m:160,c:2,r:1}
+  ];
+  const OPC=[['bien','Registra todo bien'],['olvida','Olvida el serial'],['invierte','Invierte dos dígitos del serial'],['metros','No declara los metros']];
+  const swap=s=>s.slice(0,9)+s[10]+s[9]+s.slice(11);
+  let est;
+  function reset(){est=ORD.map(()=>({st:'pend',msg:''}));pintarOrd();calc();}
+  function pintarOrd(){
+    q('#f9a-ords').innerHTML=ORD.map((o,i)=>{
+      const e=est[i];
+      return '<div class="f9a-ord'+(e.st==='hecha'?' hecha':e.st==='rech'?' rech':'')+'"><div><b>'+o.id+' · '+o.tit+'</b><small>'+o.det+'</small></div>'+
+      '<select id="f9a-s'+i+'" aria-label="Cómo registra el técnico la orden '+o.id+'"'+(e.st==='hecha'?' disabled':'')+'>'+OPC.map(p=>'<option value="'+p[0]+'"'+((e.op||'bien')===p[0]?' selected':'')+'>'+p[1]+'</option>').join('')+'</select>'+
+      '<div>'+(e.st==='hecha'?'<span class="f9a-est">Cerrada</span>':'<button type="button" data-i="'+i+'">Cerrar</button>')+(e.msg?'<small>'+e.msg+'</small>':'')+'</div></div>';
+    }).join('');
+    ORD.forEach((o,i)=>{const s=q('#f9a-s'+i);s.addEventListener('change',()=>{est[i].op=s.value;});});
+    q('#f9a-ords').querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',()=>{cerrar(+b.dataset.i);pintarOrd();calc();}));
+  }
+  function sistemaAntes(i){ // stock del sistema justo antes de la orden i (solo series)
+    const s=new Set(INI.ser);
+    for(let k=0;k<i;k++){if(est[k].st!=='hecha')continue;const r=est[k].reg;if(r.ins)s.delete(r.ins);if(r.ret)s.add(r.ret);}
+    return s;
+  }
+  function cerrar(i){
+    const o=ORD[i],op=q('#f9a-s'+i).value,val=q('#f9a-valida').checked;est[i].op=op;
+    const reg={m:o.m,c:o.c,r:o.r};
+    if(o.ins)reg.ins=op==='olvida'?null:op==='invierte'?swap(o.ins):o.ins;
+    if(o.ret)reg.ret=op==='olvida'?null:op==='invierte'?swap(o.ret):o.ret;
+    if(op==='metros')reg.m=0;
+    if(val){
+      if((o.ins&&!reg.ins)||(o.ret&&!reg.ret)){est[i].st='rech';est[i].msg='Rechazado: sin serial no se cierra. Elige otra opción.';return;}
+      if(o.ins&&!sistemaAntes(i).has(reg.ins)){est[i].st='rech';est[i].msg='Rechazado: '+reg.ins+' no está en la camioneta de Jorge.';return;}
+    }
+    est[i].st='hecha';est[i].reg=reg;est[i].msg='';
+  }
+  function calc(){
+    // sistema
+    const sis=new Set(INI.ser);let sm=INI.m,sc=INI.c,sr=INI.r;
+    const fis=new Set(INI.ser);let fm=INI.m,fc=INI.c,fr=INI.r;
+    est.forEach((e,i)=>{if(e.st!=='hecha')return;const o=ORD[i],r=e.reg;
+      if(r.ins)sis.delete(r.ins);if(r.ret)sis.add(r.ret);sm-=r.m;sc-=r.c;sr-=r.r;
+      if(o.ins)fis.delete(o.ins);if(o.ret)fis.add(o.ret);fm-=o.m;fc-=o.c;fr-=o.r;});
+    const todas=[...new Set([...sis,...fis])].sort();
+    let h='<thead><tr><th>Artículo</th><th class="num">Sistema</th><th class="num">Camioneta</th><th>Conteo</th></tr></thead><tbody>';
+    const falt=[],sob=[];
+    todas.forEach(s=>{const a=sis.has(s)?1:0,b=fis.has(s)?1:0;if(a&&!b)falt.push(s);if(b&&!a)sob.push(s);});
+    const cruz=[];falt.forEach(f=>{sob.forEach(s=>{let d=0;for(let k=0;k<f.length;k++)if(f[k]!==s[k])d++;if(d===2&&f.slice(0,8)===s.slice(0,8))cruz.push([f,s]);});});
+    const enCruce=s=>cruz.some(p=>p[0]===s||p[1]===s);
+    todas.forEach(s=>{const a=sis.has(s)?1:0,b=fis.has(s)?1:0;let t='<span class="f9a-okk">coincide</span>';
+      if(a&&!b)t=enCruce(s)?'<span class="f9a-cru">faltante (cruce)</span>':'<span class="f9a-falt">faltante</span>';
+      if(b&&!a)t=enCruce(s)?'<span class="f9a-cru">sobrante (cruce)</span>':'<span class="f9a-sob">sobrante</span>';
+      h+='<tr><td class="f9a-ser">ONT '+s+'</td><td class="num">'+a+'</td><td class="num">'+b+'</td><td>'+t+'</td></tr>';});
+    const bulk=[['Acometida (m)',sm,fm],['Conectores',sc,fc],['Rosetas',sr,fr]];
+    bulk.forEach(x=>{const d=x[2]-x[1];h+='<tr><td>'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num">'+x[2]+'</td><td>'+(d===0?'<span class="f9a-okk">coincide</span>':d<0?'<span class="f9a-falt">faltan '+(-d)+'</span>':'<span class="f9a-sob">sobran '+d+'</span>')+'</td></tr>';});
+    q('#f9a-tabla').innerHTML=h+'</tbody>';
+    const hechas=est.filter(e=>e.st==='hecha').length, rech=est.filter(e=>e.st==='rech').length;
+    const ndif=falt.length+sob.length+bulk.filter(x=>x[1]!==x[2]).length;
+    let out='<span class="'+(ndif?'warn':'big')+'">'+hechas+' de 5 órdenes cerradas · '+(ndif?ndif+' diferencias en el conteo':'el conteo coincide')+'</span>';
+    if(rech)out+='<span>'+rech+' cierre'+(rech>1?'s':'')+' rechazado'+(rech>1?'s':'')+' por la app: el error se corrige en la casa, no en la bodega.</span>';
+    if(cruz.length)out+='<span>Cruce: falta '+cruz.map(p=>p[0]).join(', ')+' y sobra '+cruz.map(p=>p[1]).join(', ')+'. Series casi iguales: dígitos invertidos al registrar. '+(q('#f9a-valida').checked?'La validación de camioneta no lo detectó, porque las dos ONT estaban en la camioneta: hace falta además comparar con lo que ve la OLT.':'')+'</span>';
+    const sobSolo=sob.filter(s=>!enCruce(s)),faltSolo=falt.filter(s=>!enCruce(s));
+    if(sobSolo.length)out+='<span>Sobrante: '+sobSolo.join(', ')+'. Está en la camioneta y el sistema no lo sabe: un equipo retirado cuyo serial nadie registró.</span>';
+    if(faltSolo.length)out+='<span>Faltante: '+faltSolo.join(', ')+'. El sistema cree que está en la camioneta, pero quedó instalado en una casa sin que nadie registrara su serial.</span>';
+    if(fm!==sm)out+='<span>Faltan '+(sm-fm)+' m de acometida que nadie puede explicar: metros consumidos sin declarar.</span>';
+    if(!ndif&&hechas===5)out+='<span>Día limpio: cada serial está donde el sistema dice. Las dos ONT retiradas viajan como «por devolver» hasta la bodega.</span>';
+    if(!hechas)out+='<span>Elige cómo registra Jorge cada orden y ciérrala. Prueba «Invierte dos dígitos» en la casa 231.</span>';
+    q('#f9a-out').innerHTML=out;
+  }
+  q('#f9a-todas').addEventListener('click',()=>{est.forEach((e,i)=>{if(e.st!=='hecha')cerrar(i);});pintarOrd();calc();});
+  q('#f9a-reset').addEventListener('click',reset);
+  q('#f9a-valida').addEventListener('change',reset);
+  reset();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const R=$('[id="09-lab-2"]');const q=s=>R.querySelector(s);
+  const NUEVA=40,REAC=6,GAR=0.4;
+  const CAT=[['reac','Reacondicionadas al stock','var(--good)'],['rma','Al fabricante (garantía)','var(--c-red)'],['desc','Descartadas','var(--muted)'],['tran','Perdidas en la camioneta','var(--warm)'],['noent','No recuperadas','var(--c-apl)']];
+  const f=(x,d)=>{const t=(+x).toFixed(d||0).split('.');t[0]=t[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return t.join(',');};
+  function calc(){
+    const n=+q('#f9b-n').value,a=+q('#f9b-a').value/100,e=+q('#f9b-e').value/100,d=+q('#f9b-d').value,p=+q('#f9b-p').value/100,c=+q('#f9b-c').value;
+    q('#f9b-nv').textContent=n;q('#f9b-av').textContent=f(a*100)+' %';q('#f9b-ev').textContent=f(e*100)+' %';q('#f9b-dv').textContent=d;q('#f9b-pv').textContent=f(p*100)+' %';q('#f9b-cv').textContent='US$ '+c;
+    let visitas=0;for(let k=0;k<n;k++)visitas+=100*Math.pow(a,k);
+    const contact=100*(1-Math.pow(a,n)), entreg=contact*e, pt=Math.min(0.004*d,0.5);
+    const tran=entreg*pt, llegan=entreg-tran, reac=llegan*p, fall=llegan-reac, rma=fall*GAR, desc=fall-rma, noent=100-entreg;
+    const v={reac,rma,desc,tran,noent};
+    // redondeo a 100 cuadros con mayor resto
+    const ks=CAT.map(x=>x[0]);let fl=ks.map(k=>Math.floor(v[k])),r=100-fl.reduce((s,x)=>s+x,0);
+    ks.map((k,i)=>[v[k]-fl[i],i]).sort((x,y)=>y[0]-x[0]).slice(0,r).forEach(x=>fl[x[1]]++);
+    let h='',idx=0;
+    ks.forEach((k,i)=>{for(let j=0;j<fl[i];j++){const col=idx%10,row=Math.floor(idx/10);h+='<rect x="'+(20+col*29)+'" y="'+(10+row*28)+'" width="24" height="23" rx="4" style="fill:'+CAT[i][2]+'"><title>'+CAT[i][1]+'</title></rect>';idx++;}});
+    // barra resumen a la derecha
+    const ahorro=reac*NUEVA+rma*NUEVA, costo=visitas*c+reac*REAC, perdido=(noent+tran)*NUEVA, neto=ahorro-costo;
+    q('#f9b-w').innerHTML=h;
+    q('#f9b-ley').innerHTML=CAT.map((x,i)=>'<span><i style="background:'+x[2]+'"></i>'+x[1]+'<b>'+fl[i]+'</b></span>').join('');
+    const util=reac+rma, cpu=util>0?costo/util:0;
+    let out='<span class="'+(neto<0?'warn':'big')+'">'+f(util)+' de 100 ONT vuelven a servir · resultado neto US$ '+f(neto)+'</span>';
+    out+='<span>Visitas hechas: '+f(visitas)+' · valor recuperado US$ '+f(ahorro)+' · costo de recuperar US$ '+f(costo)+' · valor perdido US$ '+f(perdido)+'</span>';
+    out+='<span>Se pierden '+f(noent)+' en la casa (cliente ausente o no entrega) y '+f(tran,1)+' en la camioneta. Cada ONT útil cuesta US$ '+f(cpu,1)+' recuperarla, contra US$ '+NUEVA+' una nueva.</span>';
+    if(n===3&&a>=0.4)out+='<span>El tercer intento visita a '+f(100*a*a)+' casas para recuperar unas '+f(100*a*a*(1-a)*e*(1-pt)*p)+' ONT útiles: aquí conviene pedir la devolución en tienda.</span>';
+    if(d>7)out+='<span>Con '+d+' días en la camioneta, el equipo pasa más de una semana como «por devolver»: es stock parado que nadie puede instalar y que se golpea.</span>';
+    if(neto<0)out+='<span>Con estos valores, recuperar cuesta más de lo que se ahorra: o se baja el costo de la visita, o se cambia de canal.</span>';
+    q('#f9b-out').innerHTML=out;
+  }
+  ['#f9b-n','#f9b-a','#f9b-e','#f9b-d','#f9b-p','#f9b-c'].forEach(s=>q(s).addEventListener('input',calc));
+  calc();
+})();
+</script>
+</body>
+</html>

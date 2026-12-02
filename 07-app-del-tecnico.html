@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La app del técnico · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="app-del-tecnico">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 18</span><h1>La app del técnico: trabajar sin señal y no perder nada</h1><p class="lede">Jorge baja al sótano de un edificio a revisar una caja y el teléfono dice «sin servicio». Tiene que seguir trabajando igual: anotar lo que encuentra, sacar fotos, escanear la ONT y cerrar la orden. Este capítulo muestra cómo está hecha la app que lo acompaña para que nada de eso se pierda.</p></header>
+<section><div class="prose"><p>Son las 9:10 de un martes en Las Acacias. Jorge, técnico propio de Fibra Ejemplo, estaciona frente a la casa 14 de la calle Los Sauces. Es la instalación de Elena Paredes, la primera clienta del barrio: una ONT con número de serie <code>EJMP0001A2B3</code> que va a quedar en la posición <code>0/5/3/1</code> de la <code>OLT-NORTE-1</code>. En la cabina de la camioneta, su teléfono le muestra la orden: el nombre de Elena, la ventana de 9:00 a 12:00, el plan «Hogar 200», la caja <code>NAP</code> de su manzana y la lista de pasos que tiene por delante.</p><p>La casa de Elena tiene buena cobertura celular, pero la caja de la manzana está en un nicho de concreto donde el teléfono pierde la señal, y la roseta va en un cuarto del fondo con paredes gruesas. Durante la hora que dura la instalación, el teléfono va a estar conectado, desconectado y otra vez conectado varias veces. Jorge no debería notarlo. La app tiene que dejarlo trabajar como si la red no existiera y, cuando la red vuelva, entregarle al servidor todo lo que pasó, en orden y sin repetir nada.</p><p>Este capítulo recorre esa app pantalla por pantalla: qué muestra, qué prueba la llegada con geolocalización, cómo se arma un checklist que se adapta, qué se fotografía, cómo firma el cliente y, sobre todo, cómo trabaja sin conexión. Las tripas de esa sincronización (la base de datos del teléfono, los conflictos y las pruebas) están en el <a href="18-app-sin-conexion-y-pruebas.html">capítulo 18</a>; aquí se ve lo que vive el técnico.</p></div></section>
+<section><h2>La libreta del inspector</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un inspector de obras de los de antes. Sale de la oficina con una carpeta: la lista de obras del día, los planos y un formulario por obra con las preguntas que tiene que responder. En cada obra anota lo que ve, con fecha y hora, pega una foto instantánea, y le pide al encargado que firme al pie. No llama a la oficina para cada anotación: la libreta funciona igual en un sótano que en una azotea. Al volver, entrega las hojas en orden y alguien las pasa al archivo. Si una hoja dice «obra 12, 10:15, viga fisurada», al archivo le importa que la viga estaba fisurada a las 10:15, no que la hoja llegó a las 17:00.</p></div><div class="prose"><p>La app del técnico es esa libreta, con tres mejoras. La primera: las hojas llegan solas al archivo apenas hay señal, sin esperar al final del día. La segunda: el formulario cambia según lo que el inspector responde, para no preguntarle por la viga si ya dijo que la obra no tiene vigas. La tercera: la libreta sabe dónde está y qué hora es, y lo anota sola.</p><p>En el mercado se le dice <b>app móvil de campo</b> (<i>field service mobile app</i>) y es una de las dos mitades de todo <b>FSM</b> (<i>Field Service Management</i>, gestión de servicio en campo): la otra es la consola del despacho que viste en el <a href="05-asignacion-y-despacho.html">capítulo 5</a>. Las plataformas comerciales la traen incluida (la app de Salesforce Field Service, la de ServiceNow Field Service Management, la de Dynamics 365 Field Service, la de Oracle Field Service), y las abiertas también: Odoo Field Service tiene su versión móvil y ERPNext se usa desde el navegador del teléfono. Todas resuelven los mismos problemas que este capítulo.</p></div></section>
+<section><h2>El día en el teléfono</h2><div class="prose"><p>Cuando Jorge abre la app a las 8:30, lo primero que ve es <b>su día</b>: las órdenes que el despacho le asignó, en el orden en que conviene visitarlas, con la ruta que calculó el sistema (<a href="06-rutas.html">capítulo 6</a>). Cada orden muestra lo mínimo para decidir: el tipo (instalación, reparación, retiro), la dirección, la ventana prometida al cliente y un color que dice si va a tiempo.</p></div><figure class="fig fig-esquema" id="07-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 540" style="min-width:760px" role="img" aria-label="Tres pantallas de la app del técnico. Primera, el día: cinco órdenes en orden de visita con tipo, dirección, ventana y un punto de color según vayan a tiempo, y abajo el estado de la sincronización. Segunda, la orden de Elena Paredes abierta: cliente, dirección, ventana de 9 a 12, plan Hogar 200, caja NAP y posición 0/5/3/1, ONT prevista y materiales. Tercera, el checklist de la instalación con los pasos hechos marcados, el paso actual resaltado y los obligatorios con asterisco. Arriba de cada pantalla, el indicador de red y la cantidad de cambios por subir.">
+  
+  <rect x="30" y="20" width="270" height="490" rx="28" class="caja"/>
+  <text x="50" y="50" class="t t-s t-mono">8:31</text><text x="280" y="50" text-anchor="end" class="t t-s k-enl">con señal · 0 por subir</text>
+  <text x="50" y="82" class="t t-b">Mi día · martes</text>
+  <text x="50" y="100" class="t t-s t-m">5 órdenes · ruta de 23 km</text>
+  <g class="t t-s">
+    <rect x="46" y="114" width="238" height="58" rx="8" class="c-apl"/>
+    <circle cx="62" cy="133" r="6" class="c-enl"/><text x="76" y="137" class="t-b">1 · Instalación</text><text x="76" y="157">Los Sauces 14 · 9:00–12:00</text>
+    <rect x="46" y="180" width="238" height="58" rx="8" class="caja"/>
+    <circle cx="62" cy="199" r="6" class="c-enl"/><text x="76" y="203" class="t-b">2 · Reparación</text><text x="76" y="223">casa 189 · 12:00–15:00</text>
+    <rect x="46" y="246" width="238" height="58" rx="8" class="caja"/>
+    <circle cx="62" cy="265" r="6" class="c-fis"/><text x="76" y="269" class="t-b">3 · Instalación</text><text x="76" y="289">casa 219 · 12:00–15:00</text>
+    <rect x="46" y="312" width="238" height="58" rx="8" class="caja"/>
+    <circle cx="62" cy="331" r="6" class="caja"/><text x="76" y="335" class="t-b">4 · Instalación</text><text x="76" y="355">casa 172 · 15:00–18:00</text>
+    <rect x="46" y="378" width="238" height="58" rx="8" class="caja"/>
+    <circle cx="62" cy="397" r="6" class="caja"/><text x="76" y="401" class="t-b">5 · Instalación</text><text x="76" y="421">casa 240 · 15:00–18:00</text>
+  </g>
+  <text x="50" y="468" class="t t-xs t-m">ÚLTIMA SINCRONIZACIÓN 8:31</text>
+  <text x="50" y="490" class="t t-s t-m">verde a tiempo · naranja justo · gris pendiente</text>
+
+  
+  <rect x="345" y="20" width="270" height="490" rx="28" class="caja"/>
+  <text x="365" y="50" class="t t-s t-mono">9:11</text><text x="595" y="50" text-anchor="end" class="t t-s k-fis">sin señal · 1 por subir</text>
+  <text x="365" y="82" class="t t-b">Instalación · en sitio</text>
+  <g class="t t-s">
+    <text x="365" y="110" class="t-xs t-m">CLIENTE</text>
+    <text x="365" y="128" class="t-b">Elena Paredes</text>
+    <text x="365" y="146">Los Sauces 14 · «portón verde»</text>
+    <text x="365" y="176" class="t-xs t-m">VENTANA</text>
+    <text x="365" y="194">martes, 9:00 a 12:00</text>
+    <text x="365" y="224" class="t-xs t-m">SERVICIO</text>
+    <text x="365" y="242">Hogar 200 · PLAN-200</text>
+    <text x="365" y="260" class="t-mono">OLT-NORTE-1 · 0/5/3/1</text>
+    <text x="365" y="290" class="t-xs t-m">EQUIPO PREVISTO</text>
+    <text x="365" y="308">ONT marca A</text>
+    <text x="365" y="326" class="t-mono">serie: se escanea en la casa</text>
+    <text x="365" y="356" class="t-xs t-m">MATERIALES</text>
+    <text x="365" y="374">ONT · roseta · 60 m de acometida</text>
+    <text x="365" y="392">2 conectores · grapas</text>
+    <text x="365" y="422" class="t-xs t-m">HISTORIA DE LA CASA</text>
+    <text x="365" y="440" class="t-m">sin visitas anteriores</text>
+  </g>
+  <rect x="365" y="458" width="230" height="34" rx="8" class="c-apl"/><text x="480" y="480" text-anchor="middle" class="t t-s t-b">Abrir checklist</text>
+
+  
+  <rect x="660" y="20" width="270" height="490" rx="28" class="caja"/>
+  <text x="680" y="50" class="t t-s t-mono">9:46</text><text x="910" y="50" text-anchor="end" class="t t-s k-fis">sin señal · 6 por subir</text>
+  <text x="680" y="82" class="t t-b">Checklist · 5 de 10</text>
+  <g class="t t-s">
+    <text x="680" y="112" class="t-m">✓ 1 Ubicar roseta y ONT</text>
+    <text x="680" y="138" class="t-m">✓ 2 Foto del puerto NAP *</text>
+    <text x="680" y="164" class="t-m">✓ 3 Tender la acometida</text>
+    <text x="680" y="190" class="t-m">✓ 4 Roseta y limpieza *</text>
+    <rect x="672" y="202" width="246" height="58" rx="8" class="c-apl"/>
+    <text x="684" y="224" class="t-b">5 Potencia en la roseta *</text>
+    <text x="684" y="246" class="t-mono">−21,3 dBm · pasa</text>
+    <text x="680" y="286">6 Escanear serial de la ONT *</text>
+    <text x="680" y="312">7 Activación</text>
+    <text x="680" y="338">8 Velocidad por cable *</text>
+    <text x="680" y="364">9 Foto de la instalación *</text>
+    <text x="680" y="390">10 Firma del cliente *</text>
+  </g>
+  <text x="680" y="430" class="t t-s t-m">* obligatorio: sin él no se cierra</text>
+  <text x="680" y="452" class="t t-s t-m">la pantalla avanza sin señal;</text>
+  <text x="680" y="470" class="t t-s t-m">cada paso queda en la cola</text>
+  <path d="M305 260h34M620 260h34" class="ln" style="stroke-dasharray:4 4"/>
+</svg></div><figcaption><b>Tres pantallas de la app de Jorge.</b> A la izquierda, el día: cinco órdenes en orden de visita, cada una con su tipo, dirección, ventana y un punto de color (verde a tiempo, naranja justo, gris pendiente), y abajo la barra de estado de la sincronización. En el centro, la orden de Elena abierta: cliente, dirección con botón de mapa, ventana, plan «Hogar 200», caja NAP y puerto, la ONT prevista y los materiales. A la derecha, el checklist de la instalación, con los pasos hechos marcados, el paso actual resaltado y los obligatorios con un asterisco. Arriba de cada pantalla, el indicador de red: con señal o sin señal, y cuántos cambios esperan para subir.</figcaption></figure><div class="prose"><p>Al abrir una orden aparece todo lo que el técnico necesita para hacer el trabajo sin llamar a nadie:</p><ul><li><b>Datos del cliente</b>: nombre, teléfono, dirección con sus coordenadas y un botón que abre la navegación, más las notas que dejó el agente al agendar («portón verde, tocar fuerte»).</li><li><b>Datos del servicio</b>: el plan contratado, la caja NAP y el puerto donde va la acometida, la posición esperada en la OLT y el equipo previsto. Para Elena: <code>NAP</code> de su manzana, <code>0/5/3/1</code>, ONT de la marca A.</li><li><b>Historia de la casa</b>: las visitas anteriores con su código de cierre y sus mediciones. En una instalación nueva está vacía; en una reparación es lo primero que conviene mirar (<a href="08-medir-y-activar.html">capítulo 8</a>).</li><li><b>Materiales previstos</b>: la ONT, el cable de acometida, la roseta y los conectores que la orden espera que use, que salen de su camioneta (<a href="09-inventario-en-campo.html">capítulo 9</a>).</li></ul><p>Fíjate en lo que <b>no</b> aparece: la factura del cliente, sus reclamos comerciales, su número de tarjeta. La app muestra solo lo que el trabajo necesita. Es una regla de privacidad, pero también de diseño: cada dato que se baja al teléfono es un dato que puede perderse con el teléfono.</p><p>Toda esa información se baja <b>antes</b> de salir. Al abrir la app con buena señal, el teléfono descarga las órdenes del día con sus datos y sus checklists, y las guarda en una <b>base de datos local</b> (<i>local database</i>), un archivo dentro del propio teléfono. Si después, en el sótano, Jorge abre la orden, la app no le pregunta nada al servidor: lee su copia. Es lo que se llama diseño <b>primero sin conexión</b> (<i>offline-first</i>), y es la decisión que más condiciona todo lo demás.</p></div></section>
+<section><h2>Llegada y salida con geolocalización</h2><div class="prose"><p>Cuando Jorge sale hacia la casa de Elena, toca «En camino». La orden cambia de estado (<a href="03-ciclo-de-vida-de-la-orden.html">capítulo 3</a>) y el FSM calcula la <b>hora estimada de llegada</b> (<i>estimated time of arrival</i>, <b>ETA</b>) con la posición del teléfono y la ruta. Esa hora es la que el <b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente) usa para mandarle a Elena el aviso «Jorge va en camino, llega cerca de las 9:10» (<a href="16-integraciones.html">capítulo 16</a>).</p><p>Para saber dónde está el teléfono, la app usa el <b>GPS</b> (<i>Global Positioning System</i>, sistema de posicionamiento global), el sistema de satélites que da la posición, ayudado por las antenas celulares y las redes Wi-Fi cercanas cuando el cielo no se ve. El resultado nunca es un punto exacto: es un punto con una <b>precisión</b> (<i>accuracy</i>), un radio que puede ser de 5 metros en la calle y de 50 o más dentro de una casa.</p><p>Al llegar, la app compara la posición con las coordenadas de la casa. Si el teléfono entra en un círculo de, por ejemplo, 100 metros alrededor de la dirección, una <b>geocerca</b> (<i>geofence</i>), la app propone «¿Llegaste a la casa de Elena?». Jorge confirma con un toque y la orden pasa a «en sitio». Al terminar, lo mismo al revés: la salida queda registrada con su hora y su posición.</p></div><figure class="fig fig-flujo" id="07-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 520" style="min-width:760px" role="img" aria-label="Flujo de la llegada del técnico. Participantes: la app de Jorge, el FSM, el CRM y el teléfono de Elena. Uno, Jorge toca En camino y la app manda el cambio de estado con su posición. Dos, el FSM calcula la hora estimada de llegada. Tres, el FSM publica el evento al CRM. Cuatro, el CRM avisa a Elena con la hora. Cinco, el teléfono de Jorge entra en la geocerca de 100 metros y la app propone la llegada. Seis, Jorge confirma y la app manda en sitio con hora, posición y precisión. Siete, el FSM guarda la llegada y para el reloj de cumplimiento de cita.">
+  <defs><symbol id="f72-celular" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></g></symbol><symbol id="f72-monitor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></g></symbol><symbol id="f72-persona" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></g></symbol><symbol id="f72-servidor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01M12 6.5h5M12 17.5h5"/></g></symbol>
+    <marker id="f72-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f72-fs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--d-sis)"/></marker>
+  </defs>
+  <rect x="30" y="16" width="150" height="54" rx="10" class="d-casa"/><use href="#f72-celular" x="40" y="26" width="32" height="32" class="ico"/>
+  <text x="78" y="40" class="t t-b">App de Jorge</text><text x="78" y="58" class="t t-s t-m">GPS y geocerca</text>
+  <rect x="240" y="16" width="150" height="54" rx="10" class="d-sis"/><use href="#f72-servidor" x="250" y="26" width="32" height="32" class="ico"/>
+  <text x="288" y="40" class="t t-b">FSM</text><text x="288" y="58" class="t t-s t-m">estado y ETA</text>
+  <rect x="450" y="16" width="150" height="54" rx="10" class="d-sis"/><use href="#f72-monitor" x="460" y="26" width="32" height="32" class="ico"/>
+  <text x="498" y="40" class="t t-b">CRM</text><text x="498" y="58" class="t t-s t-m">avisos al cliente</text>
+  <rect x="660" y="16" width="150" height="54" rx="10" class="d-casa"/><use href="#f72-persona" x="670" y="26" width="32" height="32" class="ico"/>
+  <text x="708" y="40" class="t t-b">Elena</text><text x="708" y="58" class="t t-s t-m">su teléfono</text>
+  <line x1="105" y1="70" x2="105" y2="480" class="vida"/><line x1="315" y1="70" x2="315" y2="480" class="vida"/>
+  <line x1="525" y1="70" x2="525" y2="480" class="vida"/><line x1="735" y1="70" x2="735" y2="480" class="vida"/>
+
+  <line x1="105" y1="112" x2="313" y2="114" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f72-fl)"/>
+  <text x="115" y="104" class="t t-s">① «En camino» + posición</text>
+  <path d="M315 136h40v26h-38" class="ln s-apl" style="stroke-width:2" fill="none" marker-end="url(#f72-fl)"/>
+  <text x="362" y="154" class="t t-s">② calcula la ETA: 9:10</text>
+  <line x1="315" y1="188" x2="523" y2="190" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#f72-fs)"/>
+  <text x="325" y="180" class="t t-s">③ evento «en camino, ETA 9:10»</text>
+  <line x1="525" y1="226" x2="733" y2="228" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#f72-fs)"/>
+  <text x="535" y="218" class="t t-s">④ «Jorge llega cerca de las 9:10»</text>
+
+  <circle cx="105" cy="290" r="22" class="ln" style="fill:none;stroke-dasharray:3 3;stroke:var(--d-casa)"/>
+  <text x="135" y="286" class="t t-s">⑤ entra en la geocerca (100 m):</text>
+  <text x="135" y="302" class="t t-s">«¿Llegaste a la casa de Elena?»</text>
+  <line x1="105" y1="356" x2="313" y2="358" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f72-fl)"/>
+  <text x="115" y="340" class="t t-s">⑥ «en sitio» · 9:10 · 12 m de precisión</text>
+  <path d="M315 384h40v26h-38" class="ln s-apl" style="stroke-width:2" fill="none" marker-end="url(#f72-fl)"/>
+  <text x="362" y="396" class="t t-s">⑦ guarda la llegada; cita cumplida</text>
+  <line x1="315" y1="440" x2="523" y2="442" class="ln" style="stroke-width:2;stroke:var(--d-sis);stroke-dasharray:5 4" marker-end="url(#f72-fs)"/>
+  <text x="325" y="432" class="t t-s">evento «en sitio» (historia del cliente)</text>
+
+  <g class="t t-xs t-b">
+    <path d="M850 96v104" class="ln s-apl" style="stroke-width:3"/><text x="860" y="140" class="k-apl">EN CAMINO</text><text x="860" y="156" class="t-m">aviso con hora</text>
+    <path d="M850 262v60" class="ln" style="stroke-width:3;stroke:var(--d-casa)"/><text x="860" y="292" class="k-casa">LLEGADA</text><text x="860" y="308" class="t-m">la app propone</text>
+    <path d="M850 340v110" class="ln" style="stroke-width:3;stroke:var(--d-sis)"/><text x="860" y="390" class="k-sis">REGISTRO</text><text x="860" y="406" class="t-m">hora y posición</text>
+  </g>
+  <text x="480" y="508" text-anchor="middle" class="t t-s t-m">La posición prueba que el teléfono estuvo cerca, con un margen; el trabajo lo prueban las fotos, las mediciones y la firma.</text>
+</svg></div><figcaption><b>La llegada, de la camioneta al aviso.</b> Cuatro participantes: la app de Jorge, el FSM, el CRM y el teléfono de Elena. ① Jorge toca «En camino»; la app manda el cambio de estado con su posición. ② El FSM calcula la hora estimada con la ruta. ③ El FSM publica el evento y ④ el CRM le manda a Elena el aviso con la hora. ⑤ El teléfono de Jorge entra en la geocerca de 100 m de la casa y la app propone la llegada. ⑥ Jorge confirma; la app manda «en sitio» con la hora del teléfono, la posición y su precisión. ⑦ El FSM la guarda y para el reloj de cumplimiento de cita. A la derecha, las fases: en camino, llegada y registro.</figcaption></figure><div class="prose"><h3>Lo que prueba y lo que no</h3><p>La marca de llegada sirve para tres cosas: medir si el técnico cumplió la ventana prometida (<a href="15-indicadores.html">capítulo 15</a>), dar al cliente un aviso más preciso y, si hay un reclamo, mostrar que el técnico estuvo en la puerta. Pero tiene límites que conviene conocer antes de usarla como prueba:</p><ul><li><b>Prueba que el teléfono estuvo cerca</b>, no que el técnico entró ni que hizo el trabajo. Para eso están las fotos, las mediciones y la firma.</li><li><b>La precisión cambia.</b> Un punto a 80 metros de la casa con 60 metros de precisión no dice «no llegó»: dice «no sabemos». Por eso la app guarda la precisión junto con la posición, y el sistema no rechaza una llegada solo por un punto impreciso.</li><li><b>La posición se puede falsear.</b> Hay aplicaciones que le dicen al teléfono que está en otro lugar. Los sistemas serios lo detectan en parte (el sistema operativo marca las posiciones simuladas) y lo cruzan con otras señales: la hora de la medición de potencia, la ONT que apareció en la OLT, la foto de la roseta.</li></ul><h3>La privacidad del técnico</h3><p>Que la app sepa dónde está el técnico tiene un costo para él. Un sistema que sigue la posición todo el día, también en el almuerzo y en el camino a casa, es vigilancia, y en muchos países la ley pone condiciones: decir qué se recoge y para qué, recoger solo durante el turno y solo lo necesario, y guardarlo un tiempo limitado. Los detalles de esas reglas están en el curso <a href="https://aaramirez.github.io/proteccion-de-datos/temario.html" target="_blank" rel="noopener">Protección de datos</a>. La práctica sana en un FSM es simple: la posición se usa para las marcas de estado de la orden y para la hora estimada, se deja de tomar al cerrar el turno y el técnico sabe cuándo se está tomando.</p></div></section>
+<section><h2>Checklist guiado por tipo de orden</h2><div class="prose"><p>Con Jorge en la puerta, la app abre el <b>checklist</b> (lista de verificación) de la orden. No es una lista fija: es la plantilla del tipo de orden (<a href="02-tipos-de-orden.html">capítulo 2</a>). Una instalación tiene unos quince pasos; un retiro, cinco; una reparación, los que hagan falta según lo que se encuentre.</p><p>Los pasos de una instalación de Fibra Ejemplo, resumidos:</p><ol class="steps"><li><span>Confirmar con el cliente dónde va la roseta y la ONT.</span></li><li><span>Revisar la caja NAP: foto del puerto libre antes de conectar.</span></li><li><span>Tender la acometida y fijarla.</span></li><li><span>Instalar la roseta; inspeccionar y limpiar el conector.</span></li><li><span>Medir la potencia en la roseta (<a href="08-medir-y-activar.html">capítulo 8</a>).</span></li><li><span>Escanear el número de serie de la ONT.</span></li><li><span>Conectar la ONT y esperar la activación.</span></li><li><span>Prueba de velocidad por cable.</span></li><li><span>Foto de la instalación terminada.</span></li><li><span>Explicar el Wi-Fi al cliente y pedir su firma.</span></li></ol><p>Hay dos clases de paso. Los <b>obligatorios</b> no dejan cerrar la orden si faltan: sin la potencia medida y sin el serial escaneado no hay cierre posible, porque son los datos que el resto del operador necesita (el inventario, la activación, la próxima reparación). Los <b>condicionales</b> solo aparecen si una respuesta anterior los pide: si Jorge responde que la caja NAP está dañada, aparece «foto del daño» y «¿se puede seguir?»; si responde que no, la orden se desvía a «fallida» con su motivo (<a href="03-ciclo-de-vida-de-la-orden.html">capítulo 3</a>).</p><p>En una reparación esa ramificación es la regla. La primera pregunta es qué luces muestra la ONT, y cada respuesta abre un camino distinto: con la luz <b>LOS</b> (<i>Loss of Signal</i>, pérdida de señal) en rojo, el siguiente paso es medir la potencia en la roseta; con la luz PON parpadeando, mirar en la app si la OLT ve la ONT; con todo en verde, probar la velocidad por cable. Así es como un checklist guía al técnico sin obligarlo a responder treinta preguntas que no aplican.</p></div><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Checklist que se adapta</h3></div><p class="hint">Responde el checklist de una reparación en una casa de Las Acacias. Elige lo que encuentras en cada paso y mira cómo aparecen y desaparecen los pasos siguientes, cuántas fotos se vuelven obligatorias y qué código de cierre propone la app al final. Prueba el caso de Carmen (casa 214): luz roja a los tres meses.</p><style>
+[id="07-lab-2"] .f7b-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+[id="07-lab-2"] ol.f7b-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+[id="07-lab-2"] ol.f7b-l li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+[id="07-lab-2"] ol.f7b-l li.act{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+[id="07-lab-2"] .f7b-q{font:600 .9rem var(--f-display);margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+[id="07-lab-2"] .f7b-q .f7b-n{font:700 .8rem var(--f-mono);color:var(--muted)}
+[id="07-lab-2"] .f7b-tag{font:600 .7rem var(--f-display);border-radius:999px;padding:1px 7px;background:var(--warm-soft);color:var(--warm)}
+[id="07-lab-2"] .f7b-tag.c{background:var(--accent-soft);color:var(--accent)}
+[id="07-lab-2"] .f7b-op{display:flex;flex-wrap:wrap;gap:6px}
+[id="07-lab-2"] .f7b-op button{font-size:.82rem}
+[id="07-lab-2"] .f7b-fin{border:2px solid var(--good);border-radius:10px;padding:10px;background:var(--good-soft)}
+[id="07-lab-2"] .f7b-fin.esc{border-color:var(--warm);background:var(--warm-soft)}
+[id="07-lab-2"] .f7b-mapa svg{width:100%;height:auto;min-width:300px;display:block}
+[id="07-lab-2"] .f7b-mapa .nd{fill:var(--grid);stroke:var(--line)}
+[id="07-lab-2"] .f7b-mapa .nd.v{fill:var(--accent)}
+[id="07-lab-2"] .f7b-mapa .nd.f{fill:var(--good)}
+[id="07-lab-2"] .f7b-mapa .ar{stroke:var(--line);stroke-width:1.2}
+[id="07-lab-2"] .f7b-mapa .ar.v{stroke:var(--accent);stroke-width:2.6}
+[id="07-lab-2"] .f7b-mapa text{font:11px var(--f-display);fill:var(--muted)}
+</style>
+<div class="btns" style="margin-bottom:10px">
+  <button type="button" id="f7b-carmen">Caso de Carmen (casa 214)</button>
+  <button type="button" id="f7b-masiva">Caso: sin luz en la caja</button>
+  <button type="button" id="f7b-rei">Empezar de nuevo</button>
+</div>
+<div class="f7b-cols">
+  <div><ol class="f7b-l" id="f7b-l" aria-live="polite"></ol></div>
+  <div class="f7b-mapa">
+    <div style="font:600 .82rem var(--f-display);color:var(--muted);margin-bottom:4px">La plantilla completa: en azul, los pasos que te tocaron</div>
+    <svg id="f7b-svg" viewBox="0 0 360 330" role="img" aria-label="Árbol de la plantilla del checklist de reparación con los pasos recorridos resaltados"></svg>
+  </div>
+</div>
+<div class="readout texto" id="f7b-out" aria-live="polite" style="margin-top:10px"></div>
+<p class="hint">Plantilla de ejemplo de Fibra Ejemplo. Umbral de aceptación: −24 dBm medidos en la roseta; rango de la ONT clase B+: −8 a −27 dBm. Toca una respuesta ya dada para cambiarla: los pasos siguientes se rehacen.</p></div><div class="prose"><p>Detrás del checklist hay una estructura de datos sencilla: cada paso tiene un identificador, una pregunta, el tipo de respuesta (sí o no, una opción de una lista, un número, una foto, un código escaneado), si es obligatorio y una <b>condición</b> que dice cuándo se muestra («solo si <code>luces = LOS</code>»). La plantilla es un archivo que el área de calidad cambia sin tocar la app: agregar un paso es editar la plantilla y publicarla, y los teléfonos la reciben en la próxima sincronización. Por eso cada respuesta guardada lleva también la <b>versión de la plantilla</b> con que se respondió, para que una auditoría de dentro de seis meses sepa qué preguntas se le hicieron al técnico (<a href="11-auditoria-de-calidad.html">capítulo 11</a>).</p></div></section>
+<section><h2>Fotos y evidencias</h2><div class="prose"><p>Una orden cerrada es una afirmación: «la instalación quedó bien». Las <b>evidencias</b> (<i>evidence</i>) son lo que la respalda, y la más usada es la foto. Fibra Ejemplo pide, en una instalación, cuatro fotos obligatorias: el puerto de la caja NAP antes de conectar, el mismo puerto con la acometida conectada y rotulada, la roseta instalada y la ONT en su lugar con las luces visibles.</p><p>Cada foto tiene que responder una pregunta concreta de una auditoría. «Foto de la instalación» no sirve; «foto del puerto 3 de la caja con la etiqueta de la acometida legible» sí. Si el auditor no puede contestar su pregunta mirando la foto, la foto no es evidencia (<a href="11-auditoria-de-calidad.html">capítulo 11</a>).</p><h3>Los metadatos</h3><p>Una foto de la app no es solo una imagen: lleva <b>metadatos</b> (<i>metadata</i>), datos sobre el dato. Algunos los escribe la cámara en el propio archivo, en el formato <b>EXIF</b> (<i>Exchangeable Image File Format</i>, formato de archivo de imagen intercambiable): la fecha y hora, el modelo del teléfono y, si está permitido, la posición. Otros los agrega la app aparte, en la base de datos: la orden, el paso del checklist al que corresponde, el técnico y una <b>huella digital</b> (<i>hash</i>), un número calculado a partir de los bytes de la imagen que cambia si alguien la edita después.</p></div><figure class="fig fig-esquema" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 440" style="min-width:760px" role="img" aria-label="Una foto de evidencia por dentro. A la izquierda, la imagen del puerto de la caja NAP con la etiqueta de la acometida. En el centro, sus metadatos en dos grupos: los que escribe la cámara en el archivo, en formato EXIF (fecha y hora, posición, modelo del teléfono, tamaño en píxeles), y los que agrega la app en la base de datos (orden, paso del checklist, técnico, versión de la plantilla y huella SHA-256). A la derecha, el peso: 3,8 megabytes tal como sale de la cámara y unos 350 kilobytes después de reducirla a 1.600 píxeles de lado. Abajo, la regla: la foto se toma desde la app, no se elige de la galería.">
+  
+  <rect x="30" y="30" width="250" height="300" rx="12" class="caja"/>
+  <text x="155" y="58" text-anchor="middle" class="t t-xs t-b t-m">LA IMAGEN</text>
+  <rect x="60" y="80" width="190" height="200" rx="8" class="c-fis"/>
+  <g class="ln" style="stroke-width:1.4">
+    <circle cx="100" cy="130" r="12" class="caja"/><circle cx="155" cy="130" r="12" class="caja"/><circle cx="210" cy="130" r="12" class="caja"/>
+    <circle cx="100" cy="190" r="12" class="caja"/><circle cx="155" cy="190" r="12" class="c-apl"/><circle cx="210" cy="190" r="12" class="caja"/>
+  </g>
+  <path d="M155 202v60" class="ln s-fis" style="stroke-width:3"/>
+  <rect x="166" y="232" width="74" height="22" rx="4" class="caja"/><text x="203" y="247" text-anchor="middle" class="t t-s t-mono">ACOM-3</text>
+  <text x="155" y="306" text-anchor="middle" class="t t-s">puerto 3 conectado y rotulado</text>
+
+  
+  <rect x="320" y="30" width="330" height="140" rx="12" class="c-red"/>
+  <text x="336" y="54" class="t t-xs t-b k-red">LOS ESCRIBE LA CÁMARA (EXIF, EN EL ARCHIVO)</text>
+  <g class="t t-s">
+    <text x="336" y="80">fecha y hora</text><text x="634" y="80" text-anchor="end" class="t-mono">martes 9:35:41</text>
+    <text x="336" y="102">posición</text><text x="634" y="102" text-anchor="end" class="t-mono">a 18 m de la casa</text>
+    <text x="336" y="124">modelo del teléfono</text><text x="634" y="124" text-anchor="end" class="t-mono">el de la empresa</text>
+    <text x="336" y="146">tamaño</text><text x="634" y="146" text-anchor="end" class="t-mono">4032 × 3024 px</text>
+  </g>
+  <rect x="320" y="190" width="330" height="140" rx="12" class="c-apl"/>
+  <text x="336" y="214" class="t t-xs t-b k-apl">LOS AGREGA LA APP (EN LA BASE DE DATOS)</text>
+  <g class="t t-s">
+    <text x="336" y="240">orden y paso</text><text x="634" y="240" text-anchor="end" class="t-mono">Elena · «puerto NAP conectado»</text>
+    <text x="336" y="262">técnico</text><text x="634" y="262" text-anchor="end" class="t-mono">Jorge</text>
+    <text x="336" y="284">plantilla</text><text x="634" y="284" text-anchor="end" class="t-mono">instalación v7</text>
+    <text x="336" y="306">huella SHA-256</text><text x="634" y="306" text-anchor="end" class="t-mono">9f3c…e2a1</text>
+  </g>
+  <path d="M282 180h34" class="ln" style="stroke-dasharray:4 4"/>
+
+  
+  <rect x="690" y="30" width="240" height="300" rx="12" class="caja"/>
+  <text x="810" y="58" text-anchor="middle" class="t t-xs t-b t-m">EL PESO</text>
+  <rect x="720" y="90" width="60" height="200" rx="4" class="c-fis"/>
+  <rect x="840" y="272" width="60" height="18" rx="4" class="c-enl"/>
+  <text x="750" y="84" text-anchor="middle" class="t t-s t-b">3,8 MB</text>
+  <text x="870" y="266" text-anchor="middle" class="t t-s t-b">350 KB</text>
+  <text x="750" y="310" text-anchor="middle" class="t t-s">de la cámara</text>
+  <text x="870" y="310" text-anchor="middle" class="t t-s">reducida</text>
+  <text x="870" y="166" text-anchor="middle" class="t t-s t-m">1.600 px</text>
+  <text x="870" y="182" text-anchor="middle" class="t t-s t-m">de lado:</text>
+  <text x="870" y="198" text-anchor="middle" class="t t-s t-m">se lee la</text>
+  <text x="870" y="214" text-anchor="middle" class="t t-s t-m">etiqueta</text>
+
+  <rect x="30" y="360" width="900" height="54" rx="10" class="c-enl"/>
+  <text x="480" y="384" text-anchor="middle" class="t t-b">La foto se toma desde la app, no se elige de la galería:</text>
+  <text x="480" y="402" text-anchor="middle" class="t t-s">así la hora y la posición son las del momento, y la huella delata cualquier edición posterior.</text>
+</svg></div><figcaption><b>Una foto de evidencia, por dentro.</b> A la izquierda, la imagen del puerto de la caja NAP. En el centro, sus metadatos en dos grupos: los que escribe la cámara en el archivo (EXIF: fecha y hora, posición, modelo del teléfono, tamaño en píxeles) y los que agrega la app (orden, paso «puerto NAP conectado», técnico, versión de la plantilla, huella SHA-256). A la derecha, el peso: 3,8 MB tal como sale de la cámara de 12 megapíxeles y unos 350 KB después de que la app la reduce a 1.600 píxeles de lado, suficiente para leer una etiqueta. Abajo, una regla: la foto se toma desde la app, no se elige de la galería.</figcaption></figure><div class="prose"><p>Dos reglas evitan casi todos los problemas con las fotos:</p><ul><li><b>La foto se toma desde la app, no se elige de la galería.</b> Así la hora y la posición son las del momento, y nadie puede subir la foto de la instalación del vecino o de la semana pasada.</li><li><b>La app la reduce antes de guardarla.</b> Una foto de un teléfono moderno pesa entre 3 y 5 MB. Para leer una etiqueta alcanza con 1.600 píxeles de lado y una compresión moderada, unos 300 a 400 KB. Con cuatro fotos por instalación y cuatro instalaciones al día, la diferencia es de unos 60 MB contra 6 MB diarios por técnico: datos móviles, batería y, sobre todo, tiempo de espera cuando la señal es débil.</li></ul></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira los metadatos de una foto de tu teléfono</h3></div><p>Vas a leer con Python los metadatos EXIF de una foto que tomaste tú. Necesitas Python 3 y la biblioteca <b>Pillow</b>, que lee imágenes. Copia una foto de tu teléfono a tu computadora (envíatela por correo o pásala por cable; algunas aplicaciones de mensajería borran los metadatos al enviar) y guárdala como <code>foto.jpg</code> en la carpeta donde abres la terminal.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py -m pip install pillow</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>py -c "from PIL import Image, ExifTags; im=Image.open('foto.jpg'); e=im.getexif(); print(im.size); [print(ExifTags.TAGS.get(k,k), v) for k,v in e.items()]; print('GPS:', dict(e.get_ifd(0x8825)))"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m pip install pillow</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -c "from PIL import Image, ExifTags; im=Image.open('foto.jpg'); e=im.getexif(); print(im.size); [print(ExifTags.TAGS.get(k,k), v) for k,v in e.items()]; print('GPS:', dict(e.get_ifd(0x8825)))"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira la primera línea: el tamaño en píxeles. Compáralo con el peso del archivo que muestra tu explorador de archivos.</span></li><li><span>Busca <code>DateTime</code> y <code>Model</code>: la hora en que se tomó y el teléfono que la tomó.</span></li><li><span>Mira la línea <code>GPS:</code>. Si tu teléfono guarda la posición en las fotos, verás un diccionario con números; si no, aparece vacío.</span></li></ol><p><b>Qué observar:</b> una foto común guarda mucho más que la imagen: la hora, el teléfono y, a veces, el lugar exacto donde la tomaste. Eso es lo que hace útil una foto como evidencia de una visita, y también lo que obliga a cuidarla: una foto con posición dice dónde vive el cliente. Si la línea <code>GPS:</code> sale vacía, tu teléfono tiene apagada la ubicación de la cámara o la aplicación con que la enviaste la borró, que es justo lo que una app de campo no puede permitir.</p></div></section>
+<section><h2>Firma del cliente y conformidad</h2><div class="prose"><p>Al final de la instalación, Jorge le muestra a Elena un resumen en la pantalla: qué se instaló (la ONT y su serial, la roseta, los metros de acometida), la velocidad medida por cable y un recordatorio de cómo conectarse al Wi-Fi. Elena firma con el dedo sobre el vidrio.</p><p>Esa <b>firma digitalizada</b> (<i>captured signature</i>) es una imagen del trazo, guardada junto con la hora, la posición y el resumen que se le mostró. No es una <b>firma electrónica avanzada</b> (<i>advanced electronic signature</i>), la que usa certificados y tiene el mismo valor legal que una firma en papel; es una <b>conformidad</b> (<i>acknowledgement</i>): la prueba de que el cliente vio el resultado y no objetó nada en ese momento. Para un reclamo posterior («el técnico nunca vino»), alcanza; para un contrato, no.</p><p>Dos detalles de diseño que importan:</p><ul><li><b>El cliente firma lo que ve.</b> La app guarda el resumen exacto que mostró, con la versión del texto, y no solo la imagen de la firma. Una firma sin el documento que la acompaña no prueba nada.</li><li><b>Hay un camino cuando el cliente no puede firmar.</b> Si el cliente no está (un retiro en una casa vacía) o no quiere firmar, la app pide el motivo y, en su lugar, una foto de la fachada o el nombre de quien recibió. El cierre no se bloquea, pero queda marcado para que calidad lo revise.</li></ul><p>Algunos operadores reemplazan la firma por un código de un solo uso que el cliente recibe por mensaje y le dicta al técnico, o por una encuesta de satisfacción que llega al terminar. Cada uno tiene su costo: el código necesita que el cliente tenga el teléfono a mano; la encuesta llega tarde para resolver nada en el lugar.</p></div></section>
+<section><h2>Sin conexión: guardar primero, sincronizar después</h2><div class="prose"><p>Ahora el centro del capítulo. Mientras Jorge trabaja, la señal va y viene. La app tiene que tratar cada acción del técnico (confirmar la llegada, responder un paso, sacar una foto, escanear un serial, cerrar) de la misma manera, con o sin red:</p><ol class="steps"><li><span><b>Guardar en el teléfono.</b> La acción se escribe en la base de datos local, con la hora del teléfono, y la pantalla avanza. Jorge nunca espera al servidor.</span></li><li><span><b>Anotar el cambio en una cola.</b> Además, la app agrega un registro a una <b>cola de cambios pendientes</b> (<i>outbox</i>, bandeja de salida): «a las 9:45, orden de Elena, paso 5, potencia −21,3 dBm». La cola respeta el orden en que pasaron las cosas.</span></li><li><span><b>Enviar cuando haya señal.</b> Un proceso en segundo plano mira la red. Cuando hay conexión, toma el primer registro de la cola, lo manda, espera la confirmación del servidor y recién entonces lo borra de la cola. Después, el siguiente.</span></li></ol></div><figure class="fig fig-flujo" id="07-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 560" style="min-width:760px" role="img" aria-label="Flujo de guardar primero y sincronizar después. Participantes: Jorge, la app con su base local y su cola, y el servidor del FSM. Sin señal: uno, Jorge mide la potencia; dos, la app la guarda en la base local; tres, la anota en la cola; cuatro, Jorge escanea el serial y la app hace lo mismo; la pantalla avanza en cada paso. Con señal: cinco, la app manda el primer cambio con su identificador y la hora en que pasó; seis, el servidor lo guarda y confirma; siete, la app lo borra de la cola y manda el siguiente; ocho, la app baja lo que cambió en el servidor. Las fotos suben al final, por partes.">
+  <defs><symbol id="f74-celular" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></g></symbol><symbol id="f74-persona" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></g></symbol><symbol id="f74-servidor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01M12 6.5h5M12 17.5h5"/></g></symbol>
+    <marker id="f74-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f74-fs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--d-sis)"/></marker>
+  </defs>
+  <rect x="40" y="16" width="160" height="54" rx="10" class="caja"/><use href="#f74-persona" x="50" y="26" width="32" height="32" class="ico"/>
+  <text x="90" y="40" class="t t-b">Jorge</text><text x="90" y="58" class="t t-s t-m">en el sótano</text>
+  <rect x="270" y="16" width="260" height="54" rx="10" class="d-casa"/><use href="#f74-celular" x="280" y="26" width="32" height="32" class="ico"/>
+  <text x="320" y="40" class="t t-b">App</text><text x="320" y="58" class="t t-s t-m">base local + cola de cambios</text>
+  <rect x="600" y="16" width="180" height="54" rx="10" class="d-sis"/><use href="#f74-servidor" x="610" y="26" width="32" height="32" class="ico"/>
+  <text x="650" y="40" class="t t-b">Servidor FSM</text><text x="650" y="58" class="t t-s t-m">la orden «oficial»</text>
+  <line x1="120" y1="70" x2="120" y2="520" class="vida"/><line x1="400" y1="70" x2="400" y2="520" class="vida"/><line x1="690" y1="70" x2="690" y2="520" class="vida"/>
+
+  <rect x="60" y="84" width="680" height="190" rx="10" class="caja" style="stroke-dasharray:6 4;fill:none"/>
+  <text x="70" y="102" class="t t-xs t-b t-m">SIN SEÑAL</text>
+  <line x1="120" y1="126" x2="398" y2="128" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f74-fl)"/>
+  <text x="130" y="118" class="t t-s">① potencia −21,3 dBm (9:45)</text>
+  <path d="M400 146h40v20h-38" class="ln s-apl" fill="none" style="stroke-width:2" marker-end="url(#f74-fl)"/>
+  <text x="448" y="160" class="t t-s">② guarda en la base local: la pantalla avanza</text>
+  <path d="M400 184h40v20h-38" class="ln s-apl" fill="none" style="stroke-width:2" marker-end="url(#f74-fl)"/>
+  <text x="448" y="198" class="t t-s">③ anota en la cola: <tspan class="t-mono">c5 · 9:45 · potencia</tspan></text>
+  <line x1="120" y1="240" x2="398" y2="242" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f74-fl)"/>
+  <text x="130" y="232" class="t t-s">④ serial EJMP0001A2B3 (9:50): ② y ③ otra vez</text>
+  <line x1="420" y1="230" x2="680" y2="230" class="ln" style="stroke-dasharray:2 5"/>
+  <text x="560" y="262" text-anchor="middle" class="t t-s t-m">el servidor no sabe nada todavía</text>
+
+  <text x="70" y="304" class="t t-xs t-b k-enl">VUELVE LA SEÑAL</text>
+  <line x1="400" y1="330" x2="688" y2="332" class="ln" style="stroke-width:2.4;stroke:var(--d-sis)" marker-end="url(#f74-fs)"/>
+  <text x="410" y="322" class="t t-s">⑤ <tspan class="t-mono">c5</tspan> · pasó a las 9:45 · potencia</text>
+  <line x1="690" y1="368" x2="402" y2="370" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#f74-fs)"/>
+  <text x="440" y="362" class="t t-s">⑥ «guardado <tspan class="t-mono">c5</tspan>» (si llega dos veces: «ya lo tengo»)</text>
+  <line x1="400" y1="406" x2="688" y2="408" class="ln" style="stroke-width:2.4;stroke:var(--d-sis)" marker-end="url(#f74-fs)"/>
+  <text x="410" y="398" class="t t-s">⑦ borra <tspan class="t-mono">c5</tspan> de la cola y manda <tspan class="t-mono">c6</tspan> (serial)</text>
+  <line x1="690" y1="446" x2="402" y2="448" class="ln" style="stroke-width:2;stroke:var(--d-sis);stroke-dasharray:6 4" marker-end="url(#f74-fs)"/>
+  <text x="440" y="440" class="t t-s">⑧ baja lo nuevo: una orden más para la tarde</text>
+  <line x1="400" y1="486" x2="688" y2="488" class="ln" style="stroke-width:4;stroke:var(--line)" marker-end="url(#f74-fs)"/>
+  <text x="410" y="478" class="t t-s t-m">al final, las fotos, por partes</text>
+
+  <g class="t t-xs t-b">
+    <path d="M840 92v176" class="ln s-apl" style="stroke-width:3"/><text x="850" y="170" class="k-apl">TRABAJO</text><text x="850" y="186" class="t-m">sin esperar</text>
+    <path d="M840 314v110" class="ln" style="stroke-width:3;stroke:var(--d-sis)"/><text x="850" y="360" class="k-sis">SUBIDA</text><text x="850" y="376" class="t-m">en orden, una</text><text x="850" y="390" class="t-m">confirmación c/u</text>
+    <path d="M840 436v64" class="ln" style="stroke-width:3;stroke:var(--line)"/><text x="850" y="466" class="t-m">BAJADA Y FOTOS</text>
+  </g>
+  <text x="480" y="546" text-anchor="middle" class="t t-s t-m">Cada cambio viaja con su identificador y con la hora en que pasó, no con la hora en que llegó.</text>
+</svg></div><figcaption><b>Guardar primero, sincronizar después.</b> Tres participantes: Jorge, la app (con su base local y su cola) y el servidor del FSM. Arriba, sin señal: ① Jorge mide la potencia, ② la app la guarda en la base local y ③ la anota en la cola; ④ Jorge escanea el serial y la app hace lo mismo; la pantalla avanza en cada paso. Abajo, vuelve la señal: ⑤ la app manda el primer cambio con su identificador y la hora en que pasó; ⑥ el servidor lo guarda y confirma; ⑦ la app lo borra de la cola y manda el siguiente; ⑧ al final baja lo que cambió en el servidor mientras estaba sin señal, por ejemplo una orden nueva. Las fotos van al final, por partes. A la derecha, las fases: trabajo sin señal, subida en orden y bajada.</figcaption></figure><div class="prose"><p>Tres decisiones hacen que esto funcione sin perder ni duplicar nada:</p><p><b>Cada cambio tiene un identificador propio.</b> La app le pone a cada registro de la cola un identificador único que genera el teléfono. Si el servidor guardó el cambio pero la confirmación se perdió en el camino (pasa a menudo con señal débil), la app lo vuelve a mandar, el servidor reconoce el identificador y contesta «ya lo tengo» sin guardarlo dos veces. Esa propiedad se llama <b>idempotencia</b> (<i>idempotency</i>) y se construye en el <a href="17-construir-el-nucleo.html">capítulo 17</a>.</p><p><b>La hora que manda es la del momento, no la de llegada.</b> Cada cambio viaja con la hora en que Jorge lo hizo. Si el cierre llega al servidor a las 11:20 porque el teléfono estuvo una hora sin señal, la orden se cerró a las 10:20, que es lo que miden los indicadores. Como el reloj del teléfono puede estar mal, la app guarda también la diferencia entre su reloj y el del servidor en la última sincronización, y el servidor la usa para corregir.</p><p><b>Lo liviano primero, lo pesado después.</b> La cola manda primero los cambios de estado y los datos (unos cientos de bytes cada uno) y deja las fotos para el final, divididas en partes que se pueden retomar si la señal se corta a la mitad. Así, con una señal débil de un minuto, el despacho ya sabe que la orden se cerró y con qué serial, aunque las fotos tarden media hora más en subir. El servidor marca la orden como «cerrada, evidencias pendientes» hasta que llegan todas.</p></div><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Cierra sin señal</h3></div><p class="hint">Apaga la señal y completa la instalación de Elena en la app simulada: llegada, checklist, potencia, serial, fotos, firma y cierre. Mira cómo crece la cola de cambios pendientes y qué ve el despacho mientras tanto. Después enciende la señal, elige si es buena o débil, y mira qué se sincroniza primero, qué hora queda registrada en el servidor y cuánto tardan las fotos.</p><style>
+[id="07-lab-1"] .f7a-top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:10px}
+[id="07-lab-1"] .f7a-top .f7a-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="07-lab-1"] .f7a-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+[id="07-lab-1"] .f7a-tel{border:2px solid var(--line);border-radius:22px;padding:12px;background:var(--card)}
+[id="07-lab-1"] .f7a-bar{display:flex;justify-content:space-between;font:600 .78rem var(--f-mono);color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+[id="07-lab-1"] .f7a-red.on{color:var(--good)}
+[id="07-lab-1"] .f7a-red.off{color:var(--warm)}
+[id="07-lab-1"] ol.f7a-pasos{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+[id="07-lab-1"] ol.f7a-pasos li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;font-size:.86rem;padding:3px 6px;border-radius:6px}
+[id="07-lab-1"] ol.f7a-pasos li.hecho{color:var(--muted)}
+[id="07-lab-1"] ol.f7a-pasos li.actual{background:var(--accent-soft);font-weight:600}
+[id="07-lab-1"] ol.f7a-pasos li .f7a-m{font:.75rem var(--f-mono);color:var(--muted)}
+[id="07-lab-1"] .f7a-cola{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font:.78rem var(--f-mono);display:grid;gap:3px;max-height:190px;overflow:auto}
+[id="07-lab-1"] .f7a-cola .f7a-it{display:grid;grid-template-columns:1fr auto;gap:6px}
+[id="07-lab-1"] .f7a-cola .f7a-it.sub{color:var(--accent);font-weight:600}
+[id="07-lab-1"] .f7a-prog{height:4px;background:var(--grid);border-radius:2px;overflow:hidden;grid-column:1/-1}
+[id="07-lab-1"] .f7a-prog i{display:block;height:100%;background:var(--accent)}
+[id="07-lab-1"] .f7a-srv{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+[id="07-lab-1"] .f7a-srv h4{margin:0 0 6px;font:700 .9rem var(--f-display)}
+[id="07-lab-1"] .f7a-est{font:700 .95rem var(--f-display);margin-bottom:6px}
+[id="07-lab-1"] .f7a-est.ok{color:var(--good)}
+[id="07-lab-1"] .f7a-est.med{color:var(--warm)}
+[id="07-lab-1"] table.f7a-t{width:100%;border-collapse:collapse;font:.78rem var(--f-mono)}
+[id="07-lab-1"] table.f7a-t th,[id="07-lab-1"] table.f7a-t td{text-align:left;padding:2px 4px;border-bottom:1px solid var(--grid)}
+[id="07-lab-1"] table.f7a-t td.r{color:var(--warm)}
+</style>
+<div class="f7a-top">
+  <div class="f7a-g">Señal:
+    <div class="btns" role="group" aria-label="Señal del teléfono">
+      <button type="button" data-red="0" aria-pressed="true">Sin señal</button>
+      <button type="button" data-red="2" aria-pressed="false">Débil (2 KB/s)</button>
+      <button type="button" data-red="1" aria-pressed="false">Buena</button>
+    </div>
+  </div>
+  <div class="f7a-g">Orden de subida:
+    <div class="btns" role="group" aria-label="Orden de la cola">
+      <button type="button" data-pol="liv" aria-pressed="true">Lo liviano primero</button>
+      <button type="button" data-pol="fifo" aria-pressed="false">Todo en orden de llegada</button>
+    </div>
+  </div>
+  <label class="f7a-g"><input type="checkbox" id="f7a-perder"> Perder confirmaciones (señal inestable)</label>
+</div>
+<div class="f7a-cols">
+  <div class="f7a-tel">
+    <div class="f7a-bar"><span id="f7a-reloj">9:10</span><span class="f7a-red off" id="f7a-redtx">sin señal</span></div>
+    <div style="font:700 .9rem var(--f-display);margin-bottom:6px">Instalación · Elena Paredes · Los Sauces 14</div>
+    <ol class="f7a-pasos" id="f7a-pasos"></ol>
+    <div class="btns" style="margin-top:8px">
+      <button type="button" id="f7a-sig" class="primary">Hacer el siguiente paso</button>
+      <button type="button" id="f7a-todo">Hacer todos</button>
+      <button type="button" id="f7a-rei">Empezar de nuevo</button>
+    </div>
+    <div class="f7a-cola" id="f7a-cola" aria-label="Cola de cambios pendientes"></div>
+  </div>
+  <div class="f7a-srv">
+    <h4>Lo que ve el servidor del FSM (y el despacho)</h4>
+    <div class="f7a-est" id="f7a-est">Orden: en camino</div>
+    <div class="tbl"><table class="f7a-t"><thead><tr><th>Cambio</th><th>pasó</th><th>llegó</th></tr></thead><tbody id="f7a-tb"></tbody></table></div>
+  </div>
+</div>
+<div class="readout texto" id="f7a-out" aria-live="polite" style="margin-top:10px"></div>
+<p class="hint">Tamaños de ejemplo: un cambio de estado o un dato pesa menos de 1 KB; una foto reducida, unos 350 KB. La señal débil es de 2 KB/s, como en un subsuelo con apenas una barra. El reloj de la simulación corre más rápido que el real.</p></div><div class="prose"><h3>Lo que se baja</h3><p>La sincronización tiene dos sentidos. Además de subir lo que hizo el técnico, la app baja lo que cambió en el servidor: una orden nueva que el despacho le asignó a media mañana, una cita que el cliente reprogramó, una plantilla de checklist actualizada. Si la app está sin señal, Jorge no se entera de esos cambios hasta que vuelva la red, y eso tiene consecuencias. El despachador no puede contar con que un técnico sin señal vio la urgencia que le asignó; por eso la consola del despacho muestra la hora de la última sincronización de cada teléfono (<a href="05-asignacion-y-despacho.html">capítulo 5</a>), y una urgencia a un técnico que no sincroniza desde hace veinte minutos se confirma por teléfono.</p><p>El caso difícil es cuando los dos lados cambiaron lo mismo: el despachador reasigna a Marta la orden que Jorge ya está cerrando sin señal. Las reglas para resolver ese <b>conflicto</b> (<i>conflict</i>) son tema del <a href="18-app-sin-conexion-y-pruebas.html">capítulo 18</a>.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región lanzó una app de campo que guardaba todo en el servidor y mostraba una rueda girando mientras esperaba la respuesta. En la ciudad funcionaba. En los barrios con poca cobertura y en los edificios con cajas en el subsuelo, los técnicos esperaban, la app daba error, y terminaban anotando en papel para cargar todo por la noche desde su casa. Los indicadores de cumplimiento de cita se volvieron inútiles, porque las horas de cierre eran las de la noche. La segunda versión guardaba primero en el teléfono y subía después, con la hora del momento. Las horas de cierre volvieron a ser creíbles y el papel desapareció en un mes. La lección: si la app hace esperar al técnico, el técnico encuentra otra forma de trabajar, y los datos pagan.</p></div></section>
+<section><h2>Botones de ayuda: llamar, pedir soporte remoto, escalar</h2><div class="prose"><p>Hay momentos en que el técnico no puede resolver solo, y la app tiene que hacer que pedir ayuda sea más fácil que improvisar. Tres botones cubren casi todo:</p><ul><li><b>Llamar al despacho.</b> Abre una llamada con Ismael, el despachador de la central Norte, y le muestra en su consola qué orden tiene abierta el técnico. Sirve para lo que no es técnico: el cliente no está, la dirección no existe, hace falta otra cuadrilla con escalera grande.</li><li><b>Pedir soporte remoto.</b> Abre un pedido al segundo nivel técnico (el NOC o la oficina de altas) con los datos ya cargados: la orden, el serial escaneado, la potencia medida y el estado que la OLT ve de esa ONT. Quien atiende no tiene que preguntar «¿qué serial es?»; puede mirar el gestor de OLT o el ACS y responder. La activación desde la app y lo que pasa cuando falla están en el <a href="08-medir-y-activar.html">capítulo 8</a>.</li><li><b>Escalar.</b> Cuando el problema no es de esta casa (la caja NAP sin luz, un cable cortado en la calle), el técnico lo marca y la app crea un pedido para otra área, con fotos y posición. El ticket técnico y la avería masiva viven en el <b>NMS</b> y el sistema de tickets (<a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">curso NMS</a>); el FSM solo entrega el hallazgo y, si hace falta, recibe una orden nueva para la cuadrilla de planta.</li></ul><p>Un cuarto botón, menos visible, es de seguridad: el de <b>emergencia</b>, para un técnico que sufre un accidente o se siente amenazado. Manda la posición al supervisor y llama a un número fijo. Ojalá nunca se use; tiene que estar a un toque.</p><p>Cada uno de estos botones deja rastro en la orden: quién pidió ayuda, a qué hora y qué se le respondió. Ese rastro es lo que después permite medir cuánto tiempo pierden los técnicos esperando al segundo nivel, uno de los costos escondidos que aparecen en el <a href="15-indicadores.html">capítulo 15</a>.</p></div><div class="ml"><b>En la práctica</b><p>Para alguien de atención, la app del técnico es la fuente de las respuestas que el cliente pide por teléfono. «¿Dónde está el técnico?»: la hora estimada viene de la app. «El técnico dice que no estaba en casa»: la llegada tiene hora, posición y, si la política lo pide, una foto de la fachada. «Me instalaron mal»: la orden tiene la potencia medida, el serial y la foto de la roseta. Antes de prometerle algo a un cliente, conviene mirar la orden cerrada: la mitad de las veces la respuesta ya está ahí. Y si la orden figura «cerrada, evidencias pendientes», el trabajo está hecho y las fotos todavía están subiendo desde el teléfono del técnico.</p></div><div class="prose"><p>Cuando Jorge sale de la casa de Elena, a las 10:15, su teléfono tiene señal otra vez y la cola está vacía: la llegada, los quince pasos, la potencia, el serial, las cuatro fotos, la firma y el cierre ya están en el servidor, cada uno con la hora en que pasó. Ni Jorge ni Ismael tuvieron que pensar en la señal. La idea que ordena todo el capítulo es esta: <b>la app trabaja primero en el teléfono y después en el servidor; el técnico nunca espera a la señal para seguir trabajando.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué significa que una app sea «primero sin conexión»?</summary><p>Que guarda cada acción del técnico en una base de datos del propio teléfono y avanza sin esperar al servidor; la sincronización con el servidor ocurre después, en segundo plano, cuando hay señal.</p></details><details><summary>La llegada de un técnico quedó registrada a 80 m de la casa con una precisión de 60 m. ¿Prueba que no llegó?</summary><p>No. Con esa precisión, el teléfono pudo estar en la puerta. La posición prueba cercanía con un margen; para probar el trabajo están las fotos, las mediciones y la firma.</p></details><details><summary>¿Por qué cada cambio de la cola lleva un identificador generado por el teléfono?</summary><p>Para que, si el servidor guardó un cambio pero la confirmación se perdió y la app lo reenvía, el servidor lo reconozca y no lo guarde dos veces (idempotencia).</p></details><details><summary>Un técnico cierra una orden a las 10:20 sin señal y el cierre llega al servidor a las 11:20. ¿Qué hora debe quedar como hora de cierre y por qué?</summary><p>Las 10:20, la hora en que pasó. Los indicadores miden el trabajo, no la cobertura celular; por eso cada cambio viaja con la hora del momento (corregida por la diferencia de reloj del teléfono).</p></details><details><summary>¿Por qué la cola sube primero los cambios de estado y deja las fotos para el final?</summary><p>Porque los cambios pesan cientos de bytes y las fotos cientos de kilobytes: con poca señal, el despacho se entera rápido del cierre y del serial, y las fotos suben después por partes.</p></details><details><summary>¿Qué diferencia hay entre la firma del cliente en la app y una firma electrónica avanzada?</summary><p>La de la app es una imagen del trazo con hora, posición y el resumen mostrado: prueba conformidad con la visita. La avanzada usa certificados digitales y tiene el valor legal de una firma en papel.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo combina un teléfono el GPS, las antenas celulares y las redes Wi-Fi para calcular su posición dentro de una casa, y por qué la precisión empeora bajo techo?<small>Pista: busca «A-GPS» y «posicionamiento por Wi-Fi».</small></li><li>¿Qué es una función hash como SHA-256 y por qué dos imágenes casi iguales dan huellas completamente distintas?<small>Pista: busca «efecto avalancha función hash».</small></li><li>¿Cómo sabe el sistema operativo de un teléfono que una posición es simulada, y qué puede ver una app de eso?<small>Pista: busca «mock location Android isFromMockProvider».</small></li><li>¿Qué exige la ley de tu país para que una empresa pueda registrar la ubicación de sus empleados durante el turno?<small>Pista: busca la ley de protección de datos personales de tu país y «geolocalización de trabajadores».</small></li><li>¿Cómo comprime una foto el formato JPEG y por qué el formato HEIC de algunos teléfonos pesa menos con la misma calidad?<small>Pista: busca «compresión JPEG transformada del coseno» y «HEIF».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://web.dev/articles/offline-cookbook" target="_blank" rel="noopener">Offline-first: qué es y cómo se diseña (web.dev, inglés) <small>lectura</small></a><a class="vid" href="https://www.loc.gov/preservation/digital/formats/fdd/fdd000146.shtml" target="_blank" rel="noopener">Metadatos EXIF: especificación y campos (Library of Congress, inglés) <small>referencia</small></a><a class="vid" href="https://pillow.readthedocs.io/en/stable/reference/ExifTags.html" target="_blank" rel="noopener">Pillow: leer metadatos de imágenes (documentación, inglés) <small>referencia</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">La fuerza de trabajo en campo, capítulo 9 de «OSS» <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  // nodos: q = pregunta (ops: [texto, destino]), f = fin
+  const N={
+    luces:{q:'¿Qué luces muestra la ONT?',ops:[['Todo apagado','energia'],['LOS en rojo','roseta'],['PON parpadea','olt'],['PON fija, sin LOS','vel']],x:180,y:22},
+    energia:{q:'¿Llega energía al enchufe? Prueba con otro aparato.',ops:[['No','fElec'],['Sí','fuente']],fotos:['ONT apagada'],x:40,y:92},
+    fuente:{q:'Cambia la fuente de la ONT. ¿Enciende?',ops:[['Sí','fFuente'],['No','fOnt']],x:40,y:162},
+    roseta:{q:'Mide la potencia en la roseta con el medidor.',ops:[['−24 dBm o más','latig'],['Entre −24 y −27 dBm','nap'],['Menos de −27 o sin luz','nap2']],med:'potencia en la roseta',fotos:['pantalla del medidor'],x:150,y:92},
+    latig:{q:'Revisa el latiguillo de la roseta a la ONT. ¿Está dañado o pisado?',ops:[['Sí','fLatig'],['No','limpiar']],x:110,y:162},
+    limpiar:{q:'Inspecciona y limpia el conector de la ONT. ¿Se apagó la luz LOS?',ops:[['Sí','fLimpio'],['No','fOnt']],fotos:['conector en el microscopio'],x:110,y:232},
+    nap:{q:'Mide en el puerto de la caja NAP. ¿Llega −23 dBm o más?',ops:[['Sí','fAcom'],['No','fPlanta']],med:'potencia en la caja NAP',fotos:['puerto de la caja NAP'],x:180,y:162},
+    nap2:{q:'¿Hay luz en el puerto de la caja NAP?',ops:[['Sí','fCorte'],['No','vecinos']],fotos:['puerto de la caja NAP'],x:240,y:162},
+    vecinos:{q:'En la app: ¿los vecinos de la misma caja tienen servicio?',ops:[['Sí','fPuerto'],['No','fMasiva']],x:250,y:232},
+    olt:{q:'Consulta en la app el estado de la ONT en la OLT.',ops:[['No aparece','roseta'],['Aparece sin autorizar','serial'],['En operación','vel']],x:250,y:92},
+    serial:{q:'¿El serial de la orden coincide con el de la etiqueta de la ONT?',ops:[['No','fSerial'],['Sí','fAltas']],escanear:true,x:310,y:162},
+    vel:{q:'Prueba de velocidad por cable, con la computadora del técnico.',ops:[['Llega al plan','wifi'],['Muy por debajo','fRemoto']],med:'velocidad por cable',x:330,y:92},
+    wifi:{q:'¿El cliente se queja del Wi-Fi en algún cuarto?',ops:[['Sí','fWifi'],['No','fSinFalla']],x:330,y:232},
+    fElec:{f:'Sin falla de red: problema eléctrico de la casa.',fotos:['enchufe sin energía'],x:20,y:232},
+    fFuente:{f:'Fuente de la ONT dañada: reemplazada.',fotos:['ONT encendida con luces'],mat:'fuente nueva',x:40,y:300},
+    fOnt:{f:'ONT dañada: cambio de equipo.',fotos:['ONT nueva con luces'],escanear:true,mat:'ONT nueva (serial instalado y retirado)',med:'potencia en la ONT nueva',x:90,y:300},
+    fLatig:{f:'Latiguillo dañado: reemplazado.',fotos:['latiguillo dañado','ONT con luces'],mat:'latiguillo nuevo',med:'potencia en la ONT',x:140,y:232},
+    fLimpio:{f:'Conector sucio: limpieza.',fotos:['ONT con luces'],med:'potencia en la ONT',x:140,y:300},
+    fAcom:{f:'Acometida o roseta degradada: rehecha.',fotos:['roseta nueva'],mat:'acometida y roseta',med:'potencia nueva en la roseta',x:190,y:232},
+    fPlanta:{f:'Escalar a planta: la caja NAP o la distribución pierden luz.',esc:true,x:200,y:300},
+    fCorte:{f:'Acometida cortada: tendida de nuevo.',fotos:['acometida dañada','acometida nueva'],mat:'acometida',med:'potencia nueva en la roseta',x:230,y:232},
+    fPuerto:{f:'Puerto de la caja dañado: escalar a planta.',esc:true,x:250,y:300},
+    fMasiva:{f:'Posible avería masiva: escalar al NOC; esta orden se suspende.',esc:true,x:300,y:300},
+    fSerial:{f:'Serial mal cargado en la orden: corregido; se pide la activación otra vez.',x:290,y:232},
+    fAltas:{f:'Escalar a la oficina de altas: autorización pendiente.',esc:true,x:310,y:300},
+    fRemoto:{f:'Escalar a soporte remoto: perfil o sesión del cliente.',esc:true,x:350,y:162},
+    fWifi:{f:'Wi-Fi: cobertura; se recomienda otra ubicación o un repetidor.',x:340,y:300},
+    fSinFalla:{f:'Sin falla encontrada: orientación al cliente.',x:350,y:300}
+  };
+  // aristas para el dibujo
+  const ED=[];Object.keys(N).forEach(k=>{(N[k].ops||[]).forEach(o=>{if(!ED.some(e=>e[0]===k&&e[1]===o[1]))ED.push([k,o[1]]);});});
+  let camino=['luces'], resp={};
+  function render(){
+    // reconstruir camino desde resp
+    camino=['luces'];
+    let k='luces',guard=0;
+    while(N[k].ops&&resp[k]!=null&&guard++<20){const d=N[k].ops[resp[k]][1];if(camino.includes(d)){break;}camino.push(d);k=d;}
+    const ult=camino[camino.length-1];
+    let h='';
+    camino.forEach((id,i)=>{
+      const n=N[id];
+      if(n.f){
+        h+='<li class="f7b-fin'+(n.esc?' esc':'')+'"><div class="f7b-q"><span class="f7b-n">Cierre</span>'+n.f+'</div></li>';
+      } else {
+        const tags=(i>0?'<span class="f7b-tag c">condicional</span>':'')+(n.med?'<span class="f7b-tag">medición obligatoria</span>':'')+(n.fotos?'<span class="f7b-tag">foto obligatoria</span>':'')+(n.escanear?'<span class="f7b-tag">escanear serial</span>':'');
+        h+='<li class="'+(id===ult?'act':'')+'"><div class="f7b-q"><span class="f7b-n">Paso '+(i+1)+'</span>'+n.q+' '+tags+'</div><div class="f7b-op btns">'+
+          n.ops.map((o,j)=>'<button type="button" data-n="'+id+'" data-j="'+j+'" aria-pressed="'+(resp[id]===j)+'">'+o[0]+'</button>').join('')+'</div></li>';
+      }
+    });
+    $('#f7b-l').innerHTML=h;
+    $('#f7b-l').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      const id=b.dataset.n;resp[id]=+b.dataset.j;
+      // borrar respuestas de nodos que ya no están en el camino
+      const idx=camino.indexOf(id);camino.slice(idx+1).forEach(x=>{delete resp[x];});
+      render();
+      const act=$('#f7b-l').querySelector('li.act, li.f7b-fin');if(act&&act.scrollIntoView)act.scrollIntoView({block:'nearest'});
+    }));
+    // dibujo
+    let s='';
+    ED.forEach(e=>{const a=N[e[0]],b=N[e[1]];const v=camino.includes(e[0])&&camino[camino.indexOf(e[0])+1]===e[1];s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" class="ar'+(v?' v':'')+'"/>';});
+    Object.keys(N).forEach(k=>{const n=N[k],v=camino.includes(k);s+='<circle cx="'+n.x+'" cy="'+n.y+'" r="'+(n.f?6:8)+'" class="nd'+(v?(n.f?' f':' v'):'')+'"/>';});
+    s+='<text x="8" y="324">○ pregunta · • cierre · '+Object.keys(N).filter(k=>N[k].q).length+' preguntas en la plantilla</text>';
+    $('#f7b-svg').innerHTML=s;
+    // lectura
+    const fotos=[],meds=[],mats=[];let esc=false;
+    camino.forEach(id=>{const n=N[id];(n.fotos||[]).forEach(f=>fotos.push(f));if(n.med)meds.push(n.med);if(n.mat)mats.push(n.mat);if(n.escanear)esc=true;});
+    const preg=camino.filter(id=>N[id].q).length, tot=Object.keys(N).filter(k=>N[k].q).length;
+    const fin=N[ult].f?N[ult]:null;
+    let o='<span class="big">'+preg+' preguntas respondidas de '+tot+' que tiene la plantilla</span>';
+    o+='<span>Fotos obligatorias: '+(fotos.length?fotos.length+' ('+fotos.join(', ')+')':'ninguna todavía')+'.</span>';
+    o+='<span>Mediciones obligatorias: '+(meds.length?meds.join(', '):'ninguna todavía')+'.'+(esc?' Hay que escanear un serial.':'')+'</span>';
+    if(mats.length)o+='<span>Materiales que se descuentan de la camioneta: '+mats.join(', ')+'.</span>';
+    if(fin)o+='<span class="'+(fin.esc?'warn':'ok')+'">Cierre propuesto: '+fin.f+(fin.esc?' La app abre el pedido con la orden, el serial y las mediciones ya cargados.':' La app no deja cerrar hasta que estén las fotos y las mediciones de arriba.')+'</span>';
+    else o+='<span>Responde el paso resaltado. Los pasos de las otras ramas no se te preguntan.</span>';
+    $('#f7b-out').innerHTML=o;
+  }
+  function caso(arr){resp={};let k='luces';arr.forEach(j=>{resp[k]=j;k=N[k].ops[j][1];});render();}
+  $('#f7b-carmen').addEventListener('click',()=>caso([1,0,0]));
+  $('#f7b-masiva').addEventListener('click',()=>caso([1,2,1,1]));
+  $('#f7b-rei').addEventListener('click',()=>{resp={};render();});
+  render();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const R=document.querySelector('[id="07-lab-1"]');
+  const PASOS=[
+    {n:'Llegada (en sitio)',t:550,kb:0.4,f:0,e:'en sitio'},
+    {n:'Checklist: pasos 1 a 4',t:562,kb:1.8,f:0},
+    {n:'Foto: puerto NAP antes',t:565,kb:350,f:1},
+    {n:'Foto: puerto NAP conectado',t:575,kb:340,f:1},
+    {n:'Potencia en la roseta: −21,3 dBm',t:585,kb:0.3,f:0},
+    {n:'Serial escaneado: EJMP0001A2B3',t:590,kb:0.2,f:0},
+    {n:'Foto: roseta instalada',t:593,kb:360,f:1},
+    {n:'Velocidad por cable: 236 Mbps',t:600,kb:0.3,f:0},
+    {n:'Foto: ONT con luces',t:603,kb:330,f:1},
+    {n:'Firma de Elena',t:612,kb:28,f:0},
+    {n:'Cierre de la orden',t:614,kb:0.4,f:0,e:'completada'}
+  ];
+  const VEL={0:0,1:30000,2:120}; // KB por minuto simulado
+  let st;
+  const hm=m=>{m=Math.round(m*60)/60;const h=Math.floor(m/60),mi=Math.floor(m%60),s=Math.round((m*60)%60);return h+':'+String(mi).padStart(2,'0')+(s?':'+String(s).padStart(2,'0'):'');};
+  const hm0=m=>{const h=Math.floor(m/60),mi=Math.round(m%60);return h+':'+String(mi).padStart(2,'0');};
+  const corto=c=>c.f?c.n.replace('Foto: ','Foto · '):c.n.split(':')[0];
+  const kbt=k=>k<1?Math.round(k*1000)+' B':k<1000?(Math.round(k*10)/10).toLocaleString('es')+' KB':(Math.round(k/100)/10).toLocaleString('es')+' MB';
+  function reset(){st={i:0,reloj:550,red:st?st.red:0,pol:st?st.pol:'liv',cola:[],srv:[],reenv:0,idn:0};pintar();}
+  function hacer(){
+    if(st.i>=PASOS.length)return;
+    const p=PASOS[st.i];
+    st.reloj=Math.max(st.reloj,p.t);
+    st.cola.push({id:'c'+(++st.idn),n:p.n,t:st.reloj,kb:p.kb,f:p.f,e:p.e,env:0,ord:st.i});
+    st.i++;
+    pintar();
+  }
+  function siguienteDeCola(){
+    if(!st.cola.length)return null;
+    if(st.pol==='fifo')return st.cola[0];
+    return st.cola.find(c=>!c.f)||st.cola[0];
+  }
+  function tick(){
+    const v=VEL[st.red];
+    if(!v||!st.cola.length)return;
+    const dt=0.1; // minutos simulados por tic
+    let cap=v*dt;
+    st.reloj+=dt;
+    while(cap>0&&st.cola.length){
+      const c=siguienteDeCola();
+      const falta=c.kb-c.env, u=Math.min(falta,cap);
+      c.env+=u;cap-=u;
+      if(c.env>=c.kb-1e-9){
+        // llegó al servidor
+        let ya=st.srv.find(s=>s.id===c.id);
+        if(!ya)st.srv.push({id:c.id,n:c.n,t:c.t,lleg:st.reloj,f:c.f,e:c.e,ord:c.ord});
+        if($('#f7a-perder').checked&&!c.f&&!c.perdida&&Math.random()<0.4){
+          // la confirmación se pierde: el teléfono no sabe que llegó y lo reenvía
+          c.perdida=true;c.env=0;st.reenv++;
+          if(ya)ya.dup=(ya.dup||0);
+          continue;
+        }
+        st.cola.splice(st.cola.indexOf(c),1);
+      }
+    }
+    pintar();
+  }
+  function estadoSrv(){
+    const cierre=st.srv.find(s=>s.e==='completada'), sitio=st.srv.find(s=>s.e==='en sitio');
+    const fotos=st.srv.filter(s=>s.f).length, tot=PASOS.filter(p=>p.f).length;
+    if(cierre)return fotos<tot?{t:'Orden: completada, evidencias pendientes ('+fotos+' de '+tot+' fotos)',c:'med'}:{t:'Orden: completada con todas sus evidencias',c:'ok'};
+    if(sitio)return {t:'Orden: en sitio',c:''};
+    return {t:'Orden: en camino',c:''};
+  }
+  function pintar(){
+    $('#f7a-reloj').textContent=hm0(st.reloj);
+    const rt=$('#f7a-redtx');rt.textContent=st.red===0?'sin señal':st.red===2?'señal débil':'señal buena';rt.className='f7a-red '+(st.red?'on':'off');
+    R.querySelectorAll('[data-red]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.red===st.red)));
+    R.querySelectorAll('[data-pol]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pol===st.pol)));
+    $('#f7a-pasos').innerHTML=PASOS.map((p,k)=>'<li class="'+(k<st.i?'hecho':k===st.i?'actual':'')+'"><span>'+(k<st.i?'✓':(k+1))+'</span><span>'+p.n+'</span><span class="f7a-m">'+(k<st.i?hm0(p.t):'')+'</span></li>').join('');
+    $('#f7a-sig').disabled=st.i>=PASOS.length;$('#f7a-todo').disabled=st.i>=PASOS.length;
+    const sub=st.red?siguienteDeCola():null;
+    $('#f7a-cola').innerHTML='<b>Cola de cambios pendientes ('+st.cola.length+')</b>'+(st.cola.length?'':'<span>vacía: todo está en el servidor</span>')+
+      st.cola.map(c=>'<div class="f7a-it'+(c===sub?' sub':'')+'"><span>'+corto(c)+(c.perdida?' (reenvío)':'')+'</span><span>'+kbt(c.kb)+'</span>'+(c.f&&c.env>0?'<div class="f7a-prog"><i style="width:'+Math.round(c.env/c.kb*100)+'%"></i></div>':'')+'</div>').join('');
+    const es=estadoSrv(), e=$('#f7a-est');e.textContent=es.t;e.className='f7a-est '+es.c;
+    const srv=st.srv.slice().sort((a,b)=>a.lleg-b.lleg);
+    $('#f7a-tb').innerHTML=srv.length?srv.map(s=>'<tr><td>'+corto(s)+'</td><td>'+hm0(s.t)+'</td><td'+(s.lleg-s.t>5?' class="r"':'')+'>'+hm(s.lleg)+'</td></tr>').join(''):'<tr><td colspan="3">Todavía no llegó nada del teléfono.</td></tr>';
+    const pend=st.cola.reduce((a,c)=>a+c.kb-c.env,0);
+    const cierre=st.srv.find(s=>s.e==='completada');
+    let h='<span class="big">'+st.cola.length+' cambios en la cola · '+kbt(pend)+' por subir</span>';
+    if(st.red===0&&st.cola.length)h+='<span>Sin señal: Jorge sigue trabajando; cada paso queda guardado en el teléfono con su hora.</span>';
+    if(st.red&&st.cola.length){const v=VEL[st.red];h+='<span>Subiendo. Al ritmo actual faltan unos '+(pend/v<1?Math.max(1,Math.round(pend/v*60))+' s':Math.round(pend/v)+' min')+' de reloj.</span>';}
+    if(cierre){
+      const d=cierre.lleg-cierre.t;
+      h+='<span class="'+(d>5?'warn':'ok')+'">El cierre pasó a las '+hm0(cierre.t)+' y llegó al servidor a las '+hm(cierre.lleg)+'. La hora de cierre que queda registrada es la de las '+hm0(cierre.t)+'.</span>';
+      const ult=st.srv.filter(s=>s.f);
+      if(st.pol==='fifo'&&d>3)h+='<span>Con «todo en orden de llegada», el cierre esperó detrás de las fotos. Prueba «lo liviano primero».</span>';
+      if(st.pol==='liv'&&ult.length<4)h+='<span>Con «lo liviano primero», el despacho ya sabe que la orden se cerró y con qué serial; las fotos siguen subiendo por partes.</span>';
+    } else if(st.i>=PASOS.length) h+='<span>La orden está cerrada en el teléfono, pero el servidor todavía no lo sabe.</span>';
+    if(st.reenv)h+='<span>Confirmaciones perdidas: '+st.reenv+'. El teléfono reenvió esos cambios; el servidor reconoció su identificador y no los guardó dos veces (filas en el servidor: '+st.srv.length+').</span>';
+    $('#f7a-out').innerHTML=h;
+  }
+  R.querySelectorAll('[data-red]').forEach(b=>b.addEventListener('click',()=>{st.red=+b.dataset.red;pintar();}));
+  R.querySelectorAll('[data-pol]').forEach(b=>b.addEventListener('click',()=>{st.pol=b.dataset.pol;pintar();}));
+  $('#f7a-sig').addEventListener('click',hacer);
+  $('#f7a-todo').addEventListener('click',()=>{while(st.i<PASOS.length)hacer();});
+  $('#f7a-rei').addEventListener('click',reset);
+  reset();
+  setInterval(tick,150);
+})();
+</script>
+</body>
+</html>

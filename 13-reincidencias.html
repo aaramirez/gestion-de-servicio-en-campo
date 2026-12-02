@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reincidencias · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="reincidencias">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 13 DE 18</span><h1>Reincidencias: cuando hay que volver a la misma casa</h1><p class="lede">Una orden cerrada que vuelve a abrirse a la semana cuesta dos visitas y un cliente molesto. Este capítulo define qué cuenta como reincidencia, muestra cómo la ventana, el criterio, la atribución y las exclusiones cambian el número y el ranking, y por qué la caída de una tarjeta en la central puede culpar a un técnico que no hizo nada mal.</p></header>
+<section><div class="prose"><p>Es el último día de noviembre en la central Norte de Fibra Ejemplo. Leonor, la supervisora de campo, abre el tablero con la reincidencia a 30 días de las reparaciones de octubre y ve una cifra en rojo: el 41 % de las reparaciones de Las Acacias «volvió». Debajo, el ranking de técnicos pone a Raúl en el segundo peor puesto: 14 de sus 32 reparaciones tuvieron otra en la misma casa antes de los 30 días.</p><p>Leonor no llama a Raúl todavía. Primero mira las órdenes que volvieron. Trece de las catorce se abrieron el mismo día, el domingo 1 de noviembre de madrugada, entre las 3:12 y las 8:52, cuando se cayó la tarjeta 5 de la <code>OLT-NORTE-1</code>, la <b>OLT</b> (<i>Optical Line Terminal</i>, terminal de línea óptica) de la central que da servicio al barrio, y Las Acacias se quedó sin servicio. Raúl había dejado esas casas funcionando a fines de octubre; lo que falló después fue la central. El número decía «Raúl trabaja mal» y la verdad era «la cuenta no excluye las averías masivas».</p><p>Este capítulo trata de esa cuenta. La <b>reincidencia</b> es el indicador que mide si el trabajo en campo aguanta, y por eso es el que más se usa para pagar, capacitar y corregir. Pero no es un número que el sistema «trae»: es una definición que alguien escribe. Cambia la ventana, el criterio o las exclusiones, y cambian la tasa y el ranking. Aquí verás cada una de esas piezas y cómo se calcula, con los datos del <b>FSM</b> (<i>Field Service Management</i>, gestión del servicio en campo), el número de Leonor.</p></div><div class="analogia"><b>Imagínalo así</b><p>Llevas el auto al taller porque hace un ruido al frenar. El mecánico cambia las pastillas, te cobra y te lo devuelve. A los cinco días, el mismo ruido. Vuelves, y la pregunta que importa no es «¿cuántos autos arregló este taller?», sino «¿cuántos tuvo que volver a ver?». Ahora piensa en tres casos: vuelves a los cinco días por el mismo ruido; vuelves a los tres meses porque se te pinchó una llanta; vuelves a los diez días porque un árbol cayó sobre el capó. Solo el primero dice algo del trabajo del mecánico. Decidir cuál cuenta y cuál no es exactamente lo que hace una definición de reincidencia.</p></div></section>
+<section><h2>Tres reincidencias distintas</h2><div class="prose"><p>En el trabajo de campo se usan tres medidas con el mismo apellido. Conviene separarlas desde el principio, porque responden preguntas distintas y castigan a personas distintas.</p><p><b>Reincidencia de reparación</b> (<i>repeat repair</i>, reparación repetida). Una orden de reparación se cerró como resuelta y, poco después, la misma casa necesita otra reparación. Pregunta: <b>¿el arreglo aguantó?</b> Es la medida clásica del trabajo del técnico de reparaciones, como Raúl.</p><p><b>Falla temprana de instalación</b> (<i>early life failure</i>, falla de vida temprana; en algunos operadores, <i>infant failure</i>). Una instalación se cerró como completa y, en los días siguientes, la casa necesita una reparación. Pregunta: <b>¿la instalación quedó bien hecha?</b> Mide el trabajo de quien instala, como Jorge o las cuadrillas de Cuadrillas del Valle. Una acometida mal grapada o un conector sucio funcionan el día de la visita y fallan a la semana, cuando el viento mueve el cable o la humedad entra en el conector. El curso «OSS» la llama reincidencia a secas en su capítulo de <a href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">fuerza de campo</a>: es la misma idea.</p><p><b>Visitas repetidas</b> (<i>repeat visits</i>). Cualquier visita a la misma casa dentro de la ventana, sea del tipo que sea: una instalación seguida de un cambio de equipo, una reparación seguida de un retiro. Pregunta: <b>¿cuántas veces tuvimos que mandar a alguien a la misma puerta?</b> Mide el costo y la molestia para el cliente, no la calidad de una persona: sirve a finanzas y a quien diseña el proceso.</p></div><figure class="fig fig-esquema" id="13-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:760px" role="img" aria-label="Tres reincidencias en tres líneas de tiempo de 30 días. Arriba, reincidencia de reparación: una reparación de Raúl el día 0 y otra reparación en la misma casa el día 5; pregunta si el arreglo aguantó; la mira la supervisión de reparaciones. En el medio, falla temprana de instalación: la instalación de Jorge el día 0 y una reparación el día 9; pregunta si la instalación quedó bien; la mira la supervisión de instalaciones. Abajo, visitas repetidas: una instalación el día 0 y un cambio de equipo el día 12; pregunta cuántas veces fuimos; la miran finanzas y procesos. La franja sombreada es la ventana de 30 días.">
+  
+  <rect x="300" y="40" width="460" height="330" rx="8" class="c-red" style="opacity:.35"/>
+  <text x="530" y="30" text-anchor="middle" class="t t-s k-red t-b">ventana de 30 días desde el cierre</text>
+  <text x="20" y="30" class="t t-xs t-b t-m">MEDIDA</text>
+  <text x="790" y="30" class="t t-xs t-b t-m">LA MIRA</text>
+
+  
+  <text x="20" y="92" class="t t-b">Reincidencia de reparación</text>
+  <text x="20" y="112" class="t t-s t-m">¿el arreglo aguantó?</text>
+  <line x1="300" y1="100" x2="760" y2="100" class="ln"/>
+  <circle cx="300" cy="100" r="10" class="c-apl" style="fill:var(--c-apl)"/>
+  <text x="300" y="76" text-anchor="middle" class="t t-s">reparación (Raúl)</text>
+  <circle cx="377" cy="100" r="10" class="c-apl" style="stroke-width:3"/>
+  <text x="392" y="132" class="t t-s">reparación, día 5</text>
+  <path d="M310 88 Q340 64 368 88" class="ln s-apl" style="stroke-width:2"/>
+  <text x="790" y="96" class="t t-s">Supervisión de</text>
+  <text x="790" y="112" class="t t-s">reparaciones</text>
+
+  
+  <text x="20" y="202" class="t t-b">Falla temprana de instalación</text>
+  <text x="20" y="222" class="t t-s t-m">¿la instalación quedó bien?</text>
+  <line x1="300" y1="210" x2="760" y2="210" class="ln"/>
+  <circle cx="300" cy="210" r="10" class="c-enl" style="fill:var(--c-enl)"/>
+  <text x="300" y="186" text-anchor="middle" class="t t-s">instalación (Jorge)</text>
+  <circle cx="438" cy="210" r="10" class="c-apl" style="stroke-width:3"/>
+  <text x="453" y="242" class="t t-s">reparación, día 9</text>
+  <path d="M310 198 Q370 160 428 198" class="ln s-apl" style="stroke-width:2"/>
+  <text x="790" y="206" class="t t-s">Supervisión de</text>
+  <text x="790" y="222" class="t t-s">instalaciones</text>
+
+  
+  <text x="20" y="312" class="t t-b">Visitas repetidas</text>
+  <text x="20" y="332" class="t t-s t-m">¿cuántas veces fuimos?</text>
+  <line x1="300" y1="320" x2="760" y2="320" class="ln"/>
+  <circle cx="300" cy="320" r="10" class="c-enl" style="fill:var(--c-enl)"/>
+  <text x="300" y="296" text-anchor="middle" class="t t-s">instalación</text>
+  <circle cx="484" cy="320" r="10" class="c-tra" style="stroke-width:3"/>
+  <text x="499" y="352" class="t t-s">cambio de equipo, día 12</text>
+  <path d="M310 308 Q392 262 474 308" class="ln s-tra" style="stroke-width:2"/>
+  <text x="790" y="316" class="t t-s">Finanzas, procesos</text>
+  <text x="790" y="332" class="t t-s">y experiencia del cliente</text>
+
+  
+  <line x1="300" y1="390" x2="760" y2="390" class="ln"/>
+  <g class="t t-s t-m" text-anchor="middle">
+    <line x1="300" y1="385" x2="300" y2="395" class="ln"/><text x="300" y="410">0</text>
+    <line x1="407" y1="385" x2="407" y2="395" class="ln"/><text x="407" y="410">7</text>
+    <line x1="530" y1="385" x2="530" y2="395" class="ln"/><text x="530" y="410">15</text>
+    <line x1="760" y1="385" x2="760" y2="395" class="ln"/><text x="760" y="410">30</text></g><text x="772" y="394" class="t t-s t-m">días desde el cierre</text><g>
+  </g>
+  <circle cx="26" cy="398" r="6" style="fill:var(--muted)"/><text x="38" y="402" class="t t-s t-m">orden de origen</text>
+  <circle cx="140" cy="398" r="6" class="caja" style="stroke:var(--muted);stroke-width:2.5"/><text x="152" y="402" class="t t-s t-m">la que la hace reincidir</text>
+</svg></div><figcaption><b>Tres reincidencias, tres preguntas.</b> Tres líneas de tiempo, una por medida, cada una con la orden de origen a la izquierda (un círculo lleno) y la orden que la hace reincidir a la derecha (un círculo con borde). Arriba, la reincidencia de reparación: una reparación de Raúl cerrada el día 0 y otra reparación el día 5 en la misma casa; pregunta «¿el arreglo aguantó?». En el medio, la falla temprana de instalación: la instalación de Jorge del día 0 y una reparación el día 9; pregunta «¿la instalación quedó bien?». Abajo, las visitas repetidas: una instalación el día 0 y un cambio de equipo el día 12; pregunta «¿cuántas veces fuimos?». La franja sombreada marca la ventana de 30 días; a la derecha, quién mira cada medida.</figcaption></figure><div class="prose"><p>Las tres salen de la misma tabla: la historia de <b>órdenes de trabajo</b> (<i>work orders</i>) del FSM, con su casa, su tipo, su técnico, su cierre y sus <b>códigos de cierre y de causa</b>, que diseña el <a href="10-cierre-y-codigos.html">capítulo 10</a>. Cambia qué orden se toma como origen y qué orden posterior se busca.</p><div class="tbl"><table><thead><tr><th>Medida</th><th>Orden de origen</th><th>Orden que la hace reincidir</th><th>La mira</th></tr></thead><tbody><tr><td>Reincidencia de reparación</td><td>Reparación cerrada como resuelta</td><td>Otra reparación (o garantía) en la misma casa</td><td>Supervisión de reparaciones, contratistas</td></tr><tr><td>Falla temprana de instalación</td><td>Instalación completa</td><td>Una reparación en la misma casa</td><td>Supervisión de instalaciones, contratistas</td></tr><tr><td>Visitas repetidas</td><td>Cualquier visita completada</td><td>Cualquier otra visita a la misma casa</td><td>Finanzas, procesos, experiencia del cliente</td></tr></tbody></table></div><p>Cada medida es una <b>tasa</b> (<i>rate</i>): de todas las órdenes de origen de un período, qué porcentaje tuvo una orden posterior que cumple la regla. Si Raúl cerró 40 reparaciones en un mes y 3 tuvieron otra reparación dentro de la ventana, su reincidencia es 3 ÷ 40 = 7,5 %.</p></div></section>
+<section><h2>La ventana: 7, 15 o 30 días, contados desde el cierre</h2><div class="prose"><p>La <b>ventana</b> (<i>window</i>) es el plazo dentro del cual una orden posterior cuenta como reincidencia. Fuera de la ventana, la orden nueva es una falla nueva. Los valores más comunes son 7, 15 y 30 días, y cada uno mira una cosa distinta.</p><ul><li><b>7 días</b> encuentra el arreglo que no sirvió: el conector que nunca quedó bien, la falla que el técnico no encontró. Es la más ligada a la persona, pero deja afuera las fallas lentas, como la humedad que tarda dos semanas en entrar en una caja mal cerrada.</li><li><b>30 días</b> encuentra también esas fallas lentas, pero empieza a mezclar fallas que no tienen nada que ver con la visita: un vecino que pisó el cable, un corte de energía, un equipo que se dañó solo. Mide más el estado de la casa y de la red que el trabajo del técnico.</li><li><b>15 días</b> es el término medio que muchos operadores eligen para pagar a contratistas: lo bastante largo para ver las fallas lentas, lo bastante corto para que la causa siga siendo probable.</li></ul><p><b>Desde el cierre, no desde la creación.</b> La ventana se cuenta desde que la orden de origen se cerró, porque es el momento en que el técnico dijo «quedó funcionando». Si se contara desde que el cliente reclamó, una reparación que tardó cuatro días en hacerse tendría cuatro días menos de ventana que otra que se hizo en el día. Y del lado de la orden nueva, se usa su <b>creación</b>, no su cierre: lo que importa es cuándo volvió a fallar, no cuánto tardamos en atenderla.</p><p><b>La ventana necesita madurar.</b> Una reparación cerrada el 28 del mes todavía no tuvo 30 días para fallar cuando el mes termina. Si entra en la tasa del mes, cuenta como «no reincidió» aunque mañana pueda hacerlo, y la tasa sale más baja de lo que es. La regla es simple: <b>en la tasa de un período solo entran las órdenes cuya ventana ya terminó.</b> Por eso la reincidencia a 30 días de noviembre recién se puede publicar a fines de diciembre, y la de 7 días, a la semana. Es un precio que hay que conocer: cuanto más larga la ventana, más tarde llega la noticia.</p></div><figure class="fig fig-esquema" id="13-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="Línea de tiempo de 45 días. La reparación de origen se crea el día 0 y se cierra el día 2; desde el cierre salen tres franjas de 7, 15 y 30 días. Cuatro órdenes posteriores en la misma casa: la del día 6 entra en las tres ventanas, la del día 13 en las de 15 y 30, la del día 25 solo en la de 30 y la del día 40 en ninguna. Abajo, el fin de mes en el día 28: una reparación cerrada el día 26 todavía no completó su ventana de 7 días y queda fuera de la tasa del mes hasta que madure.">
+  
+  <text x="20" y="28" class="t t-xs t-b t-m">UNA REPARACIÓN Y SUS VENTANAS</text>
+  <line x1="80" y1="70" x2="890" y2="70" class="ln"/>
+  <rect x="80" y="60" width="36" height="20" rx="4" class="caja"/>
+  <circle cx="80" cy="70" r="6" style="fill:var(--muted)"/><text x="80" y="52" text-anchor="middle" class="t t-s">creada (día 0)</text>
+  <circle cx="116" cy="70" r="8" style="fill:var(--c-apl)"/><text x="122" y="52" class="t t-s t-b">cerrada (día 2)</text>
+  
+  <rect x="116" y="96" width="126" height="22" rx="4" class="c-apl"/><text x="250" y="112" class="t t-s k-apl t-b">7 días</text>
+  <rect x="116" y="126" width="270" height="22" rx="4" class="c-tra"/><text x="394" y="142" class="t t-s k-tra t-b">15 días</text>
+  <rect x="116" y="156" width="540" height="22" rx="4" class="c-red"/><text x="664" y="172" class="t t-s k-red t-b">30 días</text>
+  
+  <g>
+    <line x1="188" y1="86" x2="188" y2="196" class="ln ln-d"/><circle cx="188" cy="206" r="8" class="caja" style="stroke:var(--warm);stroke-width:3"/>
+    <text x="188" y="230" text-anchor="middle" class="t t-s">día 6</text><text x="188" y="246" text-anchor="middle" class="t t-s k-warm t-b">7 · 15 · 30</text>
+    <line x1="314" y1="86" x2="314" y2="196" class="ln ln-d"/><circle cx="314" cy="206" r="8" class="caja" style="stroke:var(--warm);stroke-width:3"/>
+    <text x="314" y="230" text-anchor="middle" class="t t-s">día 13</text><text x="314" y="246" text-anchor="middle" class="t t-s k-warm t-b">15 · 30</text>
+    <line x1="530" y1="86" x2="530" y2="196" class="ln ln-d"/><circle cx="530" cy="206" r="8" class="caja" style="stroke:var(--warm);stroke-width:3"/>
+    <text x="530" y="230" text-anchor="middle" class="t t-s">día 25</text><text x="530" y="246" text-anchor="middle" class="t t-s k-warm t-b">solo 30</text>
+    <line x1="800" y1="86" x2="800" y2="196" class="ln ln-d"/><circle cx="800" cy="206" r="8" class="caja" style="stroke:var(--muted);stroke-width:3"/>
+    <text x="800" y="230" text-anchor="middle" class="t t-s">día 40</text><text x="800" y="246" text-anchor="middle" class="t t-s t-m t-b">falla nueva</text>
+  </g>
+  <text x="890" y="88" text-anchor="end" class="t t-s t-m">día 45</text>
+
+  
+  <line x1="20" y1="276" x2="940" y2="276" class="ln" style="stroke:var(--line)"/>
+  <text x="20" y="302" class="t t-xs t-b t-m">LA VENTANA TIENE QUE MADURAR</text>
+  <line x1="80" y1="340" x2="890" y2="340" class="ln"/>
+  <line x1="584" y1="314" x2="584" y2="372" class="ln s-warm" style="stroke-width:2.5"/>
+  <text x="590" y="326" class="t t-s k-warm t-b">fin del mes (día 28)</text>
+  <circle cx="548" cy="340" r="8" style="fill:var(--muted)"/>
+  <rect x="548" y="350" width="126" height="18" rx="4" class="caja apagado" style="stroke-dasharray:4 3"/>
+  <text x="540" y="320" text-anchor="end" class="t t-s">cerrada el día 26</text>
+  <text x="680" y="364" class="t t-s t-m">su ventana de 7 días termina el día 33:</text>
+  <text x="680" y="384" class="t t-s t-m">fuera de la tasa del mes hasta que madure</text>
+  <circle cx="152" cy="340" r="8" style="fill:var(--c-apl)"/>
+  <rect x="152" y="350" width="126" height="18" rx="4" class="c-apl"/>
+  <text x="90" y="384" class="t t-s">cerrada el día 4: su ventana ya terminó, entra en la tasa</text>
+</svg></div><figcaption><b>La ventana se cuenta desde el cierre y tiene que madurar.</b> Una línea de tiempo de 45 días. La reparación de origen se crea el día 0 y se cierra el día 2: de ahí parten tres franjas, de 7, 15 y 30 días. Cuatro órdenes posteriores en la misma casa, marcadas por la fecha en que se crearon: el día 6 (entra en las tres ventanas), el día 13 (entra en 15 y 30), el día 25 (solo en 30) y el día 40 (en ninguna: es una falla nueva). Abajo, el fin del mes en el día 28: una reparación cerrada el día 26 todavía no completó ni su ventana de 7 días, y queda gris, fuera de la tasa del mes hasta que madure.</figcaption></figure><div class="prose"><p>Hay un último detalle de la ventana: <b>una sola reincidencia por orden de origen</b>. Si después de la reparación de Raúl la casa tuvo dos reparaciones más en 30 días, la orden de Raúl reincidió una vez, no dos. La segunda reparación, a su vez, es origen de su propia cuenta: si tampoco aguantó, reincide ella, y se le atribuye a quien la hizo.</p></div></section>
+<section><h2>Misma causa o cualquier causa</h2><div class="prose"><p>Ya sabes cuándo buscar la orden siguiente. Falta decidir <b>cuál</b> cuenta. Hay dos criterios.</p><p><b>Cualquier causa</b> (<i>any cause</i>). Toda reparación en la misma casa dentro de la ventana cuenta, sin mirar qué tenía. Es fácil de calcular, porque no depende de los códigos, y difícil de discutir. Pero castiga al técnico por cosas que no hizo: si Raúl cambió un conector el lunes y el jueves la <b>ONT</b> (<i>Optical Network Terminal</i>, terminal de red óptica), el equipo donde termina la fibra en la casa, se quemó por una tormenta, la tasa de Raúl sube.</p><p><b>Misma causa</b> (<i>same cause</i>). Solo cuenta si la orden nueva tiene la misma causa que la de origen, o una causa de la misma familia. Si Raúl arregló un conector sucio y el jueves vuelve a fallar el conector, cuenta; si lo que falló fue la ONT, no. Es mucho más justo con la persona, pero depende de que los códigos de causa estén bien puestos, y abre una puerta peligrosa: el técnico que vuelve a la casa puede elegir una causa distinta para que la visita no cuente. El <a href="14-causa-raiz-y-contratistas.html">capítulo 14</a> muestra cómo se detecta esa trampa.</p><p>En la práctica, los operadores usan un punto intermedio: <b>misma familia de causa</b>. El catálogo del capítulo 10 agrupa las causas en familias (de la red, del equipo, de la instalación, de la casa del cliente y sin falla encontrada), y la regla cuenta como reincidencia la orden nueva cuya causa está en la misma familia que la de origen, o la orden nueva con causa «de la instalación» después de cualquier visita, porque una falla de instalación siempre es responsabilidad de quien estuvo antes.</p></div><div class="ml"><b>En la práctica</b><p>Muchos tableros publican las dos tasas una al lado de la otra. Si la de cualquier causa es mucho más alta que la de misma causa, la casa tiene muchas fallas que no son del técnico: mira la red y el equipo. Si las dos son casi iguales, casi todas las vueltas son por lo mismo: mira el trabajo. Y si la de misma causa es casi cero en un contratista y alta en los demás, mira cómo cierra sus órdenes antes de felicitarlo.</p></div></section>
+<section><h2>A quién se atribuye</h2><div class="prose"><p>Una reincidencia tiene al menos dos visitas: la que no aguantó y la que vino a arreglarla. La <b>atribución</b> (<i>attribution</i>) decide a cuál de las dos se le carga la reincidencia, y con ella, a qué técnico y a qué contratista.</p><p><b>A la visita de origen.</b> Es la regla más común y la que tiene más sentido: si la casa volvió a fallar, el trabajo que no aguantó fue el primero. La reincidencia es de quien cerró la orden de origen. Se usa para evaluar técnicos y para descontar en el pago al contratista.</p><p><b>Al último técnico.</b> Algunos tableros cargan la reincidencia a quien hizo la visita más reciente, porque «es el que tiene la casa ahora». Es un error frecuente: castiga al que vino a arreglar, que muchas veces es el técnico más experimentado, el que mandan cuando la primera visita falló. Sirve solo para una cosa: saber quién sabe qué está pasando en esa casa hoy.</p><p><b>Al contratista o a la cuadrilla.</b> Cuando una orden la hizo una cuadrilla de dos personas, o cuando lo que se paga es el contrato y no la persona, la reincidencia se carga a la empresa: Cuadrillas del Valle, en el ejemplo. La tasa de la empresa no es el promedio de sus técnicos, sino la cuenta de todas sus órdenes de origen y todas sus reincidencias.</p></div><figure class="fig fig-esquema" id="13-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:760px" role="img" aria-label="Una casa de Las Acacias con tres visitas en 20 días: el día 0 instala una cuadrilla de Cuadrillas del Valle, el día 6 Raúl repara un conector y el día 17 Marta vuelve por el mismo conector. Tres reglas de atribución. A la visita de origen: la falla del día 6 se carga a la instalación del día 0 como falla temprana de la cuadrilla, y la del día 17 a la reparación de Raúl. Al último técnico: las dos se cargan a Marta, que vino a arreglar. Al contratista: la falla temprana se suma a Cuadrillas del Valle y la reparación de Raúl a las cuadrillas propias. La regla de la visita de origen es la que se usa para evaluar.">
+  <defs>
+    <marker id="g133-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--warm)"/></marker>
+  </defs>
+  <text x="20" y="28" class="t t-xs t-b t-m">LA CASA Y SUS VISITAS</text>
+  <line x1="120" y1="80" x2="860" y2="80" class="ln"/>
+  
+  <rect x="100" y="44" width="140" height="56" rx="8" class="c-enl"/>
+  <text x="170" y="66" text-anchor="middle" class="t t-s t-b">Día 0 · instalación</text>
+  <text x="170" y="84" text-anchor="middle" class="t t-s">Cuadrillas del Valle</text>
+  <rect x="306" y="44" width="160" height="56" rx="8" class="c-apl"/>
+  <text x="386" y="66" text-anchor="middle" class="t t-s t-b">Día 6 · reparación</text>
+  <text x="386" y="84" text-anchor="middle" class="t t-s">Raúl (propio) · conector</text>
+  <rect x="700" y="44" width="160" height="56" rx="8" class="c-apl"/>
+  <text x="780" y="66" text-anchor="middle" class="t t-s t-b">Día 17 · reparación</text>
+  <text x="780" y="84" text-anchor="middle" class="t t-s">Marta (propia) · conector</text>
+
+  
+  <rect x="20" y="130" width="920" height="92" rx="10" class="caja"/>
+  <text x="36" y="154" class="t t-b">A la visita de origen</text>
+  <text x="36" y="172" class="t t-s t-m">la que no aguantó carga la vuelta</text>
+  <text x="36" y="206" class="t t-s k-enl t-b">la que se usa para evaluar</text>
+  <circle cx="300" cy="180" r="9" style="fill:var(--c-enl)"/><text x="300" y="206" text-anchor="middle" class="t t-s">cuadrilla</text>
+  <circle cx="480" cy="180" r="9" style="fill:var(--c-apl)"/><text x="480" y="206" text-anchor="middle" class="t t-s">Raúl</text>
+  <circle cx="800" cy="180" r="9" style="fill:var(--c-apl)"/><text x="800" y="206" text-anchor="middle" class="t t-s">Marta</text>
+  <path d="M470 172 Q390 140 312 172" class="ln s-warm" style="stroke-width:2" marker-end="url(#g133-fl)"/>
+  <text x="390" y="150" text-anchor="middle" class="t t-s k-warm">falla temprana de la cuadrilla</text>
+  <path d="M790 172 Q640 136 492 172" class="ln s-warm" style="stroke-width:2" marker-end="url(#g133-fl)"/>
+  <text x="640" y="150" text-anchor="middle" class="t t-s k-warm">reincidencia de Raúl</text>
+
+  
+  <rect x="20" y="236" width="920" height="92" rx="10" class="caja"/>
+  <text x="36" y="260" class="t t-b">Al último técnico</text>
+  <text x="36" y="278" class="t t-s t-m">castiga al que vino a arreglar</text>
+  <text x="36" y="312" class="t t-s k-warm t-b">error frecuente</text>
+  <circle cx="300" cy="286" r="9" style="fill:var(--c-enl)"/><text x="300" y="312" text-anchor="middle" class="t t-s">cuadrilla</text>
+  <circle cx="480" cy="286" r="9" style="fill:var(--c-apl)"/><text x="480" y="312" text-anchor="middle" class="t t-s">Raúl</text>
+  <circle cx="800" cy="286" r="12" class="caja" style="stroke:var(--warm);stroke-width:3.5"/><text x="800" y="316" text-anchor="middle" class="t t-s t-b k-warm">Marta: 2 vueltas</text>
+  <path d="M310 278 Q560 236 786 278" class="ln s-warm ln-d" style="stroke-width:2" marker-end="url(#g133-fl)"/>
+  <path d="M490 280 Q640 254 786 282" class="ln s-warm ln-d" style="stroke-width:2" marker-end="url(#g133-fl)"/>
+
+  
+  <rect x="20" y="342" width="920" height="100" rx="10" class="caja"/>
+  <text x="36" y="366" class="t t-b">Al contratista</text>
+  <text x="36" y="384" class="t t-s t-m">la empresa suma las de</text>
+  <text x="36" y="400" class="t t-s t-m">todas sus órdenes de origen</text>
+  <rect x="250" y="360" width="230" height="64" rx="8" class="c-enl"/>
+  <text x="365" y="384" text-anchor="middle" class="t t-s t-b">Cuadrillas del Valle</text>
+  <text x="365" y="404" text-anchor="middle" class="t t-s">+1 falla temprana</text>
+  <rect x="560" y="360" width="230" height="64" rx="8" class="c-apl"/>
+  <text x="675" y="384" text-anchor="middle" class="t t-s t-b">Cuadrillas propias</text>
+  <text x="675" y="404" text-anchor="middle" class="t t-s">+1 reincidencia de reparación</text>
+  <text x="480" y="462" text-anchor="middle" class="t t-s t-m">Las flechas van de la visita que encontró la falla a la visita que carga con ella.</text>
+</svg></div><figcaption><b>A quién se le carga la vuelta.</b> Una casa de Las Acacias con tres visitas en 20 días: el día 0 instala una cuadrilla de Cuadrillas del Valle; el día 6, Raúl repara un conector; el día 17, Marta vuelve por el mismo conector. Debajo, tres reglas de atribución, cada una con una flecha hacia quien se lleva la reincidencia. «A la visita de origen»: la falla del día 6 se le carga a la instalación del día 0 (falla temprana de la cuadrilla) y la del día 17, a la reparación de Raúl. «Al último técnico»: las dos se le cargan a Marta, que vino a arreglar. «Al contratista»: la falla temprana se suma a Cuadrillas del Valle, y la reparación de Raúl, a las cuadrillas propias. A la derecha, el texto de cada regla y por qué la del origen es la que se usa para evaluar.</figcaption></figure><div class="prose"><p>Un caso más: <b>la cadena</b>. Una casa con cinco reparaciones en un mes no es cinco técnicos malos, sino una falla que nadie encontró, casi siempre de la red o de la casa. El FSM puede marcar esas casas como <b>reincidentes crónicas</b> (<i>chronic repeaters</i>) y mandarlas a una revisión distinta: un técnico senior, una medición en la caja de la manzana, una acometida nueva.</p></div></section>
+<section><h2>Exclusiones: averías masivas, daño del cliente y órdenes que no se podían resolver en una visita</h2><div class="prose"><p>Volvamos a Leonor y a Raúl. La definición que dibujó su tablero era correcta en todo menos en una cosa: no tenía <b>exclusiones</b> (<i>exclusions</i>), la lista de órdenes que no cuentan como reincidencia aunque cumplan la ventana y el criterio. Hay tres familias.</p><h3>Averías masivas</h3><p>Una <b>avería masiva</b> (<i>mass outage</i>) es una falla de la red que deja sin servicio a muchas casas a la vez: una tarjeta de la OLT, un cable de distribución cortado, un corte de energía en la central. El <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red) la detecta y el área de gestión de servicio abre un <b>problema</b> (<i>problem</i>), un registro que agrupa a todos los clientes afectados (lo cuentan a fondo los cursos <a href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">OSS</a> y <a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">NMS</a>).</p><p>Durante la avería, muchos clientes llaman y algunos terminan con una orden de reparación, sobre todo si la falla dura horas o si al volver la red su ONT se queda trabada. Esas órdenes caen dentro de la ventana de la última visita que tuvo cada casa. Sin exclusión, cada una es una reincidencia falsa para un técnico que no hizo nada mal.</p><p>El caso de Las Acacias es el de la caída de la tarjeta 5 de la <code>OLT-NORTE-1</code>: un domingo, de 3:12 a 8:52 (340 minutos), unos 205 clientes del barrio sin servicio, unos 410 servicios entre Internet y voz, el problema <code>PS-3108</code> y 41 llamadas. Esa madrugada entraron 30 órdenes de reparación, todas con el código de causa <code>RED-AVERIA-MASIVA</code> del catálogo del capítulo 10, y muchas cayeron justo en la ventana de las reparaciones que Raúl había hecho en las últimas semanas de octubre.</p><p>Hay dos formas de excluirlas, y conviene usar las dos:</p><ol class="steps"><li><span><b>Por vínculo.</b> La orden nueva lleva el número del problema masivo (<code>PS-3108</code>) o la causa <code>RED-AVERIA-MASIVA</code>, porque el FSM la recibió agrupada desde el NMS o porque el agente la asoció al abrirla. Es la forma más limpia: se excluye toda orden vinculada a un problema masivo.</span></li><li><span><b>Por tiempo y lugar.</b> Si la orden no tiene vínculo, se excluye la que se creó durante la avería, o hasta unas horas después de que terminó, en una casa que dependía del equipo caído. Para saber qué casas dependían de la tarjeta 5 hace falta el inventario de red del <b>OSS</b> (<i>Operations Support Systems</i>, sistemas de soporte de la operación): el FSM le pregunta, o guarda en cada orden el puerto <b>PON</b> (<i>Passive Optical Network</i>, red óptica pasiva) de la casa, el puerto de la OLT del que cuelga.</span></li></ol></div><figure class="fig fig-flujo" id="13-diagrama-4"><div class="lienzo"><svg viewBox="0 0 1100 520" style="min-width:780px" role="img" aria-label="Flujo de la exclusión de una avería masiva con cinco participantes: la OLT-NORTE-1, el NMS, la gestión de servicio del OSS, el FSM y el cálculo de reincidencia. Uno: a las 3:12 la tarjeta 5 cae y la OLT avisa al NMS. Dos: el NMS pasa la alarma raíz a la gestión de servicio, que abre el problema PS-3108 con la lista de casas del puerto afectado. Tres: las órdenes de reparación del domingo llegan al FSM vinculadas a PS-3108. Cuatro: a las 8:52 la tarjeta vuelve y el problema se cierra con su hora de fin. Cinco: el cálculo de reincidencia descarta las órdenes vinculadas y las creadas en casas afectadas entre las 3:12 y las 8:52 más un margen. A la derecha, las reincidencias de Raúl bajan de catorce a una.">
+  <defs>
+    <marker id="g134-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-red)"/></marker>
+    <marker id="g134-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  
+  <rect x="30" y="16" width="140" height="50" rx="10" class="c-fis"/><text x="100" y="38" text-anchor="middle" class="t t-b t-mono" style="font-size:12px">OLT-NORTE-1</text><text x="100" y="56" text-anchor="middle" class="t t-s">tarjeta 5</text>
+  <rect x="200" y="16" width="140" height="50" rx="10" class="c-red"/><text x="270" y="38" text-anchor="middle" class="t t-b">NMS</text><text x="270" y="56" text-anchor="middle" class="t t-s">vigila la red</text>
+  <rect x="370" y="16" width="140" height="50" rx="10" class="c-red"/><text x="440" y="38" text-anchor="middle" class="t t-b">Gestión de servicio</text><text x="440" y="56" text-anchor="middle" class="t t-s">del OSS</text>
+  <rect x="540" y="16" width="140" height="50" rx="10" class="c-apl"/><text x="610" y="38" text-anchor="middle" class="t t-b">FSM</text><text x="610" y="56" text-anchor="middle" class="t t-s">órdenes de trabajo</text>
+  <rect x="710" y="16" width="140" height="50" rx="10" class="c-apl"/><text x="780" y="38" text-anchor="middle" class="t t-b">Cálculo de</text><text x="780" y="56" text-anchor="middle" class="t t-b">reincidencia</text>
+  <line x1="100" y1="66" x2="100" y2="480" class="vida"/>
+  <line x1="270" y1="66" x2="270" y2="480" class="vida"/>
+  <line x1="440" y1="66" x2="440" y2="480" class="vida"/>
+  <line x1="610" y1="66" x2="610" y2="480" class="vida"/>
+  <line x1="780" y1="66" x2="780" y2="480" class="vida"/>
+
+  
+  <text x="20" y="104" class="t t-s t-mono t-b">3:12</text>
+  <line x1="100" y1="112" x2="268" y2="114" class="ln s-red" style="stroke-width:2.2" marker-end="url(#g134-red)"/>
+  <text x="108" y="104" class="t t-s">① tarjeta 5 caída</text>
+  
+  <line x1="270" y1="160" x2="438" y2="162" class="ln s-red" style="stroke-width:2.2" marker-end="url(#g134-red)"/>
+  <text x="278" y="152" class="t t-s">② alarma raíz</text>
+  <rect x="380" y="172" width="210" height="40" rx="6" class="caja"/>
+  <text x="390" y="190" class="t t-s">abre <tspan class="t-mono t-b">PS-3108</tspan> con la lista</text>
+  <text x="390" y="205" class="t t-s">de casas del puerto afectado</text>
+  
+  <text x="20" y="252" class="t t-s t-mono t-b">dom.</text>
+  <line x1="440" y1="250" x2="608" y2="252" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g134-apl)"/>
+  <text x="448" y="242" class="t t-s">③ órdenes con vínculo</text>
+  <text x="448" y="272" class="t t-s t-m">reparaciones del domingo</text>
+  
+  <text x="20" y="316" class="t t-s t-mono t-b">8:52</text>
+  <line x1="100" y1="314" x2="268" y2="316" class="ln s-red ln-d" style="stroke-width:2" marker-end="url(#g134-red)"/>
+  <text x="108" y="306" class="t t-s">④ la tarjeta vuelve</text>
+  <line x1="270" y1="340" x2="438" y2="342" class="ln s-red ln-d" style="stroke-width:2" marker-end="url(#g134-red)"/>
+  <line x1="440" y1="366" x2="608" y2="368" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#g134-apl)"/>
+  <text x="448" y="358" class="t t-s">fin de <tspan class="t-mono">PS-3108</tspan>: 8:52</text>
+  
+  <line x1="610" y1="420" x2="778" y2="422" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g134-apl)"/>
+  <text x="618" y="412" class="t t-s">⑤ órdenes, vínculos y casas</text>
+  <rect x="640" y="434" width="250" height="40" rx="6" class="caja" style="stroke:var(--good);stroke-width:2"/>
+  <text x="650" y="452" class="t t-s">descarta las vinculadas y las de</text>
+  <text x="650" y="467" class="t t-s">casas afectadas de 3:12 a 8:52 + margen</text>
+
+  
+  <g>
+    <rect x="910" y="90" width="176" height="390" rx="10" class="caja"/>
+    <text x="998" y="114" text-anchor="middle" class="t t-xs t-b t-m">REINCIDENCIAS</text>
+    <text x="998" y="130" text-anchor="middle" class="t t-xs t-b t-m">DE RAÚL</text>
+    <text x="998" y="200" text-anchor="middle" class="t t-b k-warm" style="font-size:30px">14</text>
+    <text x="998" y="222" text-anchor="middle" class="t t-s">sin exclusión</text>
+    <path d="M998 240v150" class="ln s-warm" style="stroke-width:2.5" marker-end="url(#g134-apl)"/>
+    <text x="998" y="436" text-anchor="middle" class="t t-b" style="font-size:30px;fill:var(--good)">1</text>
+    <text x="998" y="458" text-anchor="middle" class="t t-s">con exclusión</text>
+  </g>
+  <text x="440" y="506" text-anchor="middle" class="t t-s t-m">Las flechas punteadas cierran la avería; sin la hora de fin no se sabe hasta cuándo excluir.</text>
+</svg></div><figcaption><b>Cómo se excluye una avería masiva, paso a paso.</b> Cinco participantes: la <code>OLT-NORTE-1</code>, el NMS, la gestión de servicio del OSS, el FSM y el cálculo de reincidencia. ① A las 3:12 la tarjeta 5 cae y la OLT avisa al NMS. ② El NMS agrupa las alarmas y la gestión de servicio abre el problema <code>PS-3108</code> con la lista de casas afectadas. ③ Las órdenes de reparación que se crean el domingo llegan al FSM con el vínculo a <code>PS-3108</code>. ④ A las 8:52 la tarjeta vuelve y el problema se cierra con su hora de fin. ⑤ El cálculo de reincidencia descarta las órdenes vinculadas y las creadas en casas del puerto afectado entre las 3:12 y las 8:52 más un margen. A la derecha, cuántas reincidencias quedan en cada paso.</figcaption></figure><div class="prose"><h3>Daño del cliente y causas ajenas</h3><p>Hay fallas que vuelven por algo que hizo el cliente o un tercero: el latiguillo pisado bajo el sillón, el router propio que el cliente conectó y configuró mal, la mascota que mordió el cable, el pintor que arrancó la roseta. Si la orden nueva cierra con una causa de la familia «casa del cliente» (<code>CASA-LATIGUILLO-DANADO</code>, <code>CASA-SIN-ENERGIA</code>) y una foto que lo prueba, no es reincidencia del técnico anterior. La luz roja de Carmen a los tres meses, por el latiguillo pisado, no habría contado de todos modos, porque cayó fuera de la ventana; pero si hubiera pasado a los cinco días, tampoco debería contar.</p><p>Es la exclusión que más se presta a la trampa: si «daño del cliente» excluye, todos querrán cerrar con «daño del cliente». Por eso se exige la foto y se audita una muestra, como en el <a href="11-auditoria-de-calidad.html">capítulo 11</a>.</p><h3>Órdenes que no se podían resolver en una visita</h3><p>Algunas visitas no terminan el trabajo, y no por culpa del técnico: falta un material que no estaba previsto, hay que pedir un permiso para entrar al poste, la falla está en la calle y necesita una cuadrilla de empalme. Si la primera visita cerró como <b>pendiente</b> o <b>derivada</b> con un código que lo dice, la segunda visita no es una reincidencia: es la continuación de la misma orden. Por eso el <a href="03-ciclo-de-vida-de-la-orden.html">capítulo 3</a> distingue entre una orden con varias visitas y dos órdenes distintas. La reincidencia solo se calcula sobre órdenes que se cerraron como resueltas.</p><div class="tbl"><table><thead><tr><th>Exclusión</th><th>Cómo se reconoce en los datos</th><th>Riesgo si no se aplica</th><th>Riesgo si se abusa</th></tr></thead><tbody><tr><td>Avería masiva</td><td>Vínculo al problema (<code>PS-3108</code>), o creada durante la avería en una casa del equipo caído</td><td>Reincidencias falsas para técnicos inocentes</td><td>Casi ninguno, si el vínculo lo pone el sistema</td></tr><tr><td>Daño del cliente o de terceros</td><td>Código de causa de la familia «casa del cliente» con foto</td><td>Se culpa al técnico por el sillón del cliente</td><td>Se esconde una mala instalación detrás del cliente</td></tr><tr><td>Trabajo que necesita varias visitas</td><td>Primera visita cerrada como pendiente o derivada, no como resuelta</td><td>Se cuenta dos veces el mismo trabajo</td><td>Se deja «pendiente» lo que debía resolverse</td></tr></tbody></table></div></div><div class="lab" id="13-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La avería que ensucia</h3></div><p class="hint">Las reparaciones de octubre y noviembre de Las Acacias con su reincidencia por técnico. Agrega una avería masiva en la central Norte, elige el día, la hora y cuánto dura, y mira cuántas reincidencias falsas aparecen y a quién culpan. Después enciende la exclusión por vínculo y la exclusión por tiempo y lugar, y mira cuánto limpia cada una.</p><style>
+[id="13-lab-1"] svg{width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="13-lab-1"] .f13a-tl{min-width:520px}
+[id="13-lab-1"] .f13a-bars{min-width:520px}
+[id="13-lab-1"] svg .tx{fill:var(--muted);font-size:12px}
+[id="13-lab-1"] svg .tn{fill:var(--ink);font-size:13px;font-weight:700}
+[id="13-lab-1"] svg .tv{fill:var(--ink);font:700 12px var(--f-mono)}
+[id="13-lab-1"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="13-lab-1"] svg .aver{fill:var(--warm);opacity:.25}
+[id="13-lab-1"] svg .aver-b{stroke:var(--warm);stroke-width:2}
+[id="13-lab-1"] svg .marg{fill:var(--warm);opacity:.1}
+[id="13-lab-1"] svg .pt{fill:var(--warm)}
+[id="13-lab-1"] svg .pt.fuera{fill:var(--muted);opacity:.45}
+[id="13-lab-1"] svg .real{fill:var(--accent)}
+[id="13-lab-1"] svg .falsa{fill:var(--warm)}
+[id="13-lab-1"] svg .fondo{fill:var(--grid)}
+[id="13-lab-1"] .f13a-chk{display:flex;flex-wrap:wrap;gap:8px 20px;font:500 .9rem var(--f-display)}
+[id="13-lab-1"] .f13a-chk label{display:flex;gap:6px;align-items:center}
+</style>
+<div class="ctls">
+  <label class="ctl">Día de la avería <output id="f13a-dv">dom 1 nov</output><input type="range" id="f13a-d" min="14" max="55" step="1" value="31" aria-label="Día de la avería"></label>
+  <label class="ctl">Hora de inicio <output id="f13a-hv">3:12</output><input type="range" id="f13a-h" min="0" max="1434" step="6" value="192" aria-label="Hora de inicio de la avería"></label>
+  <label class="ctl">Duración <output id="f13a-uv">340 min</output><input type="range" id="f13a-u" min="30" max="720" step="10" value="340" aria-label="Duración de la avería en minutos"></label>
+  <label class="ctl">Margen después del fin <output id="f13a-mv">4 h</output><input type="range" id="f13a-m" min="0" max="24" step="1" value="4" aria-label="Horas de margen después del fin de la avería para la exclusión por tiempo y lugar"></label>
+</div>
+<div class="opciones">
+  <label>Qué se cae<select id="f13a-alc" aria-label="Alcance de la avería"><option value="t">La tarjeta 5 de OLT-NORTE-1 (todo el barrio)</option><option value="p">Un puerto PON: 0/5/3 (manzanas 13 a 16)</option><option value="n">Ninguna avería</option></select></label>
+  <label>Ventana de reincidencia<select id="f13a-w" aria-label="Ventana de reincidencia"><option value="7">7 días</option><option value="15" selected>15 días</option><option value="30">30 días</option></select></label>
+</div>
+<div class="f13a-chk">
+  <label><input type="checkbox" id="f13a-ev"> Excluir por vínculo (la orden lleva PS-3108)</label>
+  <label><input type="checkbox" id="f13a-et"> Excluir por tiempo y lugar (casa afectada, durante la avería + margen)</label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg class="f13a-tl" id="f13a-tl" viewBox="0 0 640 120" role="img" aria-label="Línea de tiempo de octubre y noviembre con la avería y las órdenes de reparación que genera"></svg></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg class="f13a-bars" id="f13a-bars" viewBox="0 0 640 260" role="img" aria-label="Reincidencias por técnico: reales y falsas por la avería"></svg></div>
+<div class="legend"><span><i style="background:var(--accent)"></i>reincidencias reales</span><span><i style="background:var(--warm)"></i>reincidencias falsas (por la avería)</span></div>
+<div class="readout texto" id="f13a-out" aria-live="polite"></div>
+<p class="hint">Las reparaciones son las de octubre y noviembre del código de ejemplo (sin la avería real del 1 de noviembre); la avería y sus órdenes las simula el laboratorio. Cuentan las reparaciones cerradas dentro de la ventana anterior a la avería, con criterio de cualquier causa. De cada orden creada durante la avería, ocho de cada diez llevan el vínculo; de las que llegan después, tres de cada diez.</p></div><div class="prose"><h3>El cálculo completo, de punta a punta</h3><p>Con las cuatro piezas definidas, el cálculo es un procedimiento de pocos pasos. Escribirlo así es lo que permite que dos áreas lleguen al mismo número.</p><ol class="steps"><li><span><b>Tomar las órdenes de origen</b>: las del tipo que corresponde (reparaciones para la reincidencia de reparación, instalaciones para la falla temprana), cerradas como resueltas en el período y con la ventana ya madura.</span></li><li><span><b>Buscar, por cada una, la primera orden posterior en la misma casa</b> del tipo que se busca (una reparación, en las dos primeras medidas), creada después del cierre de la de origen.</span></li><li><span><b>Aplicar la ventana</b>: si la orden posterior se creó dentro de los N días, es candidata.</span></li><li><span><b>Aplicar el criterio</b>: si se usa misma causa o misma familia, comparar los códigos.</span></li><li><span><b>Aplicar las exclusiones</b>: descartar la candidata si está vinculada a una avería masiva, si cerró como daño del cliente con evidencia o si la de origen no estaba resuelta.</span></li><li><span><b>Atribuir</b>: la reincidencia es de la orden de origen, de su técnico y de su empresa.</span></li><li><span><b>Contar</b>: reincidencias ÷ órdenes de origen, por el corte que se quiera.</span></li></ol></div><figure class="fig fig-flujo" id="13-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 520" style="min-width:760px" role="img" aria-label="Embudo del cálculo de la reincidencia de reparación de octubre en Las Acacias, con la cantidad de órdenes que quedan en cada paso: 270 órdenes creadas en el mes; 123 reparaciones resueltas, las de origen; 87 con otra reparación posterior en la misma casa; 28 dentro de 15 días; 19 de la misma familia de causa; 16 sin exclusiones, atribuidas a la orden de origen; 16 dividido 123 da 13 por ciento. En detalle: todas las órdenes del mes; las reparaciones resueltas con ventana madura, que son las de origen; las que tienen una reparación posterior en la misma casa; las que caen dentro de la ventana de 15 días; las de la misma familia de causa; las que quedan tras excluir la avería de la tarjeta 5 y el daño del cliente; y la cuenta final, reincidencias dividido por órdenes de origen. A la derecha, la tabla del FSM de donde sale cada dato.">
+  <text x="20" y="26" class="t t-xs t-b t-m">PASO</text>
+  <text x="700" y="26" class="t t-xs t-b t-m">DE DÓNDE SALE EL DATO</text>
+  
+  <g>
+    <rect x="120" y="40" width="540" height="44" rx="6" class="caja"/>
+    <text x="390" y="60" text-anchor="middle" class="t t-b">① Todas las órdenes del mes</text>
+    <text x="390" y="77" text-anchor="middle" class="t t-s t-mono">270 órdenes creadas en octubre</text>
+    <text x="700" y="66" class="t t-s">órdenes (tipo, casa, cierre)</text>
+
+    <rect x="180" y="96" width="420" height="44" rx="6" class="c-apl"/>
+    <text x="390" y="116" text-anchor="middle" class="t t-b">② Reparaciones resueltas con ventana madura</text>
+    <text x="390" y="133" text-anchor="middle" class="t t-s t-mono">123 órdenes de origen</text>
+    <text x="700" y="114" class="t t-s">órdenes (estado final y</text>
+    <text x="700" y="130" class="t t-s">fecha de cierre)</text>
+
+    <rect x="230" y="152" width="320" height="44" rx="6" class="c-apl"/>
+    <text x="390" y="172" text-anchor="middle" class="t t-b">③ Con otra reparación en la casa</text>
+    <text x="390" y="189" text-anchor="middle" class="t t-s t-mono">87 (hasta el 30 de noviembre)</text>
+    <text x="700" y="178" class="t t-s">órdenes de la misma casa</text>
+
+    <rect x="260" y="208" width="260" height="44" rx="6" class="c-tra"/>
+    <text x="390" y="228" text-anchor="middle" class="t t-b">④ Dentro de 15 días</text>
+    <text x="390" y="245" text-anchor="middle" class="t t-s t-mono">28</text>
+    <text x="700" y="234" class="t t-s">fecha de creación de la nueva</text>
+
+    <rect x="280" y="264" width="220" height="44" rx="6" class="c-tra"/>
+    <text x="390" y="284" text-anchor="middle" class="t t-b">⑤ Misma familia de causa</text>
+    <text x="390" y="301" text-anchor="middle" class="t t-s t-mono">19</text>
+    <text x="700" y="290" class="t t-s">códigos de causa (capítulo 10)</text>
+
+    <rect x="300" y="320" width="180" height="44" rx="6" class="c-red"/>
+    <text x="390" y="340" text-anchor="middle" class="t t-b">⑥ Sin exclusiones</text>
+    <text x="390" y="357" text-anchor="middle" class="t t-s t-mono">16</text>
+    <text x="700" y="338" class="t t-s">problemas masivos (PS-3108)</text>
+    <text x="700" y="354" class="t t-s">y causas con foto</text>
+
+    <rect x="310" y="376" width="160" height="44" rx="6" class="c-red"/>
+    <text x="390" y="396" text-anchor="middle" class="t t-b">⑦ Atribuidas</text>
+    <text x="390" y="413" text-anchor="middle" class="t t-s">a la orden de origen</text>
+    <text x="700" y="402" class="t t-s">técnicos (empresa, cuadrilla)</text>
+  </g>
+  <line x1="680" y1="40" x2="680" y2="420" class="ln" style="stroke:var(--line)"/>
+  
+  <rect x="120" y="442" width="540" height="60" rx="10" class="caja" style="stroke:var(--accent);stroke-width:2"/>
+  <text x="390" y="466" text-anchor="middle" class="t t-b">reincidencia = 16 ÷ 123 = 13,0 %</text>
+  <text x="390" y="488" text-anchor="middle" class="t t-s t-m">reincidencias atribuidas ÷ órdenes de origen</text>
+  <text x="700" y="466" class="t t-s t-m">Cada paso descarta;</text>
+  <text x="700" y="482" class="t t-s t-m">ninguno agrega órdenes.</text>
+</svg></div><figcaption><b>El cálculo de la reincidencia como un embudo.</b> De arriba hacia abajo, siete pasos con la cantidad de órdenes que quedan en cada uno, para las reparaciones de octubre en Las Acacias del código de ejemplo. Entran las 270 órdenes del mes; quedan las reparaciones resueltas con ventana madura (las de origen); para cada una se busca la siguiente reparación en la misma casa; la ventana de 15 días deja solo las cercanas; el criterio de misma familia de causa descarta las que fallaron por otra cosa; las exclusiones quitan las de la avería de la tarjeta 5 y las de daño del cliente; lo que queda se atribuye a la orden de origen. Abajo, la cuenta final: 16 reincidencias ÷ 123 órdenes de origen, un 13 %. A la derecha, de qué tabla del FSM sale cada dato: órdenes, códigos de causa, problemas masivos y técnicos.</figcaption></figure><div class="prose"><p>Esa definición se escribe en un documento corto y se <b>publica antes de medir</b>, con sus cuatro piezas («ventana de 15 días desde el cierre, misma familia de causa, atribuida a la orden de origen, sin averías masivas ni daño del cliente con foto»), quién la aprobó y desde cuándo rige. Si cambia a mitad de año, hay que recalcular la historia con la regla nueva.</p><p>Mueve tú las piezas y mira el ranking, no solo la tasa: un técnico puede pasar del medio de la tabla al primer puesto solo por cambiar la ventana, y otro, del segundo puesto al último solo por excluir una avería.</p></div><div class="lab" id="13-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La tasa de reincidencia</h3></div><p class="hint">Las reparaciones e instalaciones de octubre en Las Acacias, con sus técnicos propios y las dos cuadrillas de Cuadrillas del Valle. Mueve la ventana (7, 15 o 30 días), elige el criterio (cualquier causa, misma familia o mismo código de causa) y enciende o apaga cada exclusión. Mira cómo cambian la tasa general y el ranking de técnicos y contratistas, y qué técnicos suben o bajan de puesto.</p><style>
+[id="13-lab-2"] .f13b-fila{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font:500 .9rem var(--f-display)}
+[id="13-lab-2"] .f13b-fila>b{font:700 .74rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:90px}
+[id="13-lab-2"] .f13b-fila label{display:flex;gap:6px;align-items:center}
+[id="13-lab-2"] table{width:100%;border-collapse:collapse;font-size:.88rem}
+[id="13-lab-2"] th,[id="13-lab-2"] td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+[id="13-lab-2"] td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+[id="13-lab-2"] .f13b-bar{position:relative;height:14px;background:var(--grid);border-radius:3px;min-width:80px}
+[id="13-lab-2"] .f13b-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}
+[id="13-lab-2"] .f13b-bar.poca i{background:var(--muted)}
+[id="13-lab-2"] .f13b-sube{color:var(--good);font-weight:700}
+[id="13-lab-2"] .f13b-baja{color:var(--warm);font-weight:700}
+[id="13-lab-2"] .f13b-igual{color:var(--muted)}
+[id="13-lab-2"] .f13b-emp{display:block;font-size:.76rem;color:var(--muted)}
+</style>
+<div class="f13b-fila" role="group" aria-label="Medida"><b>Medida</b><div class="btns"><button type="button" data-m="r" aria-pressed="true">Reincidencia de reparación</button><button type="button" data-m="i" aria-pressed="false">Falla temprana de instalación</button></div></div>
+<div class="f13b-fila" role="group" aria-label="Ventana"><b>Ventana</b><div class="btns"><button type="button" data-w="7" aria-pressed="false">7 días</button><button type="button" data-w="15" aria-pressed="true">15 días</button><button type="button" data-w="30" aria-pressed="false">30 días</button></div></div>
+<div class="f13b-fila" role="group" aria-label="Criterio"><b>Criterio</b><div class="btns"><button type="button" data-c="cualquiera" aria-pressed="true">Cualquier causa</button><button type="button" data-c="familia" aria-pressed="false">Misma familia</button><button type="button" data-c="misma" aria-pressed="false">Mismo código de causa</button></div></div>
+<div class="f13b-fila"><b>Excluir</b><label><input type="checkbox" id="f13b-xm" checked> la avería masiva del 1 de noviembre (PS-3108)</label><label><input type="checkbox" id="f13b-xc" checked> causas de la casa del cliente</label></div>
+<div class="f13b-fila" role="group" aria-label="Vista"><b>Ver por</b><div class="btns"><button type="button" data-v="t" aria-pressed="true">Técnico</button><button type="button" data-v="e" aria-pressed="false">Empresa</button></div></div>
+<div class="tbl"><table id="f13b-tabla" aria-label="Ranking de reincidencia, del que más reincide al que menos"></table></div>
+<div class="readout texto" id="f13b-out" aria-live="polite"></div>
+<p class="hint">Órdenes de origen: las reparaciones (con garantías) e instalaciones (con traslados) completadas en octubre en el código de ejemplo, con las reparaciones no canceladas que vinieron después, hasta el 30 de noviembre: todas las ventanas ya maduraron. Puesto 1 = el que más reincide, como en la práctica; con la misma tasa, el mismo puesto. «Misma familia» cuenta la vuelta de la misma familia de causa o con causa de la instalación; una instalación no tiene código de causa, así que con «mismo código» nunca reincide. La columna «con 7 días» muestra el puesto con la misma definición y ventana de 7 días; ▲ en rojo es quien sube hacia los primeros puestos al alargar la ventana. En gris, quien tiene menos de 15 órdenes de origen: su tasa se mueve mucho con una sola vuelta.</p></div></section>
+<section><h2>Cortar por técnico, contratista, zona, tipo de orden y modelo de equipo</h2><div class="prose"><p>Una tasa general dice si hay un problema. Para saber <b>dónde</b> está, hay que cortarla: calcular la misma tasa sobre subconjuntos de las órdenes. Los cortes que más se usan son cinco.</p><ul><li><b>Por técnico</b>: la tasa de cada persona sobre sus órdenes de origen. Es el corte que más se mira y el más peligroso, por lo que viene más abajo.</li><li><b>Por contratista</b>: la tasa de cada empresa, para el pago y la renovación del contrato.</li><li><b>Por zona</b>: la tasa por barrio, por manzana o por caja de la manzana (<code>NAP-ACA-NN</code>). Una manzana con mucha reincidencia y técnicos distintos apunta a la planta, no a las personas.</li><li><b>Por tipo de orden</b>: reparaciones de Internet, de voz o de Wi-Fi; instalaciones nuevas o traslados. Cada tipo tiene su tasa normal, y mezclarlos esconde problemas.</li><li><b>Por modelo de equipo</b>: la tasa según la marca y el modelo de la ONT instalada. Si un modelo reincide el doble que los otros, con los mismos técnicos y en las mismas zonas, el problema es el equipo.</li></ul><p>Dos cuidados antes de sacar conclusiones de un corte.</p><p><b>Pocas órdenes, mucho ruido.</b> Un técnico con 8 reparaciones y 2 reincidencias tiene un 25 %; uno con 80 y 12, un 15 %. ¿El primero es peor? No necesariamente: con 8 órdenes, una sola vuelta más o menos cambia la tasa en más de 12 puntos. Por eso los tableros serios muestran el número de órdenes al lado de la tasa, piden un mínimo (por ejemplo, 20 órdenes de origen) para entrar al ranking y comparan períodos más largos para las personas con poco volumen.</p><p><b>El reparto de las órdenes no es al azar.</b> El despachador del <a href="05-asignacion-y-despacho.html">capítulo 5</a> manda a los técnicos con más experiencia a las casas más difíciles, y esas casas reinciden más. Un técnico senior puede tener más reincidencia que uno nuevo justamente porque le dan los problemas que nadie resolvió. Antes de comparar personas, compara su mezcla de órdenes: tipo, zona y si la casa venía de reincidir.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Calcula la reincidencia por técnico y por zona con pandas</h3></div><p>Con el código de ejemplo del curso vas a calcular la reincidencia de reparación y la falla temprana de instalación de Las Acacias con ventanas de 7, 15 y 30 días, por técnico y por zona, y a ver qué pasa con la avería del domingo 1 de noviembre. Necesitas Python 3.11 o más nuevo; el proyecto se descarga de <code>https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip</code>, y su <code>README.md</code> explica la instalación con un entorno virtual. Los comandos van desde la carpeta <code>fsm-ejemplo</code>, con el entorno virtual activado.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap13.reincidencias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap13.reincidencias --criterio misma</code><button type="button" class="copiar">Copiar</button></div></div></div><p>El script escribe su definición antes de medir: la base son las órdenes completadas en octubre (así hasta la ventana de 30 días cabe entera en los datos, que llegan al 30 de noviembre); una orden vuelve si la misma casa abre otra reparación, no cancelada, dentro de la ventana contada desde el cierre; se excluyen la avería masiva (<code>RED-AVERIA-MASIVA</code>) y la familia «casa del cliente» (<code>CASA-…</code>), y la reincidencia se atribuye a quien cerró la primera orden. La parte central es un cruce de cada orden con las reparaciones posteriores de la misma casa:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">pares = base[["orden", "casa", "cierre", "codigo_causa"]].merge(</span>
+<span class="ln">    vuelven[["orden", "casa", "creada", "codigo_causa"]], on="casa", suffixes=("", "_vuelve"))</span>
+<span class="ln">pares = pares[(pares.creada &gt; pares.cierre)</span>
+<span class="ln">              &amp; (pares.creada &lt;= pares.cierre + pd.Timedelta(days=dias))]</span>
+<span class="ln">primera = pares.sort_values("creada").drop_duplicates("orden")   # una sola vuelta por orden</span>
+<span class="ln">base["vuelve"] = base.orden.isin(primera.orden)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Mira la tabla de tasas por ventana de la reparación y de la instalación: cuánto sube cada una de 7 a 30 días.</span></li><li><span>Compara los dos rankings por técnico (puesto 1 = el que más reincide) y la columna <code>cambio</code>.</span></li><li><span>Mira la tabla por zona: <code>ACA-1</code> son las manzanas 1 a 16 y <code>ACA-2</code>, de la 17 a la 32.</span></li><li><span>Al final, mira la reparación a 30 días con y sin excluir la avería masiva, y fíjate en el puesto de Raúl.</span></li><li><span>Repite con <code>--criterio misma</code>, que solo cuenta la vuelta con el mismo código de causa.</span></li></ol><p><b>Qué observar:</b> la reincidencia de reparación pasa del 10,6 % a 7 días al 24,4 % a 30 días, y la falla temprana de instalación, del 3,7 al 11,0 %. Al pasar de 7 a 30 días cambian de puesto 3 de los 6 técnicos de reparación y 5 de los 6 de instalación: Hugo encabeza los dos rankings a 7 días porque sus conectores sucios fallan enseguida, mientras que Lorena sube del 0 % a 7 días al primer puesto a 30 días (30 %), porque sus fallas de Wi-Fi tardan de una a cuatro semanas en aparecer, y Ernesto pasa del 3,3 al 30 %. En la zona <code>ACA-2</code>, la de la caja con humedad, las reparaciones reinciden un 34,1 % contra un 4,9 % en <code>ACA-1</code>. Sin excluir la avería aparecen 20 reincidencias falsas y Raúl salta del 3,1 al 43,8 %, del último puesto al segundo. Con <code>--criterio misma</code>, la falla temprana desaparece: una instalación no tiene código de causa, así que nunca «coincide». Es la razón por la que la regla de misma familia cuenta cualquier vuelta con causa de la instalación.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región pagaba un bono mensual a sus contratistas según la reincidencia a 30 días, por cualquier causa y sin exclusiones. Durante un trimestre, el contratista que trabajaba en la zona con más tormentas eléctricas perdió el bono tres meses seguidos y amenazó con dejar el contrato. Cuando el área de calidad recalculó con la misma ventana, pero excluyendo las averías masivas de la red y contando solo misma familia de causa, ese contratista pasó del último al segundo lugar. La regla se cambió, se publicó por escrito y se recalcularon los tres meses. La lección: una exclusión que falta puede costar un contratista bueno.</p></div></section>
+<section><h2>La reincidencia ante el cliente: en el CRM</h2><div class="prose"><p>La reincidencia también tiene un uso del lado del cliente: un cliente al que la misma falla le pasó dos veces en dos semanas está mucho más cerca de darse de baja. El <b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente) usa la historia de casos y órdenes para mostrar una alerta en la ficha del cliente, darle prioridad en la próxima llamada, ofrecer una compensación o sumar puntos a su riesgo de abandono. Ese uso está a fondo en el curso <a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">Sistemas CRM</a>, en su capítulo de órdenes, garantía y reincidencias.</p><p>Aquí, en la operación, sirve para evaluar el trabajo, pagar a los contratistas y encontrar la causa. El cálculo es el mismo, pero el CRM mira al cliente (¿a quién le pasó?) y el FSM mira el trabajo (¿qué visita no aguantó?).</p><p>Leonor recalculó octubre con la exclusión de la avería masiva: la reincidencia de reparación del barrio bajó del 41 al 24 %, y Raúl pasó de catorce reincidencias a una, del segundo peor puesto al mejor. Y esa una tampoco era suya: la casa volvió por <code>RED-NAP-HUMEDAD</code>, humedad en la caja <code>NAP-ACA-22</code>, una pista que el <a href="14-causa-raiz-y-contratistas.html">capítulo 14</a> sigue hasta su causa. Eso es lo que una buena definición permite: hablar con la persona correcta de la visita correcta.</p><p>Lo que te llevas: <b>la reincidencia es una definición antes que un número: ventana, criterio, atribución y exclusiones se escriben y se publican antes de medir.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre la reincidencia de reparación y la falla temprana de instalación?</summary><p>La de reparación toma como origen una reparación resuelta y pregunta si el arreglo aguantó; la falla temprana toma como origen una instalación completa y pregunta si la instalación quedó bien. En las dos, lo que se busca después es una reparación en la misma casa.</p></details><details><summary>¿Desde cuándo se cuenta la ventana y con qué fecha de la orden nueva se compara?</summary><p>Desde el cierre de la orden de origen, que es cuando el técnico dijo «quedó funcionando», y se compara con la fecha de creación de la orden nueva, que es cuando volvió a fallar.</p></details><details><summary>¿Por qué una reparación cerrada el día 28 no entra en la tasa a 30 días de ese mes?</summary><p>Porque su ventana todavía no maduró: contaría como «no reincidió» aunque pueda reincidir en los días siguientes, y la tasa saldría más baja de lo real.</p></details><details><summary>Una casa tuvo una instalación de una cuadrilla contratista el día 0 y una reparación de Raúl el día 6. Con la atribución a la visita de origen, ¿a quién se le carga?</summary><p>A la instalación del día 0, como falla temprana de esa cuadrilla y de su contratista. Raúl solo carga con una reincidencia si su propia reparación vuelve a fallar dentro de la ventana.</p></details><details><summary>¿Por qué se excluyen las órdenes vinculadas a una avería masiva como la caída de la tarjeta 5?</summary><p>Porque la falla no viene del trabajo del técnico anterior sino de la red; sin la exclusión, cada orden abierta durante la avería sería una reincidencia falsa para quien visitó esa casa en los días previos.</p></details><details><summary>Un técnico tiene 25 % de reincidencia con 8 órdenes y otro, 15 % con 80. ¿Qué precaución hay que tener antes de decir que el primero es peor?</summary><p>Que con tan pocas órdenes una sola vuelta mueve la tasa más de 12 puntos; hay que mostrar el número de órdenes, exigir un mínimo para el ranking o mirar un período más largo, y comparar también la mezcla de órdenes que recibió cada uno.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la curva de la bañera en confiabilidad y qué dice sobre cuándo fallan más los equipos y las instalaciones?<small>Pista: busca «curva de la bañera tasa de fallos».</small></li><li>¿Qué es un intervalo de confianza para una proporción y cómo se calcula para una tasa de 2 reincidencias en 8 órdenes?<small>Pista: busca «intervalo de Wilson para proporciones».</small></li><li>¿Qué es la paradoja de Simpson y cómo puede hacer que un técnico parezca peor en el total y mejor en cada zona?<small>Pista: busca «paradoja de Simpson ejemplo».</small></li><li>¿Qué son el MTBF y el MTTR y en qué se diferencian de una tasa de reincidencia?<small>Pista: busca «MTBF MTTR definición».</small></li><li>¿Cómo funciona una unión «por el más cercano hacia adelante» en el tiempo, como <code>merge_asof</code> de pandas, y por qué sirve para buscar la orden siguiente de cada casa?<small>Pista: busca «pandas merge_asof direction forward».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">Fuerza de campo, capítulo 9 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">Gestión de servicio y averías masivas, capítulo 10 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/42-no-tengo-internet.html" target="_blank" rel="noopener">«No tengo Internet», capítulo 42 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html" target="_blank" rel="noopener">pandas: <code>merge_asof</code> (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const R=document.querySelector('[id="13-lab-1"]');
+  const q=s=>R.querySelector(s);
+  const D={"tec":["Jorge","Marta","Raúl","Camila","Ernesto","Lorena","Hugo","Ramón"],"emp":["P","P","P","P","P","P","C","C"],"cli":[1,2,3,5,6,11,12,13,14,16,20,25,26,27,28,29,30,32,33,35,36,37,38,40,42,44,45,47,49,50,51,52,53,54,55,56,57,59,60,61,62,63,64,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,85,88,91,94,95,96,97,98,100,102,103,105,106,107,111,112,113,114,116,117,118,119,121,122,125,126,128,129,130,131,133,134,135,136,137,139,141,143,144,145,146,148,149,150,154,155,158,159,160,161,162,163,167,168,171,173,175,177,178,179,184,185,186,189,190,192,193,196,197,198,200,201,202,203,204,205,206,207,208,209,211,212,213,214,215,216,218,219,221,222,224,225,226,227,228,229,231,232,233,234,235,239,243,244,245,247,249,250,251,252,254,257,259,260,261,262,263,265,267,268,269,270,271,272,274,275,276,277,278,279,280,281,282,285,286,287,288,290,291,292,293,295,296,297,298,299,301,302,303,305,306,307,308,309,310,312,313,315,316,317,318,319,321,323,326,327,328,329,330,331,332,333,334,338,339,340,341,342,343,344,345,346,347,348,350,351,352,354,355,356,357,358,360,362,363,367,369,370,371,372,375,377,379,380,381,384,385,386,387,388,391,392,393,394,395,397,399,400,402,405,406,407,408,409,410,411,412,413,414,416,417,418,421,422,424,425,426,427,429,430,431,432,433,435,436,439,444,446,447,448,450,451,452,453,454,455,456,458,459,460,462,463,464,465,467,468,469,470,471,473,475,476,479,480,482,484,489,491,492,494,496,497,498,499,500,501,502,503,504,505,506,508,509,511],"org":[[53,0,531],[348,1,896],[277,2,709],[509,6,2149],[251,0,2319],[391,4,2162],[205,3,2149],[343,6,3533],[67,3,3775],[318,4,7910],[347,4,6463],[64,2,6303],[224,0,6466],[458,2,6660],[327,4,7740],[75,2,8095],[345,2,7751],[175,0,8092],[340,6,9172],[307,2,9601],[243,2,9356],[492,4,12411],[139,4,9520],[162,0,9525],[51,4,10785],[338,6,10963],[81,2,10794],[189,0,12053],[125,3,12502],[149,2,12237],[113,3,12404],[198,3,13676],[344,6,13564],[352,6,13501],[20,4,16724],[446,4,16384],[421,1,16738],[275,2,16734],[397,2,16569],[342,4,20867],[454,1,16384],[414,4,16446],[463,2,16794],[417,2,18177],[279,1,19251],[16,3,20880],[178,2,21063],[425,6,20762],[288,6,20703],[338,4,21046],[347,1,21063],[341,4,26461],[6,2,22144],[372,1,22574],[267,6,24034],[5,3,23967],[454,6,23562],[209,4,26807],[249,2,26488],[321,6,23938],[482,2,28343],[450,2,26629],[68,4,26948],[200,4,26900],[348,6,26796],[326,2,28238],[263,4,28073],[375,6,28440],[312,4,27904],[287,1,28062],[418,6,28665],[281,2,29347],[202,3,29694],[244,0,29512],[2,0,29560],[214,2,29515],[454,6,29704],[346,6,31126],[347,4,31144],[316,2,31143],[435,4,30967],[338,1,31132],[299,4,32389],[317,6,32747],[350,1,32405],[292,6,33690],[500,6,33642],[117,3,33671],[286,4,37060],[340,4,36999],[432,2,36883],[2,2,36567],[351,1,36550],[468,6,36705],[505,2,39415],[444,2,36753],[345,4,36709],[502,4,36541],[254,4,36889],[279,6,36902],[285,2,38335],[475,1,38319],[367,6,39838],[328,6,39942],[70,2,39595],[464,1,39624],[500,4,39784],[448,4,40853],[346,6,41201],[497,6,41302],[45,2,41032],[319,4,40912],[171,2,41377],[426,2,42599],[503,2,42703],[32,3,42642],[245,4,42665],[352,1,42626],[446,1,42740],[228,3,44251],[447,6,43905],[112,3,43908],[380,6,44223],[508,2,46851],[348,4,46627],[259,4,46955],[2,0,46623],[505,1,46807],[444,2,47052],[64,0,46818],[345,4,46799],[458,2,46998],[243,0,46766],[81,4,46690],[149,2,46685],[275,6,46620],[463,6,46674],[417,1,46852],[117,2,46630],[405,1,46963],[400,4,47151],[205,0,46882],[247,0,46976],[189,3,48246],[416,1,48243],[286,2,48059],[503,6,48403],[326,4,48276],[332,2,48223],[265,4,48401],[342,2,47117],[351,4,47204],[279,2,46801],[159,3,48415],[328,4,46856],[293,6,48514],[229,0,48055],[509,1,48401],[47,0,49852],[412,6,53975],[399,4,49670],[506,2,49954],[411,2,49840],[447,2,51111],[343,4,51292],[496,6,51106],[452,1,50943],[354,1,51291],[380,2,51348],[391,6,51287],[424,2,52556],[340,1,52383],[448,4,52723],[318,4,52564],[202,3,54154],[155,3,53826],[433,4,57113],[502,6,54201],[274,6,53816],[307,6,54033],[295,6,54142],[154,2,56847],[175,4,57169],[459,2,56788],[439,4,56869],[413,4,56919],[391,2,57048],[407,2,57190],[263,1,57124],[139,4,57061],[29,4,59589],[491,4,58149],[193,2,58483],[313,2,58318],[168,2,59935],[133,2,58149],[379,1,60028],[333,4,58309],[470,1,58630],[251,4,58484],[85,2,58585],[113,3,59571],[198,4,60052],[306,4,59750],[492,6,59807],[351,6,59755],[295,2,60012],[269,1,59573],[352,2,59833],[327,2,59770],[290,6,59934],[356,1,59932],[394,4,61207],[158,0,61205],[56,3,61231],[91,4,66772],[455,4,62468],[208,2,62864],[274,6,64472],[369,6,63895],[342,6,63958],[319,6,64253],[121,4,68561],[36,3,64315],[94,4,66943],[469,6,67120],[344,2,67144],[334,6,68212],[397,4,67004],[141,4,67130],[268,6,66961],[69,2,68266],[252,4,68388],[323,2,68218],[298,6,68655],[421,1,68565],[50,3,68697],[27,4,68664],[346,1,69669],[267,4,71094],[154,2,69657],[212,3,71243],[425,2,77189],[251,0,71096],[178,0,71147],[460,1,71454],[5,2,71094],[209,3,71460],[265,2,71570],[98,2,71458],[83,2,72534],[74,3,72616],[239,3,74161],[392,6,74156],[509,6,73966],[249,3,74338],[297,2,77283],[372,4,76859],[410,4,77390],[491,1,77121],[209,4,76924],[125,2,77030],[287,6,77029],[406,6,78465],[20,4,77024],[341,6,77086],[177,2,80099],[484,1,78652],[79,3,78295],[347,2,78472],[51,3,78712],[1,3,80106],[261,1,79924],[344,6,84676],[207,0,79919],[388,1,79970],[68,2,81190],[312,6,81349],[465,1,81175],[408,4,81360],[317,4,81545],[296,1,81533],[249,0,82787],[54,2,82789],[192,4,82805],[468,6,84617],[146,3,84052],[482,6,84530],[430,6,84234],[375,6,84573],[155,3,84429],[500,4,87291],[251,4,87463],[435,4,86952],[425,2,87262],[422,2,87353],[126,4,87101],[288,4,87397],[475,1,87332]],"rep":[[53,401],[348,524],[277,577],[509,789],[251,1081],[391,1899],[205,1993],[343,2740],[67,3323],[318,3333],[347,4144],[64,4785],[224,5408],[458,6341],[327,6583],[75,6746],[345,6874],[175,7750],[340,8398],[307,8430],[243,8510],[492,9080],[139,9257],[162,9380],[51,9787],[338,10660],[81,10668],[189,10952],[125,11092],[149,11997],[113,12140],[198,12547],[344,12755],[352,12888],[20,13236],[446,14270],[421,14767],[275,15369],[397,15415],[342,15468],[454,15607],[414,16155],[463,16508],[417,17700],[279,18438],[16,19640],[178,19747],[425,19930],[288,20254],[338,20611],[347,20890],[341,21206],[6,21366],[372,22253],[267,22254],[5,22776],[454,22825],[209,23772],[249,23776],[321,23804],[482,24119],[450,25389],[68,25437],[200,25609],[348,25782],[326,26923],[263,27087],[375,27170],[312,27191],[287,27791],[418,28005],[281,28261],[202,28439],[244,28455],[2,28900],[214,29270],[454,29298],[346,29588],[347,29678],[316,30077],[435,30709],[338,30968],[299,31312],[317,31349],[350,31866],[292,32476],[500,32611],[117,32979],[286,33770],[340,34101],[432,34267],[2,34384],[351,34393],[468,35244],[505,35370],[444,35678],[345,35759],[502,36064],[254,36497],[279,36579],[285,37166],[475,38007],[367,38229],[328,38700],[70,38702],[464,39421],[500,39542],[448,39685],[346,40032],[497,40126],[45,40165],[319,40283],[171,41056],[426,41193],[503,41205],[32,41577],[245,41633],[352,41650],[446,42505],[228,42598],[447,42936],[112,43066],[380,43920],[508,44222],[348,44253],[259,44405],[332,45164],[265,45315],[342,45383],[351,45410],[279,45537],[159,45684],[328,45741],[293,46718],[229,47079],[509,47358],[47,48340],[412,48482],[399,48643],[506,48774],[411,48834],[447,50043],[343,50080],[496,50157],[452,50217],[354,50839],[380,50874],[391,50883],[424,51224],[340,51578],[448,51681],[318,52362],[202,52871],[155,52915],[433,52953],[502,53045],[274,53234],[307,53542],[295,53669],[154,54254],[175,54260],[459,54341],[439,54443],[413,55186],[391,55363],[407,55517],[263,55819],[139,56803],[29,57160],[491,57216],[193,57258],[313,57348],[168,57446],[133,57472],[379,57477],[333,57478],[470,57543],[251,57548],[85,57707],[113,58292],[198,58527],[306,58539],[492,58678],[351,58732],[295,58780],[269,58829],[352,58875],[327,59509],[290,59625],[356,59682],[394,60338],[158,60990],[56,61056],[91,61601],[455,61604],[208,62481],[274,62731],[369,63209],[342,63273],[319,63994],[121,64101],[36,64134],[94,64474],[469,64524],[344,64527],[334,64739],[397,65501],[141,66410],[268,66764],[69,67242],[252,67331],[323,67429],[298,67533],[421,68160],[50,68302],[27,68387],[346,68985],[267,69082],[154,69456],[212,69985],[425,70147],[251,70256],[178,70356],[460,70372],[5,70406],[209,70990],[265,71112],[98,71333],[83,71490],[74,71955],[239,73067],[392,73117],[509,73223],[249,73255],[297,74409],[372,74443],[410,74753],[491,75218],[209,75558],[125,75799],[287,75952],[406,75984],[20,76079],[341,76187],[177,76259],[484,77457],[79,77459],[347,78305],[51,78360],[1,78841],[261,78882],[344,79008],[207,79087],[388,79795],[68,80207],[312,80310],[465,80347],[408,81019],[317,81076],[296,81297],[249,81648],[54,81740],[192,81884],[468,83112],[146,83290],[482,83367],[430,83952],[375,84123],[155,84210],[500,84621],[251,84730],[435,84757],[425,85503],[422,86150],[126,86211],[288,86372],[475,87046],[429,87460],[432,87677]]};
+  const T0=Date.UTC(2026,9,1);            // 1 de octubre de 2026, jueves
+  const DS=['dom','lun','mar','mié','jue','vie','sáb'],MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const fecha=m=>{const d=new Date(T0+m*60000);return DS[d.getUTCDay()]+' '+d.getUTCDate()+' '+MS[d.getUTCMonth()];};
+  const hhmm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');};
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function calc(){
+    const dia=+q('#f13a-d').value,h=+q('#f13a-h').value,dur=+q('#f13a-u').value,mg=+q('#f13a-m').value*60;
+    const alc=q('#f13a-alc').value,W=+q('#f13a-w').value*1440,ev=q('#f13a-ev').checked,et=q('#f13a-et').checked;
+    q('#f13a-dv').textContent=fecha(dia*1440);q('#f13a-hv').textContent=hhmm(h);q('#f13a-uv').textContent=dur+' min';q('#f13a-mv').textContent=(mg/60)+' h';
+    const s=dia*1440+h,e=s+dur;
+    // la avería: órdenes simuladas
+    const afect=alc==='n'?[]:D.cli.filter(c=>alc==='t'||(c>=193&&c<=256));
+    const af=new Set(afect);
+    const r=rng(dia*7919+h*31+dur*17+(alc==='t'?1:2));
+    const pool=afect.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    const n=Math.round(afect.length*Math.min(0.2,dur*0.00026));
+    const av=pool.slice(0,n).map(c=>{const dentro=r()<0.75;const m=dentro?s+r()*dur:e+r()*16*60;return {c,m,link:r()<(dentro?0.8:0.3)};});
+    av.forEach(o=>{o.xv=ev&&o.link;o.xt=et&&af.has(o.c)&&o.m>=s&&o.m<=e+mg;o.fuera=o.xv||o.xt;});
+    // orígenes: reparaciones cerradas en la ventana anterior al inicio
+    const T=D.tec.map((n,i)=>({n,i,org:0,real:0,falsa:0}));
+    const reps={};D.rep.forEach(([c,m])=>{(reps[c]=reps[c]||[]).push({m,k:'r'});});
+    av.forEach(o=>{if(!o.fuera)(reps[o.c]=reps[o.c]||[]).push({m:o.m,k:'f'});});
+    let falsasSin=0;const avSin={};av.forEach(o=>{(avSin[o.c]=avSin[o.c]||[]).push(o.m);});
+    D.org.forEach(([c,ti,ci])=>{
+      if(ci>=s||ci<s-W)return;
+      const t=T[ti];t.org++;
+      let best=null;(reps[c]||[]).forEach(x=>{if(x.m>ci&&x.m<ci+W&&(!best||x.m<best.m))best=x;});
+      if(best){if(best.k==='r')t.real++;else t.falsa++;}
+      // sin exclusiones: ¿cuántas falsas habría?
+      let br=null;(reps[c]||[]).forEach(x=>{if(x.k==='r'&&x.m>ci&&x.m<ci+W&&(!br||x.m<br))br=x.m;});
+      let bf=null;(avSin[c]||[]).forEach(m=>{if(m>ci&&m<ci+W&&(!bf||m<bf))bf=m;});
+      if(bf!==null&&(br===null||bf<br))falsasSin++;
+    });
+    const filas=T.filter(t=>t.org>0).sort((a,b)=>(b.real+b.falsa)/b.org-(a.real+a.falsa)/a.org);
+    // línea de tiempo
+    const x0=40,x1=620,A=14*1440,B=61*1440,X=m=>x0+(m-A)/(B-A)*(x1-x0);
+    let g='<line x1="'+x0+'" y1="70" x2="'+x1+'" y2="70" class="eje"/>';
+    [[14,'15 oct'],[24,'25 oct'],[31,'1 nov'],[41,'11 nov'],[51,'21 nov'],[60,'30 nov']].forEach(([d,l])=>{g+='<line x1="'+X(d*1440)+'" y1="64" x2="'+X(d*1440)+'" y2="76" class="eje"/><text x="'+X(d*1440)+'" y="94" text-anchor="middle" class="tx">'+l+'</text>';});
+    if(alc!=='n'){
+      g+='<rect x="'+X(s-W)+'" y="40" width="'+(X(s)-X(s-W))+'" height="14" rx="3" class="fondo"/><text x="'+X(s-W)+'" y="34" class="tx">reparaciones que la avería puede tocar ('+W/1440+' días)</text>';
+      if(et)g+='<rect x="'+X(e)+'" y="56" width="'+Math.max(2,X(e+mg)-X(e))+'" height="28" class="marg"/>';
+      g+='<rect x="'+X(s)+'" y="56" width="'+Math.max(3,X(e)-X(s))+'" height="28" class="aver"/><line x1="'+X(s)+'" y1="52" x2="'+X(s)+'" y2="88" class="aver-b"/>';
+      av.forEach((o,k)=>{g+='<circle cx="'+X(o.m).toFixed(1)+'" cy="'+(62+(k%4)*5)+'" r="3" class="pt'+(o.fuera?' fuera':'')+'"/>';});
+      g+='<text x="'+Math.min(X(s)+6,560)+'" y="112" class="tx">avería: '+fecha(s)+' '+hhmm(s)+' a '+hhmm(e)+' · '+av.length+' órdenes</text>';
+    }else g+='<text x="40" y="34" class="tx">Sin avería: solo las reincidencias reales</text>';
+    q('#f13a-tl').innerHTML=g;
+    // barras
+    const bx=150,bw=390,rowH=34,mx=Math.max(0.3,...filas.map(t=>(t.real+t.falsa)/t.org))*1.05;
+    let b='<text x="12" y="20" class="tx">técnico</text><text x="'+(bx-8)+'" y="20" text-anchor="end" class="tx">reparaciones</text><text x="'+bx+'" y="20" class="tx">tasa de reincidencia (reales + falsas)</text>';
+    filas.forEach((t,k)=>{const y=34+k*rowH,wr=t.real/t.org/mx*bw,wf=t.falsa/t.org/mx*bw,tasa=(t.real+t.falsa)/t.org;
+      b+='<text x="12" y="'+(y+15)+'" class="tn">'+t.n+'</text><text x="'+(bx-8)+'" y="'+(y+15)+'" text-anchor="end" class="tx">'+t.org+'</text>'+
+        '<rect x="'+bx+'" y="'+(y+2)+'" width="'+bw+'" height="18" rx="3" class="fondo"/>'+
+        '<rect x="'+bx+'" y="'+(y+2)+'" width="'+wr.toFixed(1)+'" height="18" class="real"/>'+
+        '<rect x="'+(bx+wr).toFixed(1)+'" y="'+(y+2)+'" width="'+wf.toFixed(1)+'" height="18" class="falsa"/>'+
+        '<text x="'+(bx+bw+8)+'" y="'+(y+15)+'" class="tv">'+Math.round(tasa*100)+' % ('+t.real+(t.falsa?' + '+t.falsa:'')+')</text>';});
+    q('#f13a-bars').setAttribute('viewBox','0 0 640 '+(44+filas.length*rowH));
+    q('#f13a-bars').innerHTML=b;
+    // lectura
+    const fal=filas.reduce((a,t)=>a+t.falsa,0),re=filas.reduce((a,t)=>a+t.real,0),org=filas.reduce((a,t)=>a+t.org,0);
+    const peor=filas.slice().sort((a,b)=>b.falsa-a.falsa)[0];
+    const nv=av.filter(o=>o.xv).length,nt=av.filter(o=>o.xt&&!o.xv).length;
+    let txt='';
+    if(alc==='n')txt='<span class="big">Sin avería: '+re+' reincidencias reales en '+org+' reparaciones ('+Math.round(re/Math.max(1,org)*100)+' %).</span>';
+    else{
+      txt='<span class="big">La avería crea '+av.length+' órdenes de reparación en '+afect.length+' casas afectadas.</span>'+
+        '<span>Sin exclusiones, '+falsasSin+' de ellas caen en la ventana de una reparación reciente: '+falsasSin+' reincidencias falsas.</span>';
+      if(ev||et)txt+='<span>La exclusión por vínculo saca '+nv+' órdenes'+(et?' y la de tiempo y lugar, '+nt+' más':'')+'. Quedan <b>'+fal+'</b> reincidencias falsas.</span>';
+      txt+='<span class="'+(fal?'warn':'ok')+'">Tasa del barrio: '+Math.round((re+fal)/Math.max(1,org)*100)+' % (la real es '+Math.round(re/Math.max(1,org)*100)+' %).'+(fal&&peor&&peor.falsa?' La persona más perjudicada: '+peor.n+', con '+peor.falsa+' falsas.':'')+'</span>';
+    }
+    q('#f13a-out').innerHTML=txt;
+  }
+  R.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc));
+  R.querySelectorAll('select,input[type=checkbox]').forEach(el=>el.addEventListener('change',calc));
+  calc();
+})();
+</script>
+<script>
+(function(){
+  const R=document.querySelector('[id="13-lab-2"]');
+  const q=s=>R.querySelector(s);
+  const D={"tec":["Jorge","Marta","Raúl","Camila","Ernesto","Lorena","Hugo","Ramón"],"emp":["P","P","P","P","P","P","C","C"],"org":[[0,"r","EQUIPO-ONT-ALIMENTACION",[]],[1,"r","RED-NAP-HUMEDAD",[[17.282,"RED-NAP-HUMEDAD",0]]],[2,"r","EQUIPO-ONT-ALIMENTACION",[]],[6,"r","INST-ACOMETIDA-MAL-FIJADA",[]],[5,"i","-",[]],[7,"i","-",[]],[0,"r","CASA-LATIGUILLO-DANADO",[]],[4,"r","INST-CONECTOR-SUCIO",[]],[6,"i","-",[]],[3,"r","INST-WIFI-CONFIG",[[29.806,"RED-AVERIA-MASIVA",1]]],[1,"i","-",[]],[6,"i","-",[]],[0,"i","-",[]],[6,"r","RED-NAP-HUMEDAD",[]],[3,"r","RED-CORTE-ACOMETIDA",[]],[4,"r","EQUIPO-ONT-ALIMENTACION",[]],[1,"i","-",[]],[7,"i","-",[]],[0,"i","-",[[21.337,"EQUIPO-ONT-FALLA",0]]],[4,"r","RED-CORTE-ACOMETIDA",[[10.019,"RED-NAP-HUMEDAD",0],[16.122,"RED-NAP-HUMEDAD",0]]],[2,"r","SIN-FALLA",[[26.799,"RED-AVERIA-MASIVA",1]]],[3,"i","-",[]],[5,"i","-",[]],[0,"r","RED-CORTE-ACOMETIDA",[]],[2,"r","INST-CONECTOR-SUCIO",[[26.576,"RED-AVERIA-MASIVA",1]]],[3,"i","-",[]],[4,"r","SIN-FALLA",[]],[2,"r","CASA-SIN-ENERGIA",[]],[1,"i","-",[]],[2,"r","RED-NAP-HUMEDAD",[[19.45,"RED-NAP-HUMEDAD",0],[25.811,"RED-AVERIA-MASIVA",1]]],[0,"r","SIN-FALLA",[]],[6,"i","-",[[4.048,"INST-CONECTOR-SUCIO",0]]],[7,"i","-",[]],[7,"i","-",[]],[3,"i","-",[]],[6,"r","RED-CORTE-ACOMETIDA",[[17.312,"RED-NAP-HUMEDAD",0],[29.449,"RED-NAP-HUMEDAD",0]]],[2,"r","EQUIPO-ONT-FALLA",[]],[2,"r","EQUIPO-ONT-FALLA",[[24.71,"RED-AVERIA-MASIVA",1]]],[4,"r","EQUIPO-ONT-ALIMENTACION",[]],[5,"i","-",[]],[4,"r","EQUIPO-ONT-FALLA",[]],[7,"i","-",[]],[0,"r","CASA-SIN-ENERGIA",[]],[4,"r","SIN-FALLA",[]],[0,"i","-",[]],[6,"r","INST-CONECTOR-SUCIO",[[6.7,"RED-NAP-HUMEDAD",0],[13.892,"RED-NAP-HUMEDAD",0]]],[2,"r","SIN-FALLA",[[23.726,"RED-AVERIA-MASIVA",1]]],[3,"i","-",[]],[0,"r","INST-WIFI-CONFIG",[[22.949,"RED-AVERIA-MASIVA",1]]],[3,"r","INST-CONECTOR-SUCIO",[]],[7,"i","-",[]],[2,"r","INST-CONECTOR-SUCIO",[[22.732,"RED-AVERIA-MASIVA",1]]],[3,"r","RED-CORTE-ACOMETIDA",[]],[0,"i","-",[]],[7,"i","-",[]],[0,"i","-",[]],[3,"r","INST-WIFI-CONFIG",[]],[7,"i","-",[]],[6,"r","RED-CORTE-ACOMETIDA",[]],[6,"r","INST-WIFI-CONFIG",[[19.548,"RED-NAP-HUMEDAD",0]]],[4,"r","INST-CONECTOR-SUCIO",[]],[7,"i","-",[]],[7,"i","-",[]],[6,"i","-",[]],[1,"i","-",[]],[4,"r","INST-ACOMETIDA-MAL-FIJADA",[[18.14,"EQUIPO-ONT-ALIMENTACION",0]]],[1,"r","SIN-FALLA",[]],[7,"i","-",[]],[2,"r","EQUIPO-ONT-FALLA",[[19.614,"RED-AVERIA-MASIVA",1]]],[2,"r","SIN-FALLA",[]],[4,"r","EQUIPO-ONT-FALLA",[[17.025,"RED-NAP-HUMEDAD",0],[29.449,"RED-NAP-HUMEDAD",0]]],[0,"i","-",[]],[1,"r","EQUIPO-ONT-FALLA",[[4.473,"EQUIPO-ONT-FALLA",0],[8.968,"INST-CONECTOR-SUCIO",0]]],[4,"r","INST-WIFI-CONFIG",[]],[7,"i","-",[]],[3,"i","-",[]],[2,"r","RED-CORTE-ACOMETIDA",[[19.588,"RED-AVERIA-MASIVA",1]]],[5,"i","-",[[26.217,"INST-CONECTOR-SUCIO",0]]],[6,"i","-",[[4.03,"INST-CONECTOR-SUCIO",0]]],[2,"r","EQUIPO-ONT-FALLA",[[18.635,"RED-AVERIA-MASIVA",1]]],[6,"i","-",[]],[0,"i","-",[]],[7,"i","-",[]],[0,"i","-",[]],[1,"r","EQUIPO-ONT-FALLA",[[12.033,"EQUIPO-ONT-FALLA",0],[18.254,"INST-CONECTOR-SUCIO",0]]],[6,"i","-",[]],[3,"i","-",[]],[0,"i","-",[]],[3,"r","INST-ACOMETIDA-MAL-FIJADA",[]],[7,"i","-",[]],[0,"i","-",[]],[2,"r","EQUIPO-ONT-ALIMENTACION",[]],[6,"r","SIN-FALLA",[]],[6,"r","INST-CONECTOR-SUCIO",[]],[4,"r","RED-NAP-HUMEDAD",[[6.89,"RED-NAP-HUMEDAD",0]]],[0,"i","-",[]],[1,"r","RED-NAP-HUMEDAD",[[5.983,"RED-NAP-HUMEDAD",0]]],[7,"i","-",[]],[1,"i","-",[]],[4,"r","RED-NAP-HUMEDAD",[]],[7,"i","-",[]],[2,"r","SIN-FALLA",[]],[1,"r","INST-CONECTOR-SUCIO",[]],[6,"r","SIN-FALLA",[]],[3,"r","RED-CORTE-ACOMETIDA",[]],[7,"i","-",[[28.209,"EQUIPO-ONT-ALIMENTACION",0]]],[1,"i","-",[]],[7,"i","-",[]],[6,"r","EQUIPO-ONT-FALLA",[[3.983,"INST-CONECTOR-SUCIO",0]]],[0,"i","-",[]],[1,"i","-",[]],[4,"r","INST-WIFI-CONFIG",[]],[2,"r","INST-ACOMETIDA-MAL-FIJADA",[]],[6,"r","INST-CONECTOR-SUCIO",[]],[1,"i","-",[]],[2,"r","INST-CONECTOR-SUCIO",[]],[0,"i","-",[]],[2,"r","INST-WIFI-CONFIG",[]],[4,"r","EQUIPO-ONT-ALIMENTACION",[]],[4,"r","EQUIPO-ONT-FALLA",[]],[6,"r","RED-NAP-HUMEDAD",[[12.123,"RED-NAP-HUMEDAD",0]]],[5,"i","-",[]],[5,"i","-",[[22.699,"INST-WIFI-CONFIG",0]]],[2,"r","RED-CORTE-ACOMETIDA",[[11.747,"RED-AVERIA-MASIVA",1]]],[4,"r","EQUIPO-ONT-FALLA",[[19.268,"EQUIPO-ONT-FALLA",0]]],[6,"r","INST-CONECTOR-SUCIO",[]],[4,"r","CASA-SIN-ENERGIA",[]],[1,"r","CASA-SIN-ENERGIA",[]],[0,"i","-",[]],[6,"r","INST-CONECTOR-SUCIO",[]],[7,"i","-",[]],[5,"i","-",[]],[2,"r","INST-WIFI-CONFIG",[]],[3,"r","EQUIPO-ONT-FALLA",[[16.095,"EQUIPO-ONT-FALLA",0]]],[0,"r","EQUIPO-ONT-FALLA",[]],[0,"r","RED-CORTE-ACOMETIDA",[[3.35,"EQUIPO-ONT-FALLA",0],[10.615,"RED-AVERIA-MASIVA",1]]],[2,"r","CASA-LATIGUILLO-DANADO",[]],[6,"r","INST-CONECTOR-SUCIO",[]],[6,"r","EQUIPO-ONT-ALIMENTACION",[[6.185,"RED-NAP-HUMEDAD",0],[26.291,"RED-NAP-HUMEDAD",0]]],[6,"i","-",[]],[4,"r","RED-NAP-HUMEDAD",[]],[7,"i","-",[]],[2,"r","SIN-FALLA",[]],[4,"r","INST-CONECTOR-SUCIO",[]],[7,"i","-",[]],[0,"i","-",[]],[1,"r","RED-NAP-HUMEDAD",[]],[0,"i","-",[]],[1,"i","-",[]],[4,"r","CASA-SIN-ENERGIA",[]],[6,"r","EQUIPO-ONT-FALLA",[]],[1,"r","RED-CORTE-ACOMETIDA",[]],[0,"i","-",[]],[6,"r","INST-CONECTOR-SUCIO",[]],[0,"i","-",[]],[6,"r","CASA-LATIGUILLO-DANADO",[[4.097,"INST-CONECTOR-SUCIO",0]]],[6,"i","-",[]],[3,"r","CASA-SIN-ENERGIA",[[7.884,"RED-AVERIA-MASIVA",1]]],[5,"i","-",[]],[4,"r","CASA-SIN-ENERGIA",[[5.61,"RED-AVERIA-MASIVA",1]]],[3,"i","-",[]],[5,"i","-",[[9.853,"INST-WIFI-CONFIG",0],[13.403,"INST-CONECTOR-SUCIO",0]]],[4,"r","RED-NAP-HUMEDAD",[[10.124,"RED-NAP-HUMEDAD",0]]],[0,"i","-",[[11.486,"EQUIPO-ONT-FALLA",0]]],[2,"r","INST-CONECTOR-SUCIO",[]],[2,"r","EQUIPO-ONT-FALLA",[[5.749,"RED-AVERIA-MASIVA",1]]],[1,"r","RED-CORTE-ACOMETIDA",[[6.153,"RED-NAP-HUMEDAD",0],[15.404,"RED-NAP-HUMEDAD",0]]],[6,"r","SIN-FALLA",[]],[7,"i","-",[[2.668,"RED-AVERIA-MASIVA",1]]],[2,"r","CASA-SIN-ENERGIA",[[3.79,"RED-AVERIA-MASIVA",1]]],[2,"r","INST-WIFI-CONFIG",[[5.647,"RED-AVERIA-MASIVA",1]]],[4,"r","RED-NAP-HUMEDAD",[[5.701,"RED-AVERIA-MASIVA",1]]],[4,"r","INST-CONECTOR-SUCIO",[[11.461,"EQUIPO-ONT-FALLA",0]]],[4,"r","EQUIPO-ONT-ALIMENTACION",[]],[6,"r","EQUIPO-ONT-FALLA",[[5.997,"INST-CONECTOR-SUCIO",0]]],[7,"i","-",[[6.094,"EQUIPO-ONT-FALLA",0],[27.826,"EQUIPO-ONT-FALLA",0]]],[3,"i","-",[]],[0,"i","-",[]],[2,"r","INST-ACOMETIDA-MAL-FIJADA",[]],[1,"r","EQUIPO-ONT-FALLA",[]],[5,"i","-",[]],[3,"i","-",[]],[6,"r","INST-CONECTOR-SUCIO",[]],[7,"i","-",[]],[6,"r","INST-WIFI-CONFIG",[[4.027,"INST-CONECTOR-SUCIO",0]]],[2,"r","SIN-FALLA",[]],[1,"r","INST-WIFI-CONFIG",[]],[4,"r","INST-CONECTOR-SUCIO",[]],[6,"i","-",[[1.614,"RED-AVERIA-MASIVA",1]]],[4,"r","EQUIPO-ONT-FALLA",[[7.519,"EQUIPO-ONT-FALLA",0]]],[6,"r","RED-NAP-HUMEDAD",[[19.294,"RED-NAP-HUMEDAD",0]]],[6,"r","INST-ACOMETIDA-MAL-FIJADA",[]],[2,"r","EQUIPO-ONT-FALLA",[]],[4,"r","EQUIPO-ONT-FALLA",[[16.029,"EQUIPO-ONT-FALLA",0]]],[2,"r","EQUIPO-ONT-FALLA",[]],[2,"r","CASA-LATIGUILLO-DANADO",[]],[2,"r","INST-CONECTOR-SUCIO",[[1.696,"RED-AVERIA-MASIVA",1]]],[3,"r","EQUIPO-ONT-FALLA",[]],[4,"r","SIN-FALLA",[]],[1,"r","RED-NAP-HUMEDAD",[[11.284,"RED-NAP-HUMEDAD",0]]],[1,"r","EQUIPO-ONT-ALIMENTACION",[]],[3,"r","INST-WIFI-CONFIG",[]],[6,"r","INST-CONECTOR-SUCIO",[[4.263,"INST-CONECTOR-SUCIO",0]]],[3,"r","CASA-LATIGUILLO-DANADO",[]],[6,"r","INST-ACOMETIDA-MAL-FIJADA",[[4.619,"INST-CONECTOR-SUCIO",0]]]]};
+  const st={m:'r',w:15,c:'cualquiera',v:'t'};
+  function cuenta(W){
+    const xm=q('#f13b-xm').checked,xc=q('#f13b-xc').checked;
+    const g={};
+    D.org.forEach(([ti,tipo,fam,sig])=>{
+      if(tipo!==st.m)return;
+      const k=st.v==='t'?D.tec[ti]:(D.emp[ti]==='C'?'Cuadrillas del Valle':'Cuadrillas propias');
+      const r=g[k]=g[k]||{n:k,emp:D.emp[ti],org:0,rei:0};r.org++;
+      const hit=sig.some(([d,f,m])=>{
+        if(d>W)return false;
+        if(xm&&m)return false;
+        const ff=f.split('-')[0],fo=fam.split('-')[0];
+        if(xc&&ff==='CASA')return false;
+        if(st.c==='familia'&&!(ff==='INST'||(tipo==='r'&&ff===fo)))return false;
+        if(st.c==='misma'&&f!==fam)return false;
+        return true;});
+      if(hit)r.rei++;
+    });
+    const fil=Object.values(g);fil.forEach(r=>r.t=r.rei/r.org);
+    fil.sort((a,b)=>b.t-a.t||b.rei-a.rei);fil.forEach(r=>r.p=1+fil.filter(x=>x.t>r.t).length);
+    return fil;
+  }
+  function calc(){
+    const fil=cuenta(st.w),ref={};cuenta(7).forEach(r=>ref[r.n]=r.p);
+    const mx=Math.max(0.2,...fil.map(r=>r.t));
+    let h='<thead><tr><th>Puesto</th><th>'+(st.v==='t'?'Técnico':'Empresa')+'</th><th class="n">Órdenes</th><th class="n">Reinc.</th><th style="width:34%">Tasa</th><th class="n">Con 7 días</th></tr></thead><tbody>';
+    let mov=0;
+    fil.forEach(r=>{
+      const d=ref[r.n]-r.p;if(d)mov++;
+      const poca=r.org<15;
+      h+='<tr><td class="n">'+r.p+'</td><td><b>'+r.n+'</b>'+(st.v==='t'?'<span class="f13b-emp">'+(r.emp==='C'?'Cuadrillas del Valle':'propio')+'</span>':'')+'</td><td class="n">'+r.org+'</td><td class="n">'+r.rei+'</td>'+
+        '<td><div class="f13b-bar'+(poca?' poca':'')+'"><i style="width:'+(r.t/mx*100).toFixed(1)+'%"></i></div> <span class="n" style="font-family:var(--f-mono)">'+(r.t*100).toFixed(1).replace('.',',')+' %</span></td>'+
+        '<td class="n">'+ref[r.n]+' '+(d>0?'<span class="f13b-baja" title="sube en el ranking: reincide más que con 7 días">▲'+d+'</span>':d<0?'<span class="f13b-sube" title="baja en el ranking">▼'+(-d)+'</span>':'<span class="f13b-igual">=</span>')+'</td></tr>';
+    });
+    q('#f13b-tabla').innerHTML=h+'</tbody>';
+    const org=fil.reduce((a,r)=>a+r.org,0),rei=fil.reduce((a,r)=>a+r.rei,0);
+    const peor=fil[0],mejor=fil[fil.length-1];
+    q('#f13b-out').innerHTML='<span class="big">'+(st.m==='r'?'Reincidencia de reparación':'Falla temprana de instalación')+' a '+st.w+' días: '+(rei/org*100).toFixed(1).replace('.',',')+' % ('+rei+' de '+org+' órdenes de origen).</span>'+
+      '<span>Mejor: '+mejor.n+' ('+(mejor.t*100).toFixed(0)+' %). Peor: '+peor.n+' ('+(peor.t*100).toFixed(0)+' %).</span>'+
+      (st.w!==7?'<span class="'+(mov?'warn':'ok')+'">Al pasar de 7 a '+st.w+' días, '+mov+' de '+fil.length+' '+(st.v==='t'?'técnicos cambian':'filas cambian')+' de puesto.</span>':'<span>Elige 15 o 30 días y mira quién cambia de puesto.</span>');
+  }
+  R.querySelectorAll('button[data-m],button[data-w],button[data-c],button[data-v]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.m?'m':b.dataset.w?'w':b.dataset.c?'c':'v';
+    st[k]=k==='w'?+b.dataset.w:b.dataset[k];
+    R.querySelectorAll('button[data-'+k+']').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    calc();}));
+  R.querySelectorAll('input[type=checkbox]').forEach(el=>el.addEventListener('change',calc));
+  calc();
+})();
+</script>
+</body>
+</html>

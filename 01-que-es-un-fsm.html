@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qué es un FSM · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="que-es-un-fsm">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 18</span><h1>Del caso a la casa del cliente: qué es un sistema de servicio en campo</h1><p class="lede">Entre la venta y el cliente navegando hay una persona con una camioneta y una ventana de cita. Este capítulo presenta el sistema que decide quién va, cuándo, con qué y cómo se cierra cada visita, y dibuja su frontera con el CRM, el OSS, el NMS y el ERP.</p></header>
+<section><div class="prose"><p>Es martes, son las 7:30 y Ismael ya está sentado frente a tres pantallas en la central Norte de Fibra Ejemplo. Es el despachador de la zona: la persona que reparte el trabajo de la calle. En la pantalla del medio tiene el mapa del barrio Las Acacias con 30 puntos de colores: veinte instalaciones nuevas, ocho reparaciones y dos retiros de equipos. En la de la izquierda, una fila por técnico, con sus horas del día. En la de la derecha, las alertas.</p><p>A las 8:40 aparece la alerta número 31. Un camión de mudanzas enganchó el cable aéreo que llega a la caja de la manzana 27 y lo cortó: las casas conectadas a esa caja se quedaron sin servicio. Veinte minutos después, un vecino llama al centro de atención y lo atiende Lucía. Para entonces el sistema ya sabe que no hace falta mandar a nadie a su casa: hace falta una cuadrilla con equipo de empalme frente a la caja, y le toca a Ismael conseguirla sin que se caigan las citas de la mañana.</p><p>Lo que Ismael tiene delante es un <b>FSM</b> (<i>Field Service Management</i>, gestión de servicio en campo): el sistema que organiza el trabajo de las personas que salen a la calle. Este curso lo recorre entero, desde el tipo de orden hasta la reincidencia, y muestra cómo se construye uno. Este primer capítulo dibuja el mapa: qué hace, qué no hace, quién lo usa y cómo se ve un día de trabajo en Las Acacias.</p></div></section>
+<section><h2>La torre de control</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en la torre de control de un aeropuerto. La torre no fabrica aviones ni vende pasajes; tampoco carga las maletas ni cobra el combustible. Lo que hace es decidir quién despega, cuándo y por qué pista, y seguir a cada avión hasta que aterriza. Si una pista se cierra por una tormenta, rehace el plan en minutos. Y cuando el avión llega, anota la hora real de llegada, porque con esas horas se mide si el aeropuerto cumple.</p></div><div class="prose"><p>Un FSM es la torre de control del trabajo en la calle. No vende el servicio, no configura la red, no factura ni compra los equipos. Decide <b>quién va, cuándo, con qué y cómo quedó</b> cada visita, y sigue cada una desde que se crea hasta que se cierra.</p><p>La unidad de trabajo del FSM es la <b>orden de trabajo</b> (<i>work order</i>): una visita de un técnico a un lugar para hacer algo concreto. Instalar la ONT de una casa nueva es una orden de trabajo. Cambiar un latiguillo pisado también. Empalmar un cable cortado en la calle, también. Cada orden tiene una dirección, una ventana de tiempo, una habilidad que hace falta, unos materiales y, al final, un resultado.</p><p>El mercado le da al sistema dos nombres que conviene reconocer. <b>FSM</b> es el más común entre los proveedores de software. <b>WFM</b> (<i>Workforce Management</i>, gestión de la fuerza de trabajo) es el que usan muchos operadores de telecomunicaciones para el mismo sistema, aunque en un centro de llamadas WFM quiere decir otra cosa: planificar los turnos de los agentes. En este curso decimos FSM.</p></div><figure class="fig fig-arquitectura" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 820 470" style="min-width:640px" role="img" aria-label="Dónde estamos: arriba, en la franja de sistemas del negocio, el CRM con el caso del cliente, el OSS con la orden de servicio y el sistema de tickets con el NMS y la falla técnica; los tres piden visitas al FSM, que está en el centro y les devuelve el estado y el resultado. A la derecha del FSM, el ERP recibe los materiales consumidos y lo que hay que pagar a los contratistas. Abajo, en la calle, el FSM manda la orden a la app del técnico, que vuelve con el cierre, y el técnico visita la casa del cliente.">
+  <defs>
+    <marker id="f11-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f11-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  
+  <rect x="10" y="10" width="800" height="130" rx="12" class="d-sis" style="opacity:.55"/>
+  <text x="24" y="32" class="t t-xs t-b k-sis">SISTEMAS DEL NEGOCIO: PIDEN Y RECIBEN</text>
+  <rect x="10" y="330" width="800" height="130" rx="12" class="d-casa" style="opacity:.55"/>
+  <text x="24" y="352" class="t t-xs t-b k-casa">LA CALLE</text>
+
+  <rect x="40" y="48" width="200" height="74" rx="10" class="caja"/>
+  <text x="140" y="76" text-anchor="middle" class="t t-b">CRM</text>
+  <text x="140" y="98" text-anchor="middle" class="t t-m">el caso del cliente</text>
+  <rect x="310" y="48" width="200" height="74" rx="10" class="caja"/>
+  <text x="410" y="76" text-anchor="middle" class="t t-b">OSS</text>
+  <text x="410" y="98" text-anchor="middle" class="t t-m">la orden de servicio</text>
+  <rect x="580" y="48" width="200" height="74" rx="10" class="caja"/>
+  <text x="680" y="76" text-anchor="middle" class="t t-b">Tickets y NMS</text>
+  <text x="680" y="98" text-anchor="middle" class="t t-m">la falla técnica</text>
+
+  
+  <rect x="200" y="190" width="300" height="92" rx="12" class="c-apl" style="stroke-width:2.4"/>
+  <text x="350" y="222" text-anchor="middle" class="t t-b k-apl">FSM</text>
+  <text x="350" y="244" text-anchor="middle" class="t">órdenes de trabajo · agenda</text>
+  <text x="350" y="264" text-anchor="middle" class="t">despacho · rutas · cierre</text>
+  <rect x="610" y="200" width="170" height="72" rx="10" class="caja"/>
+  <text x="695" y="230" text-anchor="middle" class="t t-b">ERP</text>
+  <text x="695" y="252" text-anchor="middle" class="t t-m">dinero y compras</text>
+
+  
+  <path d="M130 122 L250 188" class="ln" style="stroke-width:1.8" marker-end="url(#f11-fl)"/>
+  <path d="M170 122 L280 188" class="ln ln-d" style="stroke-width:1.6" marker-start="url(#f11-fl)"/>
+  <path d="M390 122 V188" class="ln" style="stroke-width:1.8" marker-end="url(#f11-fl)"/>
+  <path d="M430 122 V188" class="ln ln-d" style="stroke-width:1.6" marker-start="url(#f11-fl)"/>
+  <path d="M640 122 L470 188" class="ln" style="stroke-width:1.8" marker-end="url(#f11-fl)"/>
+  <path d="M690 122 L496 196" class="ln ln-d" style="stroke-width:1.6" marker-start="url(#f11-fl)"/>
+  <text x="44" y="166" class="t t-s t-m">— pide una visita</text>
+  <text x="44" y="182" class="t t-s t-m">- - recibe estado y resultado</text>
+  <path d="M500 236 H606" class="ln" style="stroke-width:1.8" marker-end="url(#f11-fl)"/>
+  <text x="553" y="296" text-anchor="middle" class="t t-s t-m">consumos y</text>
+  <text x="553" y="310" text-anchor="middle" class="t t-s t-m">pagos</text>
+
+  
+  <rect x="200" y="372" width="230" height="70" rx="10" class="caja"/>
+  <rect x="216" y="384" width="26" height="46" rx="5" class="ln" style="stroke:var(--ink)"/>
+  <text x="256" y="402" class="t t-b">App del técnico</text>
+  <text x="256" y="424" class="t t-m">fotos, serial, firma</text>
+  <path d="M320 282 V368" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f11-fa)"/>
+  <path d="M370 368 V286" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#f11-fa)"/>
+  <text x="312" y="326" text-anchor="end" class="t t-s k-apl">la orden</text>
+  <text x="378" y="326" class="t t-s k-apl">el cierre</text>
+  <rect x="560" y="372" width="220" height="70" rx="10" class="caja"/>
+  <path d="M580 412 l18 -16 18 16 v20 h-36z" class="ln" style="stroke:var(--d-casa);stroke-width:1.8"/>
+  <text x="628" y="402" class="t t-b">Casa del cliente</text>
+  <text x="628" y="424" class="t t-m">la visita</text>
+  <path d="M430 407 H556" class="ln" style="stroke-width:1.8" marker-end="url(#f11-fl)"/>
+</svg></div><figcaption><b>Dónde estamos.</b> Tres franjas. Arriba, los sistemas del negocio que piden trabajo al FSM: el CRM, con el caso del cliente; el OSS, con la orden de servicio; el sistema de tickets y el NMS, con la falla técnica. Al centro, el FSM, que convierte cada pedido en una orden de trabajo, la agenda y la despacha; a su derecha, el ERP, que recibe lo que se consumió y lo que hay que pagar. Abajo, la calle: la app del técnico y la casa del cliente. Las flechas que bajan son pedidos de visita; las que suben, resultados. Este curso vive en la caja del centro y en la app.</figcaption></figure></section>
+<section><h2>Lo que hace un FSM</h2><div class="prose"><p>Un FSM hace ocho trabajos. Cada uno tiene su capítulo en el curso, y conviene verlos juntos una vez, en el orden en que le pasan a una visita.</p><p><b>Antes de salir:</b></p><ol class="steps"><li><span><b>Órdenes de trabajo.</b> Recibe el pedido de otro sistema y lo convierte en una orden con su tipo: instalación, reparación, retiro y los demás del <a href="02-tipos-de-orden.html">capítulo 2</a>. Cada tipo trae su plantilla de datos obligatorios, su duración y su habilidad. El <a href="03-ciclo-de-vida-de-la-orden.html">capítulo 3</a> sigue a la orden por sus estados.</span></li><li><span><b>Agenda.</b> Calcula cuántas visitas caben por zona, por habilidad y por <b>franja</b> o <b>ventana de cita</b> (<i>time slot</i>), el intervalo de horas en que el técnico se compromete a llegar, y le ofrece al cliente solo las que se pueden cumplir (<a href="04-agenda-y-capacidad.html">capítulo 4</a>).</span></li><li><span><b>Despacho.</b> Asigna cada orden a una persona que sepa hacerla, que esté en la zona y que tenga tiempo (capítulo 5). En inglés se dice <i>dispatch</i>, y de ahí sale <b>despachador</b> (<i>dispatcher</i>), el puesto de Ismael.</span></li><li><span><b>Rutas.</b> Ordena las visitas del día de cada técnico para cumplir las ventanas manejando lo menos posible (capítulo 6).</span></li></ol><p><b>En la casa del cliente:</b></p><ol class="steps" start="5" style="counter-reset:st 4"><li><span><b>La app del técnico.</b> Lleva la orden al teléfono del técnico, lo guía con una lista de pasos, recoge fotos, mediciones y la firma del cliente, y funciona sin señal (capítulos 7 y 8).</span></li><li><span><b>Materiales en campo.</b> Sabe qué lleva cada camioneta, descuenta lo que se instala y sigue lo que se retira, serial por serial (capítulo 9).</span></li></ol><p><b>Después:</b></p><ol class="steps" start="7" style="counter-reset:st 6"><li><span><b>Cierre.</b> Registra qué pasó con códigos que sirvan para medir, y devuelve el resultado al sistema que pidió la visita (capítulo 10).</span></li><li><span><b>Calidad.</b> Revisa una muestra del trabajo, decide garantías, mide las reincidencias y los indicadores (capítulos 11 a 15).</span></li></ol></div><figure class="fig fig-esquema" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 820 330" style="min-width:680px" role="img" aria-label="Los ocho trabajos de un FSM en la vida de una visita, en tres tramos. Antes de salir: órdenes de trabajo (capítulos 2 y 3), agenda (capítulo 4), despacho (capítulo 5) y rutas (capítulo 6). En la casa del cliente: app del técnico (capítulos 7 y 8) y materiales en campo (capítulo 9). Después: cierre (capítulo 10) y calidad (capítulos 11 a 15). Una flecha vuelve de la calidad a las órdenes: lo que se aprende cambia las órdenes siguientes.">
+  <defs>
+    <marker id="f12-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="10" y="14" width="390" height="230" rx="12" class="d-sis" style="opacity:.5"/>
+  <text x="24" y="36" class="t t-xs t-b k-sis">ANTES DE SALIR</text>
+  <rect x="410" y="14" width="190" height="230" rx="12" class="d-casa" style="opacity:.5"/>
+  <text x="424" y="36" class="t t-xs t-b k-casa">EN LA CASA</text>
+  <rect x="610" y="14" width="200" height="230" rx="12" class="d-oper" style="opacity:.5"/>
+  <text x="624" y="36" class="t t-xs t-b k-oper">DESPUÉS</text>
+
+  <g class="t">
+    <rect x="24" y="52" width="174" height="80" rx="10" class="caja"/>
+    <text x="38" y="78" class="t-b">1 · Órdenes</text><text x="38" y="98" class="t-m">tipo y estados</text><text x="38" y="118" class="t-s t-m">cap. 2 y 3</text>
+    <rect x="212" y="52" width="174" height="80" rx="10" class="caja"/>
+    <text x="226" y="78" class="t-b">2 · Agenda</text><text x="226" y="98" class="t-m">cupos y citas</text><text x="226" y="118" class="t-s t-m">cap. 4</text>
+    <rect x="24" y="148" width="174" height="80" rx="10" class="caja"/>
+    <text x="38" y="174" class="t-b">3 · Despacho</text><text x="38" y="194" class="t-m">quién va</text><text x="38" y="214" class="t-s t-m">cap. 5</text>
+    <rect x="212" y="148" width="174" height="80" rx="10" class="caja"/>
+    <text x="226" y="174" class="t-b">4 · Rutas</text><text x="226" y="194" class="t-m">en qué orden</text><text x="226" y="214" class="t-s t-m">cap. 6</text>
+
+    <rect x="424" y="52" width="162" height="80" rx="10" class="caja"/>
+    <text x="438" y="78" class="t-b">5 · App</text><text x="438" y="98" class="t-m">pasos, fotos, firma</text><text x="438" y="118" class="t-s t-m">cap. 7 y 8</text>
+    <rect x="424" y="148" width="162" height="80" rx="10" class="caja"/>
+    <text x="438" y="174" class="t-b">6 · Materiales</text><text x="438" y="194" class="t-m">la camioneta</text><text x="438" y="214" class="t-s t-m">cap. 9</text>
+
+    <rect x="624" y="52" width="172" height="80" rx="10" class="caja"/>
+    <text x="638" y="78" class="t-b">7 · Cierre</text><text x="638" y="98" class="t-m">códigos y datos</text><text x="638" y="118" class="t-s t-m">cap. 10</text>
+    <rect x="624" y="148" width="172" height="80" rx="10" class="caja"/>
+    <text x="638" y="174" class="t-b">8 · Calidad</text><text x="638" y="194" class="t-m">auditoría, garantía</text><text x="638" y="214" class="t-s t-m">cap. 11 a 15</text>
+  </g>
+  <path d="M198 92 H208" class="ln" marker-end="url(#f12-fl)"/>
+  <path d="M299 132 L120 146" class="ln" marker-end="url(#f12-fl)"/>
+  <path d="M198 188 H208" class="ln" marker-end="url(#f12-fl)"/>
+  <path d="M386 188 Q404 140 420 96" class="ln" marker-end="url(#f12-fl)"/>
+  <path d="M505 132 V144" class="ln" marker-end="url(#f12-fl)"/>
+  <path d="M586 188 Q604 140 620 96" class="ln" marker-end="url(#f12-fl)"/>
+  <path d="M710 132 V144" class="ln" marker-end="url(#f12-fl)"/>
+  <path d="M710 228 V284 H110 V232" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#f12-fl)"/>
+  <text x="410" y="304" text-anchor="middle" class="t t-m">lo que la calidad descubre cambia cómo se crean y se agendan las órdenes siguientes</text>
+</svg></div><figcaption><b>Los ocho trabajos de un FSM en la vida de una visita.</b> De izquierda a derecha, tres tramos: antes de salir (órdenes, agenda, despacho y rutas), en la casa del cliente (app del técnico y materiales) y después (cierre y calidad). Cada trabajo lleva el número de capítulo donde se ve a fondo. La flecha de abajo vuelve del final al principio: lo que la calidad descubre (una reincidencia, un paso del checklist que falta) cambia cómo se crean y se agendan las órdenes siguientes.</figcaption></figure><div class="prose"><p>Fíjate en que solo dos de los ocho trabajos ocurren en la casa del cliente. El resto pasa en una oficina o dentro del sistema. Por eso un FSM malo se nota en la calle aunque su problema esté en otra parte: un técnico que llega tarde casi nunca es un técnico lento, sino una ruta mal hecha o una agenda que prometió más de lo que había.</p><p>Si alguna vez miraste el código abierto de un FSM, ya viste estos trabajos con otros nombres. La siguiente práctica lo muestra en un proyecto real.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Los módulos de un FSM de código abierto</h3></div><p>La <b>OCA</b> (<i>Odoo Community Association</i>, asociación de la comunidad de Odoo) mantiene en GitHub un FSM abierto para Odoo, dividido en módulos. Vas a mirar la lista, sin instalar nada, y ubicar cada módulo en uno de los ocho trabajos.</p><ol class="steps"><li><span>Abre <code>https://github.com/OCA/field-service/tree/18.0</code> en el navegador. Cada carpeta que empieza por <code>fieldservice</code> es un módulo.</span></li><li><span>Busca estos: <code>fieldservice</code>, <code>fieldservice_calendar</code>, <code>fieldservice_skill</code>, <code>fieldservice_route</code>, <code>fieldservice_stock</code>, <code>fieldservice_stage_validation</code>, <code>fieldservice_equipment_warranty</code> y <code>fieldservice_subcontracting</code>. El nombre en inglés suele bastar: <i>calendar</i> es calendario, <i>skill</i> es habilidad, <i>route</i> es ruta, <i>stock</i> es inventario, <i>warranty</i> es garantía, <i>subcontracting</i> es subcontratación.</span></li><li><span>Anota al lado de cada uno a cuál de los ocho trabajos corresponde.</span></li><li><span>Busca ahora <code>fieldservice_crm</code>, <code>fieldservice_account</code> y <code>fieldservice_sale</code>. Abre el <code>README.rst</code> de uno de ellos y lee el primer párrafo.</span></li></ol><p><b>Qué observar:</b> el módulo base, <code>fieldservice</code>, solo trae las órdenes, los lugares y los técnicos; la agenda, las rutas, las habilidades y el inventario son módulos aparte que cada empresa agrega según lo que necesita. Los tres módulos del último paso no agregan funciones de campo: son <b>puentes</b> hacia el CRM, la contabilidad y las ventas, porque esas cosas viven en otros sistemas. Es la misma frontera que dibuja la sección siguiente.</p></div></section>
+<section><h2>Lo que no hace</h2><div class="prose"><p>Tan importante como saber qué hace el FSM es saber qué no hace. Un operador tiene otros sistemas, cada uno dueño de un dato, y el FSM les pide o les entrega cosas sin quedarse con ellas.</p><div class="tbl"><table><thead><tr><th>Sistema</th><th>De qué es dueño</th><th>Qué le pide o le entrega al FSM</th><th>Curso</th></tr></thead><tbody><tr><td><b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente)</td><td>El caso del cliente, su ficha y los avisos que recibe</td><td>Pide una visita cuando un caso la necesita; recibe el estado de la orden para mostrarlo y avisarle al cliente</td><td><a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">Sistemas CRM</a></td></tr><tr><td><b>OSS</b> (<i>Operations Support Systems</i>, sistemas de soporte a la operación)</td><td>La orden de servicio, el inventario de red y la activación</td><td>Pide la tarea de campo de un alta o una baja; recibe el serial instalado, el puerto usado y la potencia medida</td><td><a href="https://aaramirez.github.io/oss/temario.html" target="_blank" rel="noopener">OSS</a></td></tr><tr><td><b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red) y sistema de tickets</td><td>Las alarmas de la red y el ticket técnico de cada falla</td><td>Pide la visita de reparación; recibe el resultado para resolver el ticket</td><td><a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">NMS</a></td></tr><tr><td><b>ERP</b> (<i>Enterprise Resource Planning</i>, planificación de recursos de la empresa)</td><td>La contabilidad, las compras y el costo de cada equipo</td><td>Recibe los materiales consumidos, los equipos recuperados y las órdenes para pagar a los contratistas</td><td><a href="https://aaramirez.github.io/sistemas-erp/temario.html" target="_blank" rel="noopener">Sistemas ERP</a></td></tr></tbody></table></div><p>Una forma fácil de recordar la frontera: <b>el FSM es dueño de la visita, no del cliente, ni de la red, ni del dinero.</b> Sabe que Jorge instaló la ONT <code>EJMP0001A2B3</code> en la casa 14 de la calle Los Sauces a las 9:50 y que midió −21,3 dBm. No sabe cuánto paga Elena por mes (eso es del CRM y de la facturación), no autoriza la ONT en la OLT (eso lo hace la activación del OSS) y no sabe cuánto costó el equipo (eso es del ERP).</p><p>Tres casos se confunden siempre, y conviene separarlos ya:</p><ul><li><b>«Avisar al cliente que el técnico va en camino».</b> El FSM calcula la hora estimada de llegada, porque conoce la ruta; el CRM manda el mensaje, porque es dueño del canal con el cliente. El capítulo 16 lo arma completo.</li><li><b>«Activar la ONT».</b> El técnico la conecta y escanea el serial en su app; el FSM pasa el dato; la activación la hace el OSS hablando con la OLT. El capítulo 8 muestra cómo se ve desde la app.</li><li><b>«Pagarle al contratista».</b> El FSM sabe cuántas órdenes cerró cada cuadrilla y con qué calidad; el pago lo registra el ERP.</li></ul></div><figure class="fig fig-flujo" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:720px" role="img" aria-label="Flujo de la reparación de Carmen entre cinco participantes: Carmen, el CRM, el sistema de tickets, el FSM y la app del técnico. Uno: Carmen llama porque la luz de su ONT está roja. Dos: el CRM abre el caso y un ticket técnico. Tres: el ticket pide una visita de reparación al FSM. Cuatro: el FSM ofrece franjas libres a través del CRM. Cinco: el CRM devuelve la franja elegida y la orden queda agendada. Seis: el FSM asigna la orden a la app del técnico. Siete: el técnico cierra con la causa, un latiguillo pisado, la potencia y las fotos. Ocho: el FSM avisa al sistema de tickets que la visita terminó y el ticket se resuelve. Nueve: el sistema de tickets avisa al CRM y el CRM le cuenta a Carmen. A la derecha, el dueño de cada fase.">
+  <defs>
+    <marker id="f13-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f13-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <g class="t t-b">
+    <rect x="20" y="14" width="120" height="50" rx="10" class="d-casa"/><text x="80" y="44" text-anchor="middle">Carmen</text>
+    <rect x="170" y="14" width="120" height="50" rx="10" class="caja"/><text x="230" y="44" text-anchor="middle">CRM</text>
+    <rect x="320" y="14" width="120" height="50" rx="10" class="caja"/><text x="380" y="44" text-anchor="middle">Tickets</text>
+    <rect x="470" y="14" width="120" height="50" rx="10" class="c-apl"/><text x="530" y="44" text-anchor="middle" class="k-apl">FSM</text>
+    <rect x="620" y="14" width="120" height="50" rx="10" class="caja"/><text x="680" y="44" text-anchor="middle">App del técnico</text>
+  </g>
+  <g>
+    <line x1="80" y1="64" x2="80" y2="530" class="vida"/>
+    <line x1="230" y1="64" x2="230" y2="530" class="vida"/>
+    <line x1="380" y1="64" x2="380" y2="530" class="vida"/>
+    <line x1="530" y1="64" x2="530" y2="530" class="vida"/>
+    <line x1="680" y1="64" x2="680" y2="530" class="vida"/>
+  </g>
+  
+  <line x1="80" y1="110" x2="226" y2="110" class="ln" style="stroke-width:2" marker-end="url(#f13-fl)"/>
+  <text x="88" y="102" class="t t-s">① llama: «luz roja»</text>
+  <line x1="230" y1="160" x2="376" y2="160" class="ln" style="stroke-width:2" marker-end="url(#f13-fl)"/>
+  <text x="238" y="152" class="t t-s">② caso → ticket</text>
+  
+  <line x1="380" y1="212" x2="526" y2="212" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f13-fa)"/>
+  <text x="388" y="204" class="t t-s">③ pide una visita</text>
+  <line x1="530" y1="258" x2="234" y2="258" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f13-fa)"/>
+  <text x="300" y="250" class="t t-s">④ franjas libres: hoy 11 a 14, 14 a 17</text>
+  <line x1="230" y1="300" x2="526" y2="300" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f13-fa)"/>
+  <text x="250" y="292" class="t t-s">⑤ elige 11 a 14 → orden agendada</text>
+  
+  <line x1="530" y1="352" x2="676" y2="352" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f13-fa)"/>
+  <text x="538" y="344" class="t t-s">⑥ asignada</text>
+  <line x1="680" y1="400" x2="534" y2="400" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f13-fa)"/>
+  <text x="540" y="392" class="t t-s">⑦ cierre: latiguillo</text>
+  <text x="540" y="420" class="t t-s t-m">−21,4 dBm, fotos</text>
+  
+  <line x1="530" y1="454" x2="384" y2="454" class="ln" style="stroke-width:2" marker-end="url(#f13-fl)"/>
+  <text x="392" y="446" class="t t-s">⑧ visita terminada</text>
+  <line x1="380" y1="496" x2="234" y2="496" class="ln" style="stroke-width:2" marker-end="url(#f13-fl)"/>
+  <text x="240" y="488" class="t t-s">⑨ resuelto</text>
+  <line x1="230" y1="516" x2="84" y2="516" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#f13-fl)"/>
+  <text x="90" y="540" class="t t-s t-m">aviso a Carmen</text>
+  
+  <g class="t t-xs t-b">
+    <path d="M770 92 v80" class="ln" style="stroke-width:3"/><text x="782" y="124">ATENCIÓN</text><text x="782" y="140" class="t-m">CRM y tickets</text>
+    <path d="M770 196 v116" class="ln s-apl" style="stroke-width:3"/><text x="782" y="246" class="k-apl">AGENDA</text><text x="782" y="262" class="t-m">FSM</text>
+    <path d="M770 336 v90" class="ln s-apl" style="stroke-width:3"/><text x="782" y="374" class="k-apl">VISITA</text><text x="782" y="390" class="t-m">FSM</text>
+    <path d="M770 440 v84" class="ln" style="stroke-width:3"/><text x="782" y="478">CIERRE</text><text x="782" y="494" class="t-m">tickets y CRM</text>
+  </g>
+</svg></div><figcaption><b>La reparación de Carmen, de sistema en sistema.</b> Cinco participantes: Carmen, el CRM, el sistema de tickets, el FSM y la app del técnico; el tiempo corre hacia abajo. En la atención (① y ②), Carmen llama porque su ONT tiene la luz roja, y el CRM abre un caso y, con él, un ticket técnico. En la agenda (③ a ⑤), el ticket pide una visita, el FSM ofrece las franjas libres a través del CRM y reserva la que Carmen elige. En la visita (⑥ y ⑦), la orden llega a la app del técnico, que la cierra con la causa (un latiguillo pisado), la potencia y las fotos. En el cierre (⑧ y ⑨), el FSM avisa al sistema de tickets, que resuelve el ticket, y el CRM se lo cuenta a Carmen. A la derecha, el dueño de cada fase: el FSM solo es dueño de las dos del medio.</figcaption></figure><div class="prose"><p>Ahora pruébalo tú. Algunas tareas son obvias; otras, como el aviso de «va en camino» o el descuento de la ONT del stock, son justo las que se discuten en las reuniones.</p></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Quién lo hace?</h3></div><p class="hint">Quince tareas de un operador de fibra, cada una con cinco botones: CRM, OSS, FSM, NMS y tickets, ERP. Asigna cada tarea al sistema que es su dueño y aprieta «Revisar». Las que fallas muestran por qué eran de otro. Fíjate en cuántas son del FSM y en qué se parecen.</p><style>
+[id="01-lab-1"] .q1-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+[id="01-lab-1"] .q1-item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);display:grid;gap:6px}
+[id="01-lab-1"] .q1-item.bien{border-color:var(--good);background:var(--good-soft)}
+[id="01-lab-1"] .q1-item.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="01-lab-1"] .q1-tarea{font:600 .92rem var(--f-display);color:var(--ink)}
+[id="01-lab-1"] .q1-sis{display:flex;flex-wrap:wrap;gap:4px}
+[id="01-lab-1"] .q1-sis button{font-size:.8rem;padding:3px 9px;min-height:30px}
+[id="01-lab-1"] .q1-sis button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+[id="01-lab-1"] .q1-por{font-size:.86rem;color:var(--muted);display:none}
+[id="01-lab-1"] .q1-item.bien .q1-por,[id="01-lab-1"] .q1-item.mal .q1-por{display:block}
+[id="01-lab-1"] .q1-barras{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font:500 .82rem var(--f-display)}
+[id="01-lab-1"] .q1-b{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+[id="01-lab-1"] .q1-b i{display:block;height:100%;background:var(--accent);transition:width .3s}
+[id="01-lab-1"] .q1-b i.fsm{background:var(--c-apl)}
+</style>
+<ul class="q1-lista" id="q1-lista"></ul>
+<div class="btns" style="margin-top:10px">
+  <button type="button" class="primary" id="q1-rev">Revisar</button>
+  <button type="button" id="q1-sol">Ver la solución</button>
+  <button type="button" id="q1-reset">Empezar de nuevo</button>
+</div>
+<div class="readout texto" id="q1-out" aria-live="polite"></div>
+<div class="q1-barras" id="q1-barras" aria-label="Cuántas tareas son de cada sistema"></div>
+<p class="hint">Cada tarea tiene un solo dueño, aunque otros sistemas la consulten o participen.</p></div></section>
+<section><h2>La fuerza de campo vista desde el OSS</h2><div class="prose"><p>El curso <a href="https://aaramirez.github.io/oss/temario.html" target="_blank" rel="noopener">OSS</a> dedica su capítulo 9, <a href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">«La fuerza de trabajo en campo»</a>, a este mismo sistema, pero visto desde afuera: como un paso dentro de la orden de servicio. Ahí, el alta de Carmen (<code>OS-77120</code>) genera una orden de trabajo, el sistema de campo le ofrece una ventana de 9 a 12 el jueves, Jorge instala y, cuando cierra con el serial y la potencia, el gestor de órdenes recién entonces dispara la activación. Para el OSS, el FSM es una caja que recibe una tarea y devuelve datos.</p><p>El curso <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/temario.html" target="_blank" rel="noopener">Arquitectura de los sistemas de un telco</a> hace lo mismo desde más lejos: en su <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/07-vigilar-atender-y-reparar.html" target="_blank" rel="noopener">capítulo 7</a>, el FSM es una ficha del mapa del operador, dueño de las órdenes de trabajo, las citas y las evidencias de la visita, que habla con el gestor de órdenes, el sistema de tickets, el inventario, el ERP y el bus de eventos.</p><p>Este curso abre esa caja. Lo que en el OSS es una flecha («agendar la visita») aquí es un capítulo con tres laboratorios; lo que en la arquitectura es una línea («recibe las evidencias»), aquí es una app que funciona sin señal y un catálogo de códigos de cierre.</p></div></section>
+<section><h2>Las personas</h2><div class="prose"><p>Un FSM lo usan siete papeles distintos, y cada uno ve una parte. En Fibra Ejemplo tienen nombre:</p><ul><li><b>El cliente.</b> Elige su cita, abre la puerta y firma la conformidad. Ve una franja, un aviso de «va en camino» y, al final, una encuesta. En este curso aparecen Elena (casa 14 de la calle Los Sauces, la primera clienta del barrio) y Carmen (casa 214), entre otros.</li><li><b>El agente de atención.</b> Abre el caso y, si hace falta visita, la pide y le ofrece al cliente las franjas libres. Lucía atiende la cola de Fibra Ejemplo en Contacto Uno, el centro de contacto tercerizado. Ve el estado de la orden desde el CRM, no desde el FSM.</li><li><b>El despachador.</b> Ismael, en la central Norte. Asigna las órdenes, rehace el plan cuando entra una urgencia y vigila los atrasos. Es el usuario más intenso del sistema: lo tiene abierto todo el día.</li><li><b>El técnico.</b> Jorge, técnico propio que instala; Marta, de otra cuadrilla propia; Raúl, que solo hace reparaciones y retiros, y otros tres técnicos propios que aparecen en el día de ejemplo. Ven el FSM a través de la app: su lista del día, la ruta y la orden abierta.</li><li><b>El supervisor de campo.</b> Leonor supervisa a las cuadrillas de la zona Norte. Revisa el avance del día, aprueba excepciones (una orden que se cierra sin foto porque el cliente no lo permitió) y acompaña a los técnicos nuevos.</li><li><b>El contratista.</b> Cuadrillas del Valle, una empresa contratista con dos cuadrillas en Las Acacias, las de Hugo y Ramón. Ve solo las órdenes que le asignan, con los datos justos para hacerlas, y cobra por orden cerrada.</li><li><b>El auditor de calidad.</b> Revisa una muestra de las fotos y de las mediciones, sale a visitas de control y lleva el puntaje de cada técnico y de cada contratista. En Fibra Ejemplo esa coordinación también es de Leonor.</li></ul></div><figure class="fig fig-esquema" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 840 440" style="min-width:680px" role="img" aria-label="Siete papeles alrededor de una orden de trabajo de instalación. Arriba, antes de la visita: el cliente, Elena, elige la cita en la web y firma al final; la agente, Lucía, pide la visita desde el CRM; el despachador, Ismael, la asigna desde la consola. Abajo, durante y después: el técnico, Jorge, la ejecuta en la app; la supervisora, Leonor, aprueba excepciones desde el tablero; el contratista, Cuadrillas del Valle, recibe solo sus órdenes en un portal; y la auditoría de calidad, que coordina Leonor, revisa una muestra de fotos y mediciones.">
+  <defs>
+    <marker id="f14-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="20" y="24" class="t t-xs t-b t-m">ANTES DE LA VISITA</text>
+  <text x="20" y="430" class="t t-xs t-b t-m">DURANTE Y DESPUÉS</text>
+  <g class="t">
+    <rect x="20" y="36" width="250" height="96" rx="10" class="d-casa"/>
+    <text x="34" y="60" class="t-b">Cliente · Elena</text><text x="34" y="82" class="t-m">web o WhatsApp</text><text x="34" y="104">elige la cita, abre la puerta</text><text x="34" y="122">y firma la conformidad</text>
+    <rect x="295" y="36" width="250" height="96" rx="10" class="caja"/>
+    <text x="309" y="60" class="t-b">Agente · Lucía</text><text x="309" y="82" class="t-m">pantalla del CRM</text><text x="309" y="104">pide la visita y ofrece</text><text x="309" y="122">las franjas libres</text>
+    <rect x="570" y="36" width="250" height="96" rx="10" class="caja"/>
+    <text x="584" y="60" class="t-b">Despachador · Ismael</text><text x="584" y="82" class="t-m">consola: mapa y Gantt</text><text x="584" y="104">asigna, reordena y</text><text x="584" y="122">vigila los atrasos</text>
+  </g>
+  <rect x="300" y="178" width="240" height="70" rx="12" class="c-apl" style="stroke-width:2.4"/>
+  <text x="420" y="208" text-anchor="middle" class="t t-b k-apl">Orden de trabajo</text>
+  <text x="420" y="230" text-anchor="middle" class="t">instalación, casa 14</text>
+  <path d="M145 132 L320 178" class="ln" marker-end="url(#f14-fl)"/>
+  <path d="M420 132 V174" class="ln" marker-end="url(#f14-fl)"/>
+  <path d="M695 132 L520 178" class="ln" marker-end="url(#f14-fl)"/>
+  <path d="M105 290 L330 248" class="ln" marker-end="url(#f14-fl)"/>
+  <path d="M315 290 L390 248" class="ln" marker-end="url(#f14-fl)"/>
+  <path d="M525 290 L450 248" class="ln" marker-end="url(#f14-fl)"/>
+  <path d="M735 290 L510 248" class="ln" marker-end="url(#f14-fl)"/>
+  <g class="t">
+    <rect x="10" y="294" width="196" height="116" rx="10" class="caja"/>
+    <text x="22" y="318" class="t-b">Técnico · Jorge</text><text x="22" y="340" class="t-m">app del teléfono</text><text x="22" y="362">la ejecuta: pasos,</text><text x="22" y="380">serial, fotos, firma</text>
+    <rect x="218" y="294" width="196" height="116" rx="10" class="caja"/>
+    <text x="230" y="318" class="t-b">Supervisora · Leonor</text><text x="230" y="340" class="t-m">tablero de la zona</text><text x="230" y="362">aprueba excepciones</text><text x="230" y="380">y acompaña</text>
+    <rect x="426" y="294" width="196" height="116" rx="10" class="caja"/>
+    <text x="438" y="318" class="t-b">Contratista</text><text x="438" y="340" class="t-m">Cuadrillas del Valle</text><text x="438" y="362">ve solo sus órdenes;</text><text x="438" y="380">cobra por orden</text>
+    <rect x="634" y="294" width="196" height="116" rx="10" class="caja"/>
+    <text x="646" y="318" class="t-b">Calidad · Leonor</text><text x="646" y="340" class="t-m">muestra de cierres</text><text x="646" y="362">revisa fotos y</text><text x="646" y="380">mediciones</text>
+  </g>
+</svg></div><figcaption><b>Siete papeles alrededor de una orden.</b> En el centro, una orden de trabajo de instalación. Alrededor, los siete papeles con su nombre en Fibra Ejemplo, la pantalla que usan y la acción principal que hacen sobre la orden: el cliente elige la cita y firma; la agente la pide desde el CRM; el despachador la asigna; el técnico la ejecuta en la app; la supervisora aprueba excepciones; el contratista la recibe filtrada; la auditoría de calidad, que también coordina Leonor, revisa una muestra. Los papeles de arriba tocan la orden antes de la visita; los de abajo, durante y después.</figcaption></figure><div class="prose"><p>Que cada papel vea solo su parte no es un capricho: es una decisión de diseño. El contratista no necesita ver el plan del cliente ni su historia de pagos; el técnico no necesita ver las órdenes de los demás; el agente no necesita mover órdenes entre técnicos. Darle a cada uno lo justo protege los datos del cliente y evita errores. El capítulo 5 vuelve sobre lo que el contratista ve del sistema.</p></div></section>
+<section><h2>Plataformas del mercado</h2><div class="prose"><p>Casi ningún operador escribe su FSM desde cero. Hay plataformas comerciales y abiertas que traen resueltos los ocho trabajos, en distinto grado. Estos son <b>ejemplos públicos del mercado</b>, no recomendaciones ni lo que usa ningún operador en particular:</p><div class="tbl"><table><thead><tr><th>Plataforma</th><th>Tipo</th><th>Qué la distingue</th></tr></thead><tbody><tr><td>Salesforce Field Service</td><td>Comercial, en la nube</td><td>Vive dentro del CRM de Salesforce: el caso y la orden de trabajo comparten base de datos</td></tr><tr><td>ServiceNow Field Service Management</td><td>Comercial, en la nube</td><td>Viene del mundo de los tickets y de la gestión de servicios de TI</td></tr><tr><td>Microsoft Dynamics 365 Field Service</td><td>Comercial, en la nube</td><td>Parte de la familia Dynamics, con su CRM y su ERP</td></tr><tr><td>Oracle Field Service</td><td>Comercial, en la nube</td><td>Conocida por su motor de agenda y de rutas</td></tr><tr><td>Odoo Field Service</td><td>Abierta (comunidad) y comercial</td><td>La versión de la OCA, de la práctica anterior, es código abierto y se instala por módulos</td></tr><tr><td>ERPNext</td><td>Abierta</td><td>Un ERP abierto con visitas de mantenimiento y órdenes de servicio</td></tr></tbody></table></div><p>Todas comparten el mismo esqueleto: órdenes con estados, recursos con habilidades, una agenda, una app móvil y conectores hacia otros sistemas. Cambian en cuánto trae cada una resuelto, en cómo se integra con lo que el operador ya tiene y en el precio, que suele cobrarse por técnico y por mes. El capítulo 17 vuelve sobre la decisión de construir o comprar, con lo que siempre hay que construir aunque se compre.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención, la próxima vez que un cliente pregunte «¿a qué hora viene el técnico?», fíjate de dónde sale la respuesta de tu pantalla: es el FSM hablando a través del CRM. Si la franja que le ofreces desaparece mientras hablas, no es un error: otro agente o el propio cliente en la web tomó el último cupo. Si trabajas en finanzas, el costo de una instalación no termina en la ONT: incluye las horas de técnico, el traslado y, sobre todo, las visitas que hay que repetir. Y si trabajas en sistemas, la regla de la frontera ahorra discusiones: antes de agregar un campo al FSM, pregunta de quién es ese dato.</p></div></section>
+<section><h2>Un día de Fibra Ejemplo en Las Acacias</h2><div class="prose"><p>Volvamos al martes de Ismael, el 10 de noviembre. Las Acacias es un barrio de 512 casas en 32 manzanas de 16 casas, atendido desde la central Norte, a unos tres kilómetros. Fibra Ejemplo lo tiene encendido desde hace unos meses y vende planes de 200 y 500 Mbps. Para el despacho, el barrio se parte en dos zonas: ACA-1, las manzanas 1 a 16, al norte, y ACA-2, las manzanas 17 a 32, al sur.</p><p>Ese martes trabajan en el barrio ocho técnicos. Seis son propios de Fibra Ejemplo: Jorge y Marta, que instalan y reparan; Raúl, que solo hace reparaciones y retiros; Camila, que hace de todo; Ernesto, que repara y además sabe empalmar, y Lorena, que instala. Los otros dos, Hugo y Ramón, son las dos cuadrillas de Cuadrillas del Valle. El turno de los propios va de 8:00 a 17:00, con una hora de almuerzo; el de los contratistas, de 7:00 a 16:00. Las citas se ofrecen en tres ventanas: de 8 a 11, de 11 a 14 y de 14 a 17.</p><p>El día tiene 31 órdenes:</p><ul><li><b>Veinte instalaciones.</b> Clientes nuevos que contrataron la semana anterior y eligieron su ventana. Cada una toma, en promedio, una hora y media en la casa.</li><li><b>Ocho reparaciones.</b> Clientes que llamaron por una falla que no se pudo resolver a distancia. Unos 45 minutos en promedio.</li><li><b>Dos retiros.</b> Clientes que se dieron de baja y tienen que devolver la ONT. Veinte minutos cada uno.</li><li><b>Una avería.</b> El cable aéreo de la caja <code>NAP-ACA-27</code>, cortado a las 8:40, que dejó sin servicio a unos ocho clientes. No es una visita a una casa: es un empalme en la calle, frente a la caja, y lo hace la cuadrilla de planta externa de la central Norte, que no es de las ocho del barrio.</li></ul><p>Entre una visita y la siguiente, dentro del barrio, el técnico tarda unos quince minutos en llegar, estacionar y bajar las herramientas.</p></div><figure class="fig fig-comparacion" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 820 300" style="min-width:640px" role="img" aria-label="El martes en horas. Una barra apilada con el trabajo de los ocho técnicos: veinte instalaciones suman 30 horas, ocho reparaciones 6 horas, dos retiros menos de una hora y los traslados entre las 30 visitas, a quince minutos cada uno, 7 horas y media. En total unas 44 horas. La capacidad es de 64 horas: ocho técnicos por ocho horas. Quedan unas 20 horas de reserva para lo que no se agenda. Aparte, la avería de la caja NAP-ACA-27 pide unas 3 horas de empalme a la cuadrilla de planta externa.">
+  <text x="20" y="30" class="t t-b">Trabajo de los ocho técnicos de Las Acacias</text>
+  
+  <rect x="40" y="52" width="300" height="46" class="c-red"/>
+  <rect x="340" y="52" width="60" height="46" class="c-apl"/>
+  <rect x="400" y="52" width="7" height="46" class="c-enl"/>
+  <rect x="407" y="52" width="75" height="46" class="caja" style="fill:var(--grid)"/>
+  <rect x="482" y="52" width="198" height="46" class="ln ln-d" style="stroke-width:1.6"/>
+  <line x1="680" y1="40" x2="680" y2="112" class="ln s-apl" style="stroke-width:2.4"/>
+  <text x="190" y="80" text-anchor="middle" class="t t-b k-red">20 instalaciones · 30 h</text>
+  <text x="370" y="80" text-anchor="middle" class="t t-b k-apl">8 rep.</text>
+  <text x="444" y="80" text-anchor="middle" class="t t-s t-b">traslados</text>
+  <text x="581" y="80" text-anchor="middle" class="t t-m">reserva ≈ 20 h</text>
+  <text x="378" y="128" text-anchor="end" class="t t-s k-apl">reparaciones · 6 h</text>
+  <line x1="370" y1="100" x2="370" y2="114" class="ln s-apl"/>
+  <text x="404" y="146" text-anchor="middle" class="t t-s k-enl">2 retiros · 40 min</text>
+  <line x1="404" y1="100" x2="404" y2="132" class="ln s-enl"/>
+  <text x="470" y="128" class="t t-s">traslados · 7,5 h</text>
+  <line x1="444" y1="100" x2="466" y2="122" class="ln"/>
+  <text x="690" y="58" class="t t-s t-b k-apl">capacidad</text>
+  <text x="690" y="74" class="t t-s k-apl">8 × 8 h = 64 h</text>
+  
+  <line x1="40" y1="170" x2="680" y2="170" class="ln"/>
+  <g class="t t-s t-m">
+    <line x1="40" y1="166" x2="40" y2="174" class="ln"/><text x="40" y="190" text-anchor="middle">0 h</text>
+    <line x1="240" y1="166" x2="240" y2="174" class="ln"/><text x="240" y="190" text-anchor="middle">20 h</text>
+    <line x1="482" y1="166" x2="482" y2="174" class="ln"/><text x="482" y="190" text-anchor="middle">44 h</text>
+    <line x1="680" y1="166" x2="680" y2="174" class="ln"/><text x="680" y="190" text-anchor="middle">64 h</text>
+  </g>
+  <text x="20" y="228" class="t t-b">Aparte: la avería de la caja <tspan class="t-mono">NAP-ACA-27</tspan></text>
+  <rect x="40" y="244" width="30" height="34" class="c-fis"/>
+  <text x="80" y="266" class="t">≈ 3 h de empalme en la calle, cuadrilla de planta externa de la central Norte</text>
+</svg></div><figcaption><b>El martes en horas.</b> Una barra con el trabajo de los ocho técnicos, a escala: las veinte instalaciones suman 30 horas en las casas; las ocho reparaciones, 6; los dos retiros, menos de una; y los traslados entre las 30 visitas, a quince minutos cada uno, 7 horas y media más. En total, unas 44 horas. La línea rosada es la capacidad: ocho técnicos por ocho horas son 64. Las 20 horas que sobran no se regalan: son la reserva para las reparaciones que entran durante el día, para las visitas que se alargan y para el mantenimiento preventivo, que llena los huecos (capítulo 4). Abajo, aparte, la avería: unas 3 horas de empalme de la cuadrilla de planta externa.</figcaption></figure><div class="prose"><p>La avería es la que pone a prueba al sistema. El NMS ve caer a la vez todas las ONT de una caja, el sistema de tickets abre un ticket masivo y le pide al FSM <b>una sola</b> orden de trabajo, aunque llamen ocho clientes. Si cada llamada creara su propia orden, Ismael tendría ocho visitas a casas donde no hay nada que arreglar. Las llamadas de los clientes, como la que atendió Lucía, se cuelgan como hijas del ticket masivo y no generan visitas. A media mañana, el empalme termina, las ONT vuelven y el FSM avisa al ticket, que se resuelve y le avisa al CRM.</p><p>Mira el día entero, desde que se crean las órdenes hasta que se cierran.</p></div><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un día en el mapa</h3></div><p class="hint">El mapa de Las Acacias con las 31 órdenes del martes. Aprieta «Reproducir» o mueve el reloj entre las 7:00 y las 19:00, y mira cómo cada orden pasa de agendada a asignada, en camino, en sitio y completada. Detén el reloj y toca un punto para ver en qué estado está esa orden y quién la tiene. Fíjate en qué pasa a las 8:40 en la manzana 27, y en los técnicos que tienen más trabajo del que cabe en sus franjas: llegan tarde y alguno termina pasadas las 17:00.</p><style>
+[id="01-lab-2"] svg{min-width:560px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="01-lab-2"] .d1-mz{fill:var(--paper);stroke:var(--line);stroke-width:1}
+[id="01-lab-2"] .d1-mz.caida{fill:var(--warm-soft);stroke:var(--warm);stroke-width:2}
+[id="01-lab-2"] .d1-n{fill:var(--muted);font-size:11px}
+[id="01-lab-2"] .d1-tx{fill:var(--muted);font-size:12px}
+[id="01-lab-2"] .d1-hora{fill:var(--ink);font:700 18px var(--f-mono)}
+[id="01-lab-2"] .d1-o{stroke:var(--card);stroke-width:1.5;cursor:pointer}
+[id="01-lab-2"] .d1-o:focus{outline:none;stroke:var(--ink);stroke-width:3}
+[id="01-lab-2"] .d1-o.sel{stroke:var(--ink);stroke-width:3}
+[id="01-lab-2"] .d1-av{fill:var(--warm);stroke:var(--ink);stroke-width:1.5}
+[id="01-lab-2"] .d1-calle{stroke:var(--line);stroke-width:1}
+[id="01-lab-2"] .d1-leg i{border-radius:50%}
+</style>
+<div class="ctls">
+  <label class="ctl">Reloj <output id="d1-hv">7:00</output><input type="range" id="d1-h" min="420" max="1140" step="5" value="420" aria-label="Hora del día"></label>
+</div>
+<div class="btns"><button type="button" class="primary" id="d1-play">Reproducir</button><button type="button" id="d1-fin">Ir al final del día</button></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="d1-map" viewBox="0 0 800 400" role="img" aria-label="Mapa de Las Acacias con 32 manzanas y las órdenes del lunes coloreadas según su estado a la hora elegida"></svg></div>
+<div class="legend d1-leg">
+  <span><i style="background:var(--c-apl)"></i>creada</span><span><i style="background:var(--muted)"></i>agendada</span><span><i style="background:var(--c-red)"></i>asignada</span><span><i style="background:var(--c-tra)"></i>en camino</span><span><i style="background:var(--warm)"></i>en sitio</span><span><i style="background:var(--good)"></i>completada</span>
+</div>
+<div class="readout texto" id="d1-out" aria-live="polite"></div>
+<div class="readout texto" id="d1-det" aria-live="polite"></div>
+<p class="hint">Toca un punto (o selecciónalo con Tab y Enter) para ver su orden. Los tiempos son los promedios de Fibra Ejemplo: 15 minutos de traslado, hora y media por instalación, 45 minutos por reparación y 20 por retiro, con una hora de almuerzo. Las órdenes y sus horas son las del martes 10 de noviembre en los datos del código de ejemplo del curso; algunas terminan después de las 17:00 porque la asignación manual le dio a alguien más visitas de las que cabían.</p></div><div class="prose"><p>Al final del día, las 31 órdenes están completadas. Es un buen martes, y no siempre es así: en un mes normal, una de cada catorce instalaciones encuentra al cliente ausente y algunas reparaciones quedan esperando un repuesto. Leonor revisa en la tarde una muestra de las fotos de cierre. Las órdenes que no se completan a la primera, y lo que encuentra esa muestra, son justamente de lo que tratan los capítulos siguientes.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región manejaba sus visitas con planillas y llamadas telefónicas: el despachador armaba el día en una hoja de cálculo, se lo dictaba por teléfono a cada técnico y anotaba los cierres cuando los técnicos volvían a llamar. Cuando una falla masiva entraba a media mañana, nadie sabía dónde estaba cada cuadrilla, y las llamadas de los clientes se convertían en visitas repetidas a casas que no tenían nada. Al implementar un FSM, lo primero que cambió no fue la productividad sino la información: por primera vez se supo a qué hora llegaba de verdad cada técnico y por qué se cerraba cada orden. Con eso se pudieron corregir la agenda y las rutas, y recién entonces subió el número de visitas por técnico.</p></div><div class="prose"><p>La regla con la que trabaja Fibra Ejemplo, y con la que termina este capítulo, es la de la torre de control: <b>el FSM no es dueño del cliente ni de la red, sino de la visita.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué es una orden de trabajo y en qué se diferencia de una orden de servicio?</summary><p>Una orden de trabajo es una visita: un técnico, un lugar, una hora y una tarea; vive en el FSM. Una orden de servicio es un cambio en los servicios del cliente (alta, cambio de plan, baja); vive en el OSS y puede generar o no una orden de trabajo.</p></details><details><summary>Nombra los ocho trabajos de un FSM y di cuáles ocurren en la casa del cliente.</summary><p>Órdenes de trabajo, agenda, despacho, rutas, app del técnico, materiales en campo, cierre y calidad. En la casa ocurren la app del técnico y los materiales; los demás pasan en la oficina o en el sistema.</p></details><details><summary>¿Quién calcula y quién manda el aviso de «el técnico va en camino»?</summary><p>El FSM calcula la hora estimada de llegada porque conoce la ruta; el CRM manda el mensaje porque es dueño del canal con el cliente.</p></details><details><summary>Una ONT se instala en una casa. ¿Qué sistema la descuenta de la camioneta, cuál la activa en la red y cuál registra su costo?</summary><p>El FSM la descuenta del stock de la camioneta; la activación del OSS la autoriza en la OLT; el ERP registra su costo.</p></details><details><summary>¿Por qué una falla que deja sin servicio a ocho clientes de una misma caja debe generar una sola orden de trabajo?</summary><p>Porque el trabajo es uno solo, en la calle (un empalme). Si cada llamada creara una orden, el FSM mandaría técnicos a ocho casas donde no hay nada que arreglar.</p></details><details><summary>¿Por qué el contratista ve solo una parte de los datos de la orden?</summary><p>Para proteger los datos del cliente y evitar errores: necesita la dirección, la tarea, la ventana y los materiales, no el plan, los pagos ni las órdenes de otros.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una aplicación «en la nube» que se cobra por usuario y por mes, y qué cambia frente a instalar el sistema en servidores propios?<small>Pista: busca «SaaS frente a instalación local».</small></li><li>¿Qué hace la OCA y cómo se organiza una comunidad de código abierto alrededor de un producto comercial como Odoo?<small>Pista: busca «Odoo Community Association».</small></li><li>¿Qué mide un dBm y por qué la potencia que llega por la fibra es un número negativo?<small>Pista: busca «dBm potencia óptica».</small></li><li>¿Qué es un empalme por fusión y qué equipo usa la cuadrilla para hacerlo?<small>Pista: busca «fusionadora de fibra óptica».</small></li><li>¿Cómo sabe un sistema en qué orden deben ocurrir los pasos de un proceso que cruza varios sistemas?<small>Pista: busca «orquestación y coreografía de servicios».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">La fuerza de trabajo en campo, capítulo 9 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/07-vigilar-atender-y-reparar.html" target="_blank" rel="noopener">Vigilar, atender y reparar, capítulo 7 de Arquitectura de los sistemas de un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/36-oss.html" target="_blank" rel="noopener">OSS, capítulo 36 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://github.com/OCA/field-service" target="_blank" rel="noopener">Field service: el FSM abierto de la OCA para Odoo (GitHub, inglés) <small>código</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Field_service_management" target="_blank" rel="noopener">Field service management (Wikipedia, inglés) <small>lectura</small></a></div><div class="prose"><p>Lo que te llevas: <b>el FSM es dueño de la visita: quién, cuándo, con qué y cómo quedó; lo que pasa antes y después lo pide o lo entrega a otro sistema.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const raiz=document.querySelector('[id="01-lab-1"]');
+  const SIS=['CRM','OSS','FSM','NMS y tickets','ERP'];
+  const T=[
+    ['Abrir el caso cuando el cliente llama','CRM','El caso es la conversación con el cliente: vive en el CRM. Si hace falta visita, el CRM se la pide al FSM.'],
+    ['Reservar el puerto 6 de la caja NAP-ACA-14','OSS','Los puertos son inventario de red, y el inventario es del OSS. El FSM solo informa después qué puerto se usó de verdad.'],
+    ['Ofrecer las franjas libres y reservar la cita','FSM','La agenda es del FSM: solo él sabe cuántas horas de técnico quedan por zona y por franja. El CRM o la web la muestran.'],
+    ['Asignar la orden a Jorge','FSM','El despacho es el corazón del FSM: quién va, según habilidad, zona y carga.'],
+    ['Autorizar la ONT en la OLT','OSS','La activación es del OSS, que habla con el gestor de OLT. El técnico la provoca al escanear el serial, pero no la hace el FSM.'],
+    ['Mandar el mensaje «el técnico va en camino»','CRM','El FSM calcula la hora estimada porque conoce la ruta, pero el canal con el cliente (SMS, WhatsApp) es del CRM.'],
+    ['Descontar la ONT del stock de la camioneta','FSM','La camioneta es una bodega móvil del FSM: el cierre de la orden mueve el serial de la camioneta a la casa. El costo lo lleva el ERP.'],
+    ['Detectar que un puerto PON se quedó sin luz','NMS y tickets','Las alarmas de la red son del NMS. El FSM se entera cuando el ticket le pide una visita.'],
+    ['Ordenar las cinco visitas del día de Marta','FSM','La ruta de cada técnico la calcula el FSM con las ventanas de cita y los traslados.'],
+    ['Guardar las fotos y la potencia medida en la roseta','FSM','Las evidencias de la visita son del FSM; el inventario y los tickets las consultan.'],
+    ['Registrar el costo contable de la ONT instalada','ERP','El dinero es del ERP: cuánto costó el equipo y en qué cuenta se registra. El FSM le avisa que se consumió.'],
+    ['Crear la orden de servicio del alta de Carmen','OSS','La orden de servicio (OS-77120) es del gestor de órdenes del OSS; de ella nace la orden de trabajo.'],
+    ['Abrir el ticket masivo de las manzanas 7 y 8','NMS y tickets','El ticket técnico y su agrupación son del sistema de tickets, que recibe la alarma del NMS. Después pide una sola orden de trabajo.'],
+    ['Pagar la liquidación del mes a Cuadrillas del Valle','ERP','El FSM cuenta las órdenes cerradas y su calidad; el pago y la factura del contratista se registran en el ERP.'],
+    ['Pasar la orden a «cliente ausente» y reagendarla','FSM','El estado de la orden y la nueva cita son del FSM. El CRM recibe el cambio y se lo cuenta al cliente.']
+  ];
+  let resp=new Array(T.length).fill(null);
+  function pintar(){
+    const ul=$('#q1-lista');ul.innerHTML='';
+    T.forEach((t,i)=>{
+      const li=document.createElement('li');li.className='q1-item';li.id='q1-it'+i;
+      li.innerHTML='<span class="q1-tarea">'+(i+1)+'. '+t[0]+'</span><span class="q1-sis" role="group" aria-label="Sistema dueño de la tarea '+(i+1)+'">'+
+        SIS.map(s=>'<button type="button" data-i="'+i+'" data-s="'+s+'" aria-pressed="'+(resp[i]===s)+'">'+s+'</button>').join('')+
+        '</span><span class="q1-por"></span>';
+      ul.appendChild(li);
+    });
+  }
+  function marcar(){
+    raiz.querySelectorAll('.q1-sis button').forEach(b=>b.setAttribute('aria-pressed',resp[+b.dataset.i]===b.dataset.s));
+  }
+  function barras(mostrar){
+    const cuenta={};SIS.forEach(s=>cuenta[s]=0);T.forEach(t=>cuenta[t[1]]++);
+    const sel={};SIS.forEach(s=>sel[s]=0);resp.forEach(r=>{if(r)sel[r]++;});
+    $('#q1-barras').innerHTML=SIS.map(s=>{const v=mostrar?cuenta[s]:sel[s];
+      return '<span>'+s+'</span><span class="q1-b"><i class="'+(s==='FSM'?'fsm':'')+'" style="width:'+(v/T.length*100*2.2)+'%"></i></span><span>'+v+'</span>';}).join('');
+  }
+  function revisar(sol){
+    let ok=0,falt=0;
+    T.forEach((t,i)=>{
+      const li=$('#q1-it'+i);if(sol)resp[i]=t[1];
+      li.classList.remove('bien','mal');
+      const por=li.querySelector('.q1-por');
+      if(!resp[i]){falt++;por.textContent='';return;}
+      if(resp[i]===t[1]){ok++;li.classList.add('bien');por.textContent='✓ '+t[2];}
+      else{li.classList.add('mal');por.textContent='✗ Es del '+t[1]+'. '+t[2];}
+    });
+    marcar();barras(sol);
+    const nf=T.filter(t=>t[1]==='FSM').length;
+    $('#q1-out').innerHTML=(falt?'<span class="warn">Te faltan '+falt+' tareas por asignar.</span>':'')+
+      '<span class="big">'+ok+' de '+T.length+' correctas</span>'+
+      '<span>Son del FSM '+nf+' de las '+T.length+' tareas: ofrecer la cita, asignar, ordenar la ruta, descontar el stock de la camioneta, guardar las evidencias y cambiar el estado de la orden. Todas tienen que ver con la visita: quién, cuándo, con qué y cómo quedó.</span>'+
+      (ok<T.length&&!sol?'<span>Las que más se confunden son el aviso de «va en camino» (lo calcula el FSM, lo manda el CRM) y la activación de la ONT (la provoca el técnico, la hace el OSS).</span>':'');
+  }
+  raiz.addEventListener('click',e=>{
+    const b=e.target.closest('.q1-sis button');if(!b)return;
+    resp[+b.dataset.i]=b.dataset.s;marcar();barras(false);
+    const li=$('#q1-it'+b.dataset.i);li.classList.remove('bien','mal');
+  });
+  $('#q1-rev').addEventListener('click',()=>revisar(false));
+  $('#q1-sol').addEventListener('click',()=>revisar(true));
+  $('#q1-reset').addEventListener('click',()=>{resp.fill(null);pintar();barras(false);$('#q1-out').innerHTML='<span>Elige un sistema para cada tarea y aprieta «Revisar».</span>';});
+  pintar();barras(false);
+  $('#q1-out').innerHTML='<span>Elige un sistema para cada tarea y aprieta «Revisar».</span>';
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const hm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
+  const NOM={T01:'Jorge',T02:'Marta',T03:'Raúl',T04:'Camila',T05:'Ernesto',T06:'Lorena',T07:'Hugo (Cuadrillas del Valle)',T08:'Ramón (Cuadrillas del Valle)'};
+  // Las 30 órdenes del martes 10 de noviembre, tal como están en datos/ordenes.csv y datos/eventos.csv del código de ejemplo:
+  // orden, tipo, casa, inicio de la ventana, técnico, asignada, en camino, en sitio, completada (minutos del día; 0 = el día anterior)
+  const DATA=[["OT-30317","Instalación",453,660,"T02",0,894,898,981],["OT-30318","Instalación",119,840,"T08",0,1026,1030,1120],["OT-30319","Instalación",362,480,"T06",0,481,494,592],["OT-30326","Instalación",271,840,"T04",0,834,840,912],["OT-30327","Instalación",455,480,"T07",0,587,591,668],["OT-30330","Instalación",480,660,"T07",0,674,678,773],["OT-30336","Retiro",363,660,"T07",0,820,823,849],["OT-30338","Retiro",53,840,"T03",0,989,993,1014],["OT-30342","Instalación",323,480,"T07",0,481,493,582],["OT-30343","Instalación",308,480,"T02",0,799,803,890],["OT-30345","Instalación",96,660,"T04",0,658,661,764],["OT-30352","Instalación",329,480,"T08",0,557,569,661],["OT-30358","Instalación",222,480,"T04",0,480,493,585],["OT-30362","Instalación",62,840,"T01",0,842,846,924],["OT-30365","Instalación",270,480,"T06",0,597,602,675],["OT-30368","Instalación",114,480,"T01",0,480,493,601],["OT-30369","Instalación",406,480,"T06",0,681,685,762],["OT-30375","Instalación",330,840,"T06",0,841,845,936],["OT-30376","Instalación",355,660,"T08",0,814,818,931],["OT-30377","Instalación",460,480,"T02",0,662,675,751],["OT-30378","Instalación",309,480,"T08",0,664,667,766],["OT-30381","Instalación",103,660,"T01",0,671,674,777],["OT-30402","Reparación",491,480,"T05",0,480,493,549],["OT-30403","Reparación",193,660,"T03",0,827,830,883],["OT-30404","Reparación",313,660,"T03",0,666,671,718],["OT-30406","Reparación",133,480,"T03",0,480,494,549],["OT-30408","Reparación",333,660,"T05",0,664,668,709],["OT-30409","Reparación",470,840,"T02",0,988,991,1030],["OT-30410","Reparación",251,840,"T05",0,839,844,884],["OT-30411","Reparación",85,840,"T03",120,934,938,985]];
+  const FRT={480:'8 a 11',660:'11 a 14',840:'14 a 17'};
+  const O=DATA.map(([id,tipo,casa,vi,tec,ta,t1,t2,t3])=>({id,tipo,casa,m:Math.floor((casa-1)/16)+1,tec,tc:300,ta:Math.max(ta,300),t1,t2,t3,fin:'completada',v:FRT[vi],tarde:t2>vi+180}));
+  O.sort((a,b)=>a.t2-b.t2);
+  O.push({tipo:'Avería (empalme)',tec:'Planta externa',m:27,casa:null,tc:520,tg:525,ta:535,t1:540,t2:565,t3:745,fin:'completada',v:'urgente',av:true});
+  O.forEach((o,i)=>{o.k=i;});
+  O[O.length-1].id='Ticket masivo';
+  function pos(o){
+    const c=(o.m-1)%8, r=Math.floor((o.m-1)/8), x=40+c*94, y=50+r*84;
+    if(o.av)return [x+80,y+30];
+    const j=(o.casa-1)%16, fila=j<8?0:1;
+    return [x+8+(j%8)*9.5, y+(fila?52:10)];
+  }
+  function estado(o,t){
+    if(t<o.tc)return null;
+    if(o.tg&&t<o.tg)return 'creada';
+    if(t<o.ta)return 'agendada';
+    if(t<o.t1)return 'asignada';
+    if(t<o.t2)return 'en camino';
+    if(t<o.t3)return 'en sitio';
+    return o.fin;
+  }
+  const COL={'creada':'var(--c-apl)','agendada':'var(--muted)','asignada':'var(--c-red)','en camino':'var(--c-tra)','en sitio':'var(--warm)','completada':'var(--good)'};
+  let sel=null;
+  function dibujar(){
+    const t=+$('#d1-h').value;$('#d1-hv').textContent=hm(t);
+    const caida=t>=520&&t<745;
+    let h='<text x="20" y="28" class="d1-hora">'+hm(t)+'</text><text x="96" y="28" class="d1-tx">Las Acacias · 32 manzanas · martes 10 de noviembre</text>';
+    h+='<text x="12" y="392" class="d1-tx">↑ a la central Norte, 3 km al norte · ACA-1: manzanas 1 a 16 · ACA-2: manzanas 17 a 32</text>';
+    for(let m=1;m<=32;m++){const c=(m-1)%8,r=Math.floor((m-1)/8),x=40+c*94,y=50+r*84;
+      h+='<rect x="'+x+'" y="'+y+'" width="86" height="64" rx="5" class="d1-mz'+(caida&&m===27?' caida':'')+'"/><text x="'+(x+43)+'" y="'+(y+37)+'" text-anchor="middle" class="d1-n">'+m+'</text>';}
+    if(caida)h+='<text x="560" y="44" class="d1-tx" style="fill:var(--warm);font-weight:700">caja NAP-ACA-27 sin servicio</text>';
+    const cuenta={};
+    O.forEach(o=>{const e=estado(o,t);if(!e)return;cuenta[e]=(cuenta[e]||0)+1;const [x,y]=pos(o);
+      if(o.av)h+='<path d="M'+x+' '+(y-10)+' l9 16 h-18z" class="d1-av d1-o'+(sel===o.k?' sel':'')+'" data-k="'+o.k+'" tabindex="0" role="button" aria-label="'+o.id+' '+o.tipo+', '+e+'" style="fill:'+COL[e]+'"/>';
+      else h+='<circle cx="'+x+'" cy="'+y+'" r="6" class="d1-o'+(sel===o.k?' sel':'')+'" data-k="'+o.k+'" tabindex="0" role="button" aria-label="'+o.id+' '+o.tipo+' casa '+o.casa+', '+e+'" style="fill:'+COL[e]+'"/>';
+    });
+    $('#d1-map').innerHTML=h;
+    const orden=['creada','agendada','asignada','en camino','en sitio','completada'];
+    const tarde=O.filter(o=>!o.av&&o.t2<=t&&o.tarde);
+    const tot=Object.values(cuenta).reduce((a,b)=>a+b,0);
+    $('#d1-out').innerHTML='<span class="big">'+hm(t)+' · '+tot+' órdenes a la vista</span><span>'+orden.filter(e=>cuenta[e]).map(e=>e+': '+cuenta[e]).join(' · ')+'</span>'+
+      (t>=520&&t<560?'<span class="warn">8:40: se corta el cable de la caja NAP-ACA-27. Una sola orden de avería, no una por cada cliente que llama.</span>':'')+
+      (tarde.length?'<span class="warn">Llegadas fuera de la ventana hasta ahora: '+tarde.length+' ('+tarde.map(o=>NOM[o.tec].split(' ')[0]+' '+hm(o.t2)).join(', ')+'). Le asignaron más visitas de las que caben en esa franja.</span>':'')+
+      (t>=1140?'<span>Fin del día: '+(cuenta['completada']||0)+' órdenes completadas.</span>':'');
+    detalle(t);
+  }
+  function detalle(t){
+    if(sel===null){$('#d1-det').innerHTML='<span>Toca un punto para ver su orden.</span>';return;}
+    const o=O[sel], e=estado(o,t)||'todavía no existe';
+    $('#d1-det').innerHTML='<span class="big">'+o.id+' · '+o.tipo+(o.casa?' · casa '+o.casa:' · frente a NAP-ACA-27')+'</span>'+
+      '<span>Estado a las '+hm(t)+': <b>'+e+'</b> · técnico: '+(NOM[o.tec]||o.tec)+' · ventana: '+o.v+'</span>'+
+      (o.av?'<span>Creada 8:40 → agendada 8:45 → asignada 8:55 → en camino 9:00 → en sitio 9:25 → completada 12:25</span>':
+      '<span>Asignada '+(o.ta<=300?'la noche anterior':'a las '+hm(o.ta))+' → en camino '+hm(o.t1)+' → en sitio '+hm(o.t2)+' → completada '+hm(o.t3)+'</span>')+
+      (o.tarde?'<span class="warn">Llegó a las '+hm(o.t2)+', fuera de la ventana de '+o.v+': el técnico tenía más visitas que horas en esa franja (capítulo 5).</span>':'');
+  }
+  const svg=$('#d1-map');
+  function elegir(e){const el=e.target.closest('[data-k]');if(!el)return;sel=+el.dataset.k;dibujar();const n=svg.querySelector('[data-k="'+sel+'"]');if(n&&e.type==='keydown')n.focus();}
+  svg.addEventListener('click',elegir);
+  svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();elegir(e);}});
+  $('#d1-h').addEventListener('input',dibujar);
+  let timer=null;
+  const play=$('#d1-play');
+  function parar(){clearInterval(timer);timer=null;play.textContent='Reproducir';}
+  play.addEventListener('click',()=>{
+    if(timer){parar();return;}
+    const r=$('#d1-h');if(+r.value>=1140)r.value=420;
+    play.textContent='Pausa';
+    timer=setInterval(()=>{const v=+r.value+5;r.value=Math.min(v,1140);dibujar();if(v>=1140)parar();},90);
+  });
+  $('#d1-fin').addEventListener('click',()=>{parar();$('#d1-h').value=1140;dibujar();});
+  dibujar();
+})();
+</script>
+</body>
+</html>

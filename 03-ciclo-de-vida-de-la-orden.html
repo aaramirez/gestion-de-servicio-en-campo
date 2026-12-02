@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El ciclo de vida de la orden · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="ciclo-de-vida-de-la-orden">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 18</span><h1>Estados y ciclo de vida: de creada a cerrada (o a fallida)</h1><p class="lede">Una orden de trabajo no está «abierta» o «cerrada»: pasa por una docena de momentos que le importan a alguien. Este capítulo recorre sus estados, quién mueve cada uno, qué saltos están prohibidos y qué se dispara en el resto de los sistemas cada vez que la orden cambia.</p></header>
+<section><div class="prose"><p>El sábado 7 de noviembre, a la 1:34 de la tarde, un vecino de la casa 234 de Las Acacias contrató Hogar 200. Su orden de instalación tardó una semana en completarse, y en esa semana le pasó de todo: el cliente cambió la cita, Jorge llegó un miércoles a las 8:13 y nadie abrió la puerta, la orden volvió a la agenda y el sábado siguiente Camila la terminó. Si alguien hubiera preguntado a mitad de semana «¿en qué está esa orden?», la respuesta «abierta» no le habría servido a nadie.</p><p>Por eso un FSM no guarda solo si la orden está abierta o cerrada. Guarda su <b>estado</b> (<i>state</i>) y cada cambio de estado, con la hora y con quién lo hizo. El estado le dice al agente qué contestarle al cliente, al despachador qué falta hacer y al resto de los sistemas cuándo les toca actuar. Este capítulo recorre esos estados con la orden de la casa 234, que es real dentro de los datos del curso: la <code>OT-30380</code>.</p></div></section>
+<section><h2>El pedido de comida a domicilio</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en un pedido de comida por una aplicación. La pantalla no dice «pedido abierto»: dice «recibido», «preparando», «en camino» y «entregado», y en cada paso te avisa. Cada cambio lo mueve alguien distinto: el restaurante acepta, la cocina prepara, el repartidor sale y entrega. Y hay reglas que nadie discute: un pedido no puede figurar «entregado» si nunca salió del restaurante, y si el repartidor llega y no abres, el pedido no se «cancela» como si nadie hubiera ido: queda claro que fue y que no estabas.</p></div><div class="prose"><p>La orden de trabajo funciona igual. Sus estados forman una <b>máquina de estados</b> (<i>state machine</i>): una lista cerrada de estados posibles, unas <b>transiciones</b> (<i>transitions</i>) permitidas entre ellos y, para cada transición, quién puede hacerla, qué condición debe cumplirse y qué pasa después. La idea es vieja en la informática y sirve para cualquier cosa que avanza por etapas: un semáforo, un pedido, un ticket.</p></div></section>
+<section><h2>Los estados de una orden y quién mueve cada uno</h2><div class="prose"><p>En Fibra Ejemplo, una orden de trabajo puede estar en nueve estados. Seis forman el <b>camino feliz</b> (<i>happy path</i>), el recorrido de una orden a la que no le pasa nada raro; tres son desvíos.</p><div class="tbl"><table><thead><tr><th>Estado</th><th>Qué significa</th><th>Quién lo mueve</th></tr></thead><tbody><tr><td><b>creada</b></td><td>La orden existe, con su tipo y sus datos, pero no tiene cita</td><td>El sistema, cuando llega el pedido del CRM, del OSS o del sistema de tickets</td></tr><tr><td><b>agendada</b></td><td>Tiene una ventana de cita comprometida con el cliente</td><td>El sistema o el agente, cuando el cliente elige la franja</td></tr><tr><td><b>asignada</b></td><td>Tiene un técnico</td><td>El despachador o el asignador automático</td></tr><tr><td><b>en camino</b></td><td>El técnico salió hacia la casa</td><td>El técnico, con un botón en la app</td></tr><tr><td><b>en sitio</b></td><td>El técnico llegó y está trabajando</td><td>El técnico, con la ubicación del teléfono como respaldo</td></tr><tr><td><b>completada</b></td><td>El trabajo quedó hecho y la orden tiene sus datos de cierre</td><td>El técnico, al cerrar en la app</td></tr><tr><td><b>fallida</b></td><td>El técnico fue, pero el trabajo no se pudo hacer</td><td>El técnico, con un motivo</td></tr><tr><td><b>suspendida</b></td><td>La orden espera algo que no depende del técnico: el cliente, un material, otra área</td><td>El técnico o el despachador, con un motivo</td></tr><tr><td><b>cancelada</b></td><td>La orden termina sin que el trabajo se haga</td><td>El agente o el sistema, con un motivo</td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:740px" role="img" aria-label="Máquina de estados de la orden de trabajo. Arriba, el camino feliz: creada, que mueve el sistema; agendada, el sistema o el agente; asignada, el despachador; en camino, en sitio y completada, el técnico. Agendada y asignada tienen una flecha que vuelve sobre sí misma: reprogramar y reasignar. Dos flechas cortas vuelven hacia atrás: de asignada a agendada y de en camino a asignada cuando el técnico no llegó. Desde en sitio se baja a fallida o a suspendida, con motivo; las dos vuelven a agendada con una línea punteada. A suspendida también se llega desde agendada, asignada y en camino. Abajo, cancelada, a la que se llega desde creada, agendada, asignada, suspendida y fallida. Completada y cancelada son finales.">
+  <defs>
+    <marker id="f31-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f31-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <text x="20" y="22" class="t t-xs t-b k-apl">CAMINO FELIZ</text>
+  
+  <g class="t">
+    <rect x="20" y="70" width="124" height="54" rx="10" class="caja"/><text x="82" y="93" text-anchor="middle" class="t-b">creada</text><text x="82" y="112" text-anchor="middle" class="t-s t-m">sistema</text>
+    <rect x="165" y="70" width="124" height="54" rx="10" class="caja"/><text x="227" y="93" text-anchor="middle" class="t-b">agendada</text><text x="227" y="112" text-anchor="middle" class="t-s t-m">sistema o agente</text>
+    <rect x="310" y="70" width="124" height="54" rx="10" class="caja"/><text x="372" y="93" text-anchor="middle" class="t-b">asignada</text><text x="372" y="112" text-anchor="middle" class="t-s t-m">despachador</text>
+    <rect x="455" y="70" width="124" height="54" rx="10" class="caja"/><text x="517" y="93" text-anchor="middle" class="t-b">en camino</text><text x="517" y="112" text-anchor="middle" class="t-s t-m">técnico</text>
+    <rect x="600" y="70" width="124" height="54" rx="10" class="caja"/><text x="662" y="93" text-anchor="middle" class="t-b">en sitio</text><text x="662" y="112" text-anchor="middle" class="t-s t-m">técnico</text>
+    <rect x="745" y="70" width="135" height="54" rx="10" class="c-enl" style="stroke-width:2"/><rect x="750" y="75" width="125" height="44" rx="7" class="ln s-enl"/><text x="812" y="93" text-anchor="middle" class="t-b k-enl">completada</text><text x="812" y="112" text-anchor="middle" class="t-s t-m">técnico · final</text>
+  </g>
+  <g class="ln s-apl" style="stroke-width:2.4">
+    <path d="M144 97 H161" marker-end="url(#f31-fa)"/><path d="M289 97 H306" marker-end="url(#f31-fa)"/><path d="M434 97 H451" marker-end="url(#f31-fa)"/><path d="M579 97 H596" marker-end="url(#f31-fa)"/><path d="M724 97 H741" marker-end="url(#f31-fa)"/>
+  </g>
+  
+  <path d="M205 70 C195 36 259 36 249 68" class="ln" marker-end="url(#f31-fl)"/><text x="227" y="34" text-anchor="middle" class="t t-s t-m">reprogramar</text>
+  <path d="M350 70 C340 36 404 36 394 68" class="ln" marker-end="url(#f31-fl)"/><text x="372" y="34" text-anchor="middle" class="t t-s t-m">reasignar</text>
+  
+  <path d="M330 124 C320 158 268 158 258 128" class="ln ln-d" marker-end="url(#f31-fl)"/><text x="294" y="168" text-anchor="middle" class="t t-s t-m">devolver</text>
+  <path d="M475 124 C465 158 413 158 403 128" class="ln ln-d" marker-end="url(#f31-fl)"/><text x="439" y="168" text-anchor="middle" class="t t-s t-m">no llegó</text>
+
+  
+  <rect x="430" y="250" width="150" height="54" rx="10" class="c-fis"/><text x="505" y="273" text-anchor="middle" class="t t-b k-fis">suspendida</text><text x="505" y="292" text-anchor="middle" class="t t-s">con motivo</text>
+  <rect x="610" y="250" width="124" height="54" rx="10" class="c-apl"/><text x="672" y="273" text-anchor="middle" class="t t-b k-apl">fallida</text><text x="672" y="292" text-anchor="middle" class="t t-s">con motivo</text>
+  <path d="M672 124 V246" class="ln" style="stroke-width:1.8" marker-end="url(#f31-fl)"/>
+  <path d="M640 124 L560 246" class="ln" style="stroke-width:1.8" marker-end="url(#f31-fl)"/>
+  <text x="422" y="256" text-anchor="end" class="t t-s t-m">a suspendida también</text><text x="422" y="271" text-anchor="end" class="t t-s t-m">se llega desde agendada,</text><text x="422" y="286" text-anchor="end" class="t t-s t-m">asignada y en camino</text>
+  
+  <path d="M672 304 V330 H227 V128" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#f31-fl)"/>
+  <path d="M505 304 V330" class="ln ln-d" style="stroke-width:1.8"/>
+  <text x="250" y="322" class="t t-s t-m">otra cita: vuelve a agendada</text>
+
+  
+  <rect x="20" y="370" width="150" height="54" rx="10" class="caja" style="stroke-width:2"/><rect x="25" y="375" width="140" height="44" rx="7" class="ln"/>
+  <text x="95" y="393" text-anchor="middle" class="t t-b">cancelada</text><text x="95" y="412" text-anchor="middle" class="t t-s t-m">con motivo · final</text>
+  <path d="M82 124 V366" class="ln" style="stroke-width:1.6" marker-end="url(#f31-fl)"/>
+  <text x="190" y="396" class="t t-s t-m">se llega desde creada, agendada, asignada, suspendida o fallida,</text>
+  <text x="190" y="414" class="t t-s t-m">nunca desde en sitio: el técnico que llegó y no pudo trabajar deja la orden en fallida</text>
+</svg></div><figcaption><b>La máquina de estados de la orden de trabajo.</b> En la fila de arriba, de izquierda a derecha, el camino feliz: creada, agendada, asignada, en camino, en sitio y completada. Debajo, los tres desvíos: fallida y suspendida, que vuelven a «agendada» con una flecha punteada, y cancelada, a la que se llega desde casi todos los estados anteriores a la visita. Las dos flechas que salen y vuelven al mismo estado son la reprogramación (agendada → agendada) y la reasignación (asignada → asignada). Completada y cancelada tienen doble borde: son finales, de ellas no sale ninguna flecha. Dentro de cada estado, en gris, quién lo mueve.</figcaption></figure><div class="prose"><p>Fíjate en dos detalles del cuadro. El primero: <b>cada estado tiene un dueño distinto.</b> El sistema crea, el agente agenda, el despachador asigna y el técnico mueve todo lo que pasa en la calle. Eso no es una formalidad: si una orden se queda tres días en «asignada» sin pasar a «en camino», la pregunta va al despacho; si se queda en «en sitio» desde las 9 de la mañana, va al técnico.</p><p>El segundo: <b>«en camino» y «en sitio» los marca el técnico.</b> Son los dos estados que más le importan al cliente («¿dónde está el técnico?») y los únicos que dependen de que alguien apriete un botón en la calle. El capítulo 7 muestra cómo la app usa la ubicación del teléfono para comprobarlos, y qué hace cuando no hay señal.</p><p>La orden de la casa 234 se ve así en el archivo de eventos del curso: doce filas, una por cada cambio.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">orden     momento           estado      tecnico  motivo</span>
+<span class="ln">OT-30380  2026-11-07 13:34  creada</span>
+<span class="ln">OT-30380  2026-11-07 13:51  agendada</span>
+<span class="ln">OT-30380  2026-11-08 19:10  agendada             REPROGRAMADA_CLIENTE</span>
+<span class="ln">OT-30380  2026-11-10 18:14  asignada    T01</span>
+<span class="ln">OT-30380  2026-11-11 08:00  en_camino   T01</span>
+<span class="ln">OT-30380  2026-11-11 08:13  en_sitio    T01</span>
+<span class="ln">OT-30380  2026-11-11 08:31  fallida     T01      CLIENTE_AUSENTE</span>
+<span class="ln">OT-30380  2026-11-11 09:32  agendada             NUEVA_VISITA</span>
+<span class="ln">OT-30380  2026-11-13 18:00  asignada    T04</span>
+<span class="ln">OT-30380  2026-11-14 10:54  en_camino   T04</span>
+<span class="ln">OT-30380  2026-11-14 11:07  en_sitio    T04</span>
+<span class="ln">OT-30380  2026-11-14 12:42  completada  T04</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>T01</code> es Jorge y <code>T04</code> es Camila. Lee la historia de arriba abajo y ya sabes todo lo que le pasó a esa orden, en qué orden y por qué. Esa es la diferencia entre guardar un estado y guardar una <b>historia de eventos</b> (<i>event history</i>): el último estado dice dónde está la orden; la historia dice cómo llegó ahí.</p></div></section>
+<section><h2>Transiciones prohibidas</h2><div class="prose"><p>Una máquina de estados no es solo una lista de estados: es, sobre todo, una lista de <b>lo que no se puede hacer</b>. En Fibra Ejemplo, desde cada estado solo se puede ir a algunos:</p><ul><li>Desde <b>creada</b>: a agendada o a cancelada.</li><li>Desde <b>agendada</b>: a agendada (reprogramar), asignada, suspendida o cancelada.</li><li>Desde <b>asignada</b>: a asignada (reasignar), en camino, agendada (devolverla a la agenda), suspendida o cancelada.</li><li>Desde <b>en camino</b>: a en sitio, a asignada (no llegó y vuelve a la cola) o a suspendida.</li><li>Desde <b>en sitio</b>: a completada, fallida o suspendida.</li><li>Desde <b>fallida</b> y <b>suspendida</b>: a agendada (otra cita) o a cancelada.</li><li>Desde <b>completada</b> y <b>cancelada</b>: a ninguno. Son finales.</li></ul><p>Todo lo demás está prohibido, y cada prohibición evita un error concreto:</p><ul><li><b>No se completa una orden que nadie empezó.</b> De «asignada» a «completada» no hay camino: falta la llegada. Si el sistema lo permitiera, un técnico podría cerrar desde la casa una visita que nunca hizo, y el cliente recibiría una encuesta sobre un trabajo que no existió.</li><li><b>No se cancela una orden con el técnico en la puerta.</b> Desde «en sitio» no se va a «cancelada». Si el técnico llegó y no pudo trabajar, la orden pasa a «fallida» con su motivo; recién después, si corresponde, alguien la cancela. Así queda registrado que hubo una visita, que costó tiempo y combustible.</li><li><b>No se reabre una orden completada.</b> Si la casa vuelve a fallar a la semana, no se «reabre» la instalación: se crea una orden nueva, de reparación o de garantía, enlazada con la anterior. Reabrir borraría justo el dato que el capítulo 13 necesita para contar reincidencias.</li></ul><p>Además de las transiciones permitidas, algunas tienen una <b>guarda</b> (<i>guard</i>): una condición que se comprueba antes de dejar pasar. Para pasar a «completada», la orden tiene que tener los datos de cierre que pide su tipo (el serial instalado en una instalación, el código de causa en una reparación, como vimos en el capítulo 2). Para pasar a «fallida», «suspendida» o «cancelada», hace falta un motivo. Una transición permitida sin su guarda cumplida también se rechaza.</p><p>Pruébalo con una orden de instalación: muévela por sus estados e intenta los saltos que no deberían poder hacerse.</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Máquina de estados</h3></div><p class="hint">Una orden de instalación en Las Acacias, con un botón por cada estado. Muévela por el camino feliz y mira, en cada transición, quién la hizo y qué avisos y movimientos de stock dispara. Después intenta saltos prohibidos (de asignada a completada, de en sitio a cancelada, salir de completada) y lee qué responde el sistema. Prueba también cerrar sin serial o pasar a fallida sin motivo.</p><style>
+[id="03-lab-1"] svg{min-width:560px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="03-lab-1"] .m3-n rect{fill:var(--paper);stroke:var(--line);stroke-width:1.4}
+[id="03-lab-1"] .m3-n text{fill:var(--ink);font-size:13px;font-weight:600}
+[id="03-lab-1"] .m3-n.act rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
+[id="03-lab-1"] .m3-n.vis rect{stroke:var(--good);stroke-width:2}
+[id="03-lab-1"] .m3-n.fin rect{stroke-dasharray:none;stroke-width:2.5}
+[id="03-lab-1"] .m3-e{stroke:var(--line);stroke-width:1.4;fill:none}
+[id="03-lab-1"] .m3-e.ok{stroke:var(--accent);stroke-width:2.4}
+[id="03-lab-1"] .m3-btns button{min-width:96px}
+[id="03-lab-1"] .m3-btns button.perm{border-color:var(--accent)}
+[id="03-lab-1"] .m3-hist{list-style:none;margin:0;padding:0;display:grid;gap:3px;font:500 .84rem var(--f-mono);max-height:220px;overflow:auto}
+[id="03-lab-1"] .m3-hist li.no{color:var(--warm)}
+[id="03-lab-1"] .m3-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font:500 .86rem var(--f-display);margin:6px 0}
+</style>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="m3-svg" viewBox="0 0 760 210" role="img" aria-label="Los nueve estados de la orden; el estado actual está resaltado y las salidas permitidas en azul"></svg></div>
+<div class="m3-ctl">
+  <label>Motivo <select id="m3-mot" aria-label="Motivo de la transición">
+    <option value="">(sin motivo)</option><option>CLIENTE_AUSENTE</option><option>SIN_ACCESO</option><option>FALTA_MATERIAL</option><option>CANCELADA_CLIENTE</option><option>REPROGRAMADA_CLIENTE</option>
+  </select></label>
+  <label><input type="checkbox" id="m3-ser" checked> Serial de la ONT cargado</label>
+</div>
+<p class="hint" style="margin:0">Pasar a un estado (los de borde azul están permitidos desde el actual; los demás, pruébalos igual):</p>
+<div class="btns m3-btns" id="m3-btns"></div>
+<div class="btns" style="margin-top:6px"><button type="button" id="m3-feliz">Hacer el camino feliz</button><button type="button" id="m3-reset">Nueva orden</button></div>
+<div class="readout texto" id="m3-out" aria-live="polite"></div>
+<ul class="m3-hist" id="m3-hist" aria-label="Historia de la orden"></ul>
+<p class="hint">Las reglas son las de <code>api/maquina.py</code> del código de ejemplo: transiciones permitidas, motivos obligatorios y efectos que van a la bandeja de salida.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Prueba las transiciones en el código de ejemplo</h3></div><p>El código del curso guarda las reglas de la máquina de estados en un solo archivo, <code>api/maquina.py</code>. Vas a preguntarle qué transiciones permite, intentar una prohibida y leer la historia de la orden de la casa 234. Hazlo en la carpeta <code>fsm-ejemplo</code> del capítulo 2, con el entorno virtual activado.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -c "from api.maquina import permitidas; print(permitidas('en_sitio'))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "from api.maquina import verificar; verificar('asignada', 'completada')"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "from api.maquina import verificar; verificar('en_sitio', 'fallida')"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "import pandas as pd; e = pd.read_csv('datos/eventos.csv'); print(e[e.orden == 'OT-30380'].to_string(index=False))"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>El primer comando lista adónde se puede ir desde «en sitio». Cámbialo por otros estados (<code>'creada'</code>, <code>'fallida'</code>, <code>'completada'</code>) y compara con la lista de la sección.</span></li><li><span>El segundo intenta completar una orden que nunca salió hacia la casa. Lee la última línea del error.</span></li><li><span>El tercero intenta pasar a «fallida» sin motivo. Mira qué error da y por qué es distinto del anterior.</span></li><li><span>El cuarto muestra la historia completa de la <code>OT-30380</code>. Cuenta cuántas veces pasó por «agendada» y con qué motivo.</span></li></ol><p><b>Qué observar:</b> el error del segundo comando no solo dice «no»: dice desde dónde se intentó, adónde y cuáles eran las salidas válidas, que es lo que necesita la persona que lo recibe para corregir. El tercero falla por otra razón: la transición está permitida, pero le falta la guarda, el motivo. Y en la historia de la casa 234, «agendada» aparece tres veces: la primera cita, la reprogramación que pidió el cliente y la nueva cita después de la visita fallida. Y si preguntas desde <code>completada</code>, la lista sale vacía: es un estado final.</p></div></section>
+<section><h2>Suspendida y pendiente: esperando a alguien</h2><div class="prose"><p>No todas las órdenes que se detienen han fallado. A veces el técnico llega, empieza y descubre que no puede terminar por algo que no depende de él: la caja NAP de la manzana no tiene puertos libres aunque el inventario decía que sí, falta un tramo de acometida más largo que el que llevaba, o el cliente pide volver otro día porque el dueño de la casa no está para autorizar la perforación.</p><p>Para eso está <b>suspendida</b>. En muchos operadores se le dice «pendiente», con un apellido que dice qué se espera: pendiente de cliente, pendiente de material, pendiente de otra área. En el FSM de Fibra Ejemplo es un solo estado, y el apellido va en el motivo: <code>FALTA_MATERIAL</code>, por ejemplo.</p><p>La diferencia entre suspendida y fallida es quién tiene la pelota. En una orden <b>fallida</b> el trabajo no se hizo, pero no hay nada que esperar: se vuelve a agendar y ya. En una <b>suspendida</b>, la orden no puede avanzar hasta que otro haga algo: la bodega mande el material, el área de planta libere un puerto, el cliente confirme. Por eso las suspendidas tienen un riesgo propio: <b>se olvidan.</b> Un tablero que muestre las órdenes suspendidas por motivo y por antigüedad, y que avise cuando una pasa de cierta edad, es de lo primero que un supervisor como Leonor revisa cada mañana.</p><p>Hay un segundo efecto, más sutil. Muchos contratos de servicio miden el tiempo de reparación y descuentan el tiempo en que la orden esperaba al cliente: el reloj del <b>SLA</b> (<i>Service Level Agreement</i>, acuerdo de nivel de servicio) se detiene mientras la orden está suspendida por el cliente y vuelve a correr cuando el cliente responde. Por eso el motivo de la suspensión no es un detalle: decide si ese tiempo cuenta contra el operador o no. El capítulo 15 vuelve sobre los relojes del SLA.</p></div></section>
+<section><h2>Fallida no es cancelada</h2><div class="prose"><p>Las dos palabras parecen sinónimos y no lo son. La regla es simple: <b>fallida quiere decir que el técnico fue; cancelada, que la orden terminó sin el trabajo.</b> Una orden puede pasar por fallida una o dos veces y terminar completada, como la de la casa 234. Una orden cancelada, en cambio, ya no va a completarse nunca.</p></div><figure class="fig fig-comparacion" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:700px" role="img" aria-label="Fallida y cancelada, con sus motivos y cuántas veces aparecen en las órdenes de octubre y noviembre del curso. Fallida: el técnico fue y no pudo trabajar; cliente ausente, 24 veces; sin acceso, 7 veces; la orden vuelve a la agenda. Cancelada: la orden termina sin el trabajo; cancelada por el cliente, 11; avería masiva, 8; dos ausencias seguidas, 2; equipo no recuperado en un retiro, 0 en estos dos meses. Una flecha del medio: dos visitas fallidas seguidas convierten la orden en cancelada.">
+  <defs>
+    <marker id="f32-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="20" y="16" width="360" height="300" rx="12" class="c-apl" style="opacity:.9"/>
+  <text x="40" y="46" class="t t-b k-apl">Fallida</text>
+  <text x="40" y="68" class="t">el técnico fue y no pudo trabajar</text>
+  <text x="40" y="88" class="t t-s t-m">la orden vuelve a la agenda</text>
+  <text x="40" y="128" class="t t-mono" style="font-size:12px">CLIENTE_AUSENTE</text>
+  <rect x="40" y="136" width="240" height="16" rx="3" class="ln s-apl" style="fill:var(--c-apl);opacity:.75"/><text x="288" y="149" class="t t-b">24</text>
+  <text x="40" y="184" class="t t-mono" style="font-size:12px">SIN_ACCESO</text>
+  <rect x="40" y="192" width="70" height="16" rx="3" class="ln s-apl" style="fill:var(--c-apl);opacity:.75"/><text x="118" y="205" class="t t-b">7</text>
+
+  <rect x="480" y="16" width="360" height="300" rx="12" class="caja" style="stroke-width:1.8"/>
+  <text x="500" y="46" class="t t-b">Cancelada</text>
+  <text x="500" y="68" class="t">la orden termina sin el trabajo</text>
+  <text x="500" y="88" class="t t-s t-m">es un estado final</text>
+  <text x="500" y="128" class="t t-mono" style="font-size:12px">CANCELADA_CLIENTE</text>
+  <rect x="500" y="136" width="110" height="16" rx="3" class="ln" style="fill:var(--muted);opacity:.6"/><text x="618" y="149" class="t t-b">11</text>
+  <text x="500" y="184" class="t t-mono" style="font-size:12px">CANCELADA_AVERIA_MASIVA</text>
+  <rect x="500" y="192" width="80" height="16" rx="3" class="ln" style="fill:var(--muted);opacity:.6"/><text x="588" y="205" class="t t-b">8</text>
+  <text x="500" y="240" class="t t-mono" style="font-size:12px">CANCELADA_DOS_AUSENCIAS</text>
+  <rect x="500" y="248" width="20" height="16" rx="3" class="ln" style="fill:var(--muted);opacity:.6"/><text x="528" y="261" class="t t-b">2</text>
+  <text x="500" y="292" class="t t-mono" style="font-size:12px">EQUIPO_NO_RECUPERADO</text>
+  <text x="680" y="292" class="t t-b">0</text>
+
+  <path d="M380 166 H476" class="ln" style="stroke-width:2" marker-end="url(#f32-fl)"/>
+  <text x="428" y="150" text-anchor="middle" class="t t-s t-m">dos fallidas</text>
+  <text x="428" y="186" text-anchor="middle" class="t t-s t-m">seguidas</text>
+
+  <text x="20" y="348" class="t t-s t-m">Barras: cuántas veces aparece cada motivo en datos/eventos.csv (octubre y noviembre de 2026, Las Acacias).</text>
+  <text x="20" y="368" class="t t-s t-m">Aparte, 15 suspensiones por FALTA_MATERIAL: la orden no falló ni terminó, espera un repuesto.</text>
+</svg></div><figcaption><b>Fallida y cancelada, con sus motivos.</b> Dos columnas. A la izquierda, fallida: el técnico fue y no pudo trabajar; sus motivos son cliente ausente y sin acceso, y la orden vuelve a la agenda. A la derecha, cancelada: la orden termina; sus motivos son cancelada por el cliente, dos ausencias seguidas, equipo no recuperado en un retiro y cancelada por una avería masiva. Debajo de cada motivo, una barra con cuántas veces aparece en las órdenes de octubre y noviembre del curso. La flecha del medio muestra el paso de una a la otra: dos visitas fallidas seguidas convierten la orden en cancelada.</figcaption></figure><div class="prose"><p>El motivo importa tanto como el estado, porque cada motivo lleva a una acción distinta:</p><ul><li><b>Cliente ausente</b> (<code>CLIENTE_AUSENTE</code>): el técnico tocó el timbre, esperó, llamó y nadie abrió. Se reagenda, y el capítulo 4 cuenta cómo se prueba y si se cobra.</li><li><b>Sin acceso</b> (<code>SIN_ACCESO</code>): había alguien, pero no se pudo entrar o llegar al lugar: un portón cerrado, un perro suelto, un edificio que no autorizó. Se reagenda, a veces con otra persona del lado del cliente.</li><li><b>Cancelada por el cliente</b> (<code>CANCELADA_CLIENTE</code>): el cliente ya no quiere la visita. Si era una instalación, la venta se cayó y eso le importa al área comercial.</li><li><b>Dos ausencias</b> (<code>CANCELADA_DOS_AUSENCIAS</code>): en Fibra Ejemplo, una orden que falla dos veces seguidas por ausencia se cancela y vuelve al CRM, que decide si contactar al cliente.</li><li><b>Equipo no recuperado</b> (<code>EQUIPO_NO_RECUPERADO</code>): un retiro que no logró recuperar la ONT. Para el inventario y para finanzas, ese equipo pasa a otra cuenta.</li><li><b>Avería masiva</b> (<code>CANCELADA_AVERIA_MASIVA</code>): la reparación ya no hace falta, porque la falla era de la red y volvió sola cuando la red se arregló.</li></ul><p>Sin el motivo, una tasa de «órdenes no completadas» del 10 % no dice nada. Con el motivo, dice si el problema son los clientes que no están, las direcciones mal cargadas, los retiros que nadie quiere recibir o una avería que inundó la agenda.</p><p>La industria hace la misma distinción en sus contratos. La API de órdenes de trabajo del TM Forum, la que el curso <a href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">OSS</a> presenta junto a la de citas, tiene estados separados para fallida y cancelada. Míralo tú.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee los estados de una orden de trabajo en la norma</h3></div><p>El <b>TM Forum</b>, la asociación de la industria de telecomunicaciones que publica APIs abiertas, define en la <b>TMF697</b> (<i>Work Order Management</i>, gestión de órdenes de trabajo) cómo un sistema le pide una orden de trabajo a otro y le avisa cada cambio. Vas a descargar su especificación, que es un archivo de texto público, y comparar sus estados con los de Fibra Ejemplo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -sL -o tmf697.json https://raw.githubusercontent.com/tmforum-apis/TMF697_Work_Order/main/TMF697-WorkOrder-v4.0.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$d = Get-Content tmf697.json -Raw | ConvertFrom-Json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$d.definitions.WorkOrderStateType.enum</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$d.paths.PSObject.Properties.Name</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -sL -o tmf697.json https://raw.githubusercontent.com/tmforum-apis/TMF697_Work_Order/main/TMF697-WorkOrder-v4.0.0.swagger.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -A 14 '"WorkOrderStateType": {' tmf697.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -o '"/[a-zA-Z/{}]*"' tmf697.json | sort -u</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee la lista de estados (<code>WorkOrderStateType</code>). Busca <code>failed</code> y <code>cancelled</code> y comprueba que son dos estados distintos.</span></li><li><span>Busca equivalentes de los estados de Fibra Ejemplo: <code>acknowledged</code> (recibida), <code>inProgress</code> (en curso), <code>held</code> (retenida), <code>pending</code> (pendiente), <code>completed</code> (completada).</span></li><li><span>Mira la lista de direcciones (<i>paths</i>) y busca <code>/listener/workOrderStateChangeEvent</code>: es por donde un sistema se entera de cada cambio de estado de otro.</span></li><li><span>Borra el archivo cuando termines.</span></li></ol><p><b>Qué observar:</b> la norma tiene <code>failed</code> y <code>cancelled</code> separados, y hasta dos estados para una cancelación que todavía se está evaluando (<code>assessingCancellation</code>, <code>pendingCancellation</code>). Lo que <b>no</b> tiene son «en camino» y «en sitio»: el contrato entre sistemas habla de la orden en curso (<code>inProgress</code>), y el detalle de la calle queda dentro del FSM. Es la misma frontera del capítulo 1: el FSM es dueño de la visita, y a los demás les cuenta lo que necesitan. Si ves otros estados, puede que el TM Forum haya publicado una versión más nueva en el mismo repositorio.</p></div></section>
+<section><h2>Lo que dispara cada cambio de estado</h2><div class="prose"><p>El estado de la orden no le sirve solo al FSM. Cada transición es una noticia que a otro sistema le hace falta, y por eso cada una tiene <b>efectos</b> (<i>side effects</i>): mensajes que el FSM manda o tareas que se disparan.</p><div class="tbl"><table><thead><tr><th>Transición a</th><th>Qué se dispara</th><th>Quién lo recibe</th></tr></thead><tbody><tr><td>agendada</td><td><code>cita_confirmada</code>: el cliente recibe la confirmación de su franja</td><td>CRM</td></tr><tr><td>en camino</td><td><code>tecnico_en_camino</code>: el aviso de «va en camino», con la hora estimada</td><td>CRM</td></tr><tr><td>completada</td><td><code>orden_completada</code>: el CRM lo muestra y manda la encuesta</td><td>CRM</td></tr><tr><td>completada</td><td><code>resultado_de_campo</code>: el serial, el puerto usado y la potencia, que destraban la activación</td><td>OSS</td></tr><tr><td>completada</td><td><code>consumo_de_materiales</code>: lo que salió de la camioneta, para el stock y el costo</td><td>ERP</td></tr><tr><td>fallida</td><td><code>visita_fallida</code>: el CRM avisa al cliente y le ofrece otra cita</td><td>CRM</td></tr><tr><td>suspendida</td><td><code>orden_suspendida</code>: el cliente sabe que su orden espera algo</td><td>CRM</td></tr><tr><td>cancelada</td><td><code>orden_cancelada</code>: el pedido de origen se entera</td><td>CRM</td></tr></tbody></table></div><p>Hay un tercer tipo de efecto que no sale de una transición sino del reloj: <b>la alerta de SLA.</b> Si una orden de reparación lleva demasiado tiempo en «agendada» o en «asignada» y se acerca el plazo comprometido, el FSM avisa al despachador antes de que se venza. Para eso necesita saber a qué hora entró la orden a cada estado, otra razón para guardar la historia completa.</p></div><figure class="fig fig-flujo" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 930 520" style="min-width:720px" role="img" aria-label="Flujo de lo que pasa cuando Camila aprieta Completar. Cinco participantes: la app de Camila, el FSM, el CRM, el OSS y el ERP. Uno: la app manda el cierre con el serial EJMP000517F9, la potencia de menos 21,4 dBm y las fotos. Dos: el FSM comprueba la guarda y guarda el evento completada junto con tres mensajes en su bandeja de salida. Tres: publica orden completada al CRM. Cuatro: resultado de campo al OSS, con el serial y el puerto. Cinco: consumo de materiales al ERP. Seis: el CRM manda la encuesta al cliente. Siete: el OSS actualiza el inventario y cierra la orden de servicio. Ocho: el ERP registra el costo de lo consumido. A la derecha, las fases: transición, efectos y consecuencias.">
+  <defs>
+    <marker id="f33-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="f33-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <g class="t t-b">
+    <rect x="20" y="14" width="130" height="50" rx="10" class="caja"/><text x="85" y="44" text-anchor="middle">App de Camila</text>
+    <rect x="175" y="14" width="130" height="50" rx="10" class="c-apl"/><text x="240" y="44" text-anchor="middle" class="k-apl">FSM</text>
+    <rect x="330" y="14" width="130" height="50" rx="10" class="caja"/><text x="395" y="44" text-anchor="middle">CRM</text>
+    <rect x="485" y="14" width="130" height="50" rx="10" class="caja"/><text x="550" y="44" text-anchor="middle">OSS</text>
+    <rect x="640" y="14" width="130" height="50" rx="10" class="caja"/><text x="705" y="44" text-anchor="middle">ERP</text>
+  </g>
+  <line x1="85" y1="64" x2="85" y2="500" class="vida"/>
+  <line x1="240" y1="64" x2="240" y2="500" class="vida"/>
+  <line x1="395" y1="64" x2="395" y2="500" class="vida"/>
+  <line x1="550" y1="64" x2="550" y2="500" class="vida"/>
+  <line x1="705" y1="64" x2="705" y2="500" class="vida"/>
+
+  <line x1="85" y1="106" x2="236" y2="106" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f33-fa)"/>
+  <text x="92" y="98" class="t t-s">① cierre: <tspan class="t-mono">EJMP000517F9</tspan></text>
+  <text x="92" y="124" class="t t-s t-m">−21,4 dBm, fotos</text>
+  <rect x="160" y="136" width="160" height="70" rx="8" class="c-apl"/>
+  <text x="240" y="152" text-anchor="middle" class="t t-s">② guarda ✓</text><text x="240" y="166" text-anchor="middle" class="t t-s">→ «completada»</text>
+  <text x="240" y="181" text-anchor="middle" class="t t-s">+ 3 mensajes en la</text>
+  <text x="240" y="196" text-anchor="middle" class="t t-s">bandeja de salida</text>
+
+  <line x1="240" y1="236" x2="391" y2="236" class="ln" style="stroke-width:2" marker-end="url(#f33-fl)"/>
+  <text x="248" y="228" class="t t-s">③ <tspan class="t-mono">orden_completada</tspan></text>
+  <line x1="240" y1="282" x2="546" y2="282" class="ln" style="stroke-width:2" marker-end="url(#f33-fl)"/>
+  <text x="248" y="274" class="t t-s">④ <tspan class="t-mono">resultado_de_campo</tspan></text>
+  <text x="420" y="274" class="t t-s t-m">serial, puerto</text>
+  <line x1="240" y1="328" x2="701" y2="328" class="ln" style="stroke-width:2" marker-end="url(#f33-fl)"/>
+  <text x="248" y="320" class="t t-s">⑤ <tspan class="t-mono">consumo_de_materiales</tspan></text>
+  <text x="460" y="320" class="t t-s t-m">ONT, roseta, acometida</text>
+
+  <rect x="335" y="370" width="120" height="44" rx="8" class="caja"/>
+  <text x="395" y="388" text-anchor="middle" class="t t-s">⑥ manda la</text><text x="395" y="404" text-anchor="middle" class="t t-s">encuesta</text>
+  <rect x="482" y="370" width="136" height="44" rx="8" class="caja"/>
+  <text x="550" y="388" text-anchor="middle" class="t t-s">⑦ inventario y</text><text x="550" y="404" text-anchor="middle" class="t t-s">cierra la OS</text>
+  <rect x="645" y="370" width="120" height="44" rx="8" class="caja"/>
+  <text x="705" y="388" text-anchor="middle" class="t t-s">⑧ registra</text><text x="705" y="404" text-anchor="middle" class="t t-s">el costo</text>
+  <text x="550" y="450" text-anchor="middle" class="t t-s t-m">cada sistema actúa por su cuenta; el FSM no espera</text>
+
+  <g class="t t-xs t-b">
+    <path d="M800 86 v118" class="ln s-apl" style="stroke-width:3"/><text x="812" y="140" class="k-apl">TRANSICIÓN</text><text x="812" y="156" class="t-m">FSM</text>
+    <path d="M800 218 v122" class="ln s-apl" style="stroke-width:3"/><text x="812" y="276" class="k-apl">EFECTOS</text><text x="812" y="292" class="t-m">FSM publica</text>
+    <path d="M800 362 v100" class="ln" style="stroke-width:3"/><text x="812" y="406">CONSECUENCIAS</text><text x="812" y="422" class="t-m">cada dueño</text>
+  </g>
+</svg></div><figcaption><b>Qué pasa cuando Camila aprieta «Completar».</b> Cinco participantes: la app de Camila, el FSM, el CRM, el OSS y el ERP; el tiempo corre hacia abajo. En la transición (① y ②), la app manda el cierre con el serial <code>EJMP000517F9</code> y la potencia, y el FSM comprueba la guarda (están los datos que pide una instalación) y guarda el evento «completada». En los efectos (③ a ⑤), el FSM publica tres mensajes: al CRM, que la orden se completó; al OSS, el resultado de campo, con el serial y el puerto, y al ERP, el consumo de materiales. En las consecuencias (⑥ a ⑧), cada sistema actúa por su cuenta: el CRM manda la encuesta, el OSS actualiza el inventario y cierra la orden de servicio, y el ERP registra el costo. A la derecha, las fases: el FSM solo es dueño de las dos primeras.</figcaption></figure><div class="prose"><p>Fíjate en que el FSM <b>no espera</b> a que el OSS cierre la orden de servicio para dar la orden de trabajo por completada, ni le pregunta al ERP si está de acuerdo. Publica el cambio y deja que cada uno actúe. Eso tiene una consecuencia práctica que el capítulo 17 resuelve con código: si el mensaje al ERP se pierde porque el ERP estaba caído, la orden queda completada en el FSM y el stock de la camioneta queda mal. Por eso los mensajes no se mandan «al aire»: se guardan en una <b>bandeja de salida</b> (<i>outbox</i>) junto con el cambio de estado, y se reintentan hasta que llegan.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía en su sistema de campo un solo estado de cierre, «cerrada», que usaban por igual las instalaciones hechas, las visitas en que el cliente no estaba y las que el cliente había cancelado por teléfono. El indicador de instalaciones del mes salía alto, el área comercial no entendía por qué había tantos clientes sin facturar y el call center recibía llamadas de clientes que esperaban un técnico que ya figuraba «cerrado». Separar completada, fallida y cancelada, con motivos obligatorios, hizo bajar el indicador de instalaciones de un día para otro. No se había instalado menos: simplemente se dejó de contar como instalación lo que no lo era, y se pudo ver cuántas visitas se perdían por ausencia del cliente.</p></div></section>
+<section><h2>Una orden, muchas visitas</h2><div class="prose"><p>La orden de la casa 234 tuvo <b>dos visitas</b>: la del miércoles 11, de Jorge, que terminó en fallida, y la del sábado 14, de Camila, que terminó completada. Pero fue <b>una sola orden</b>. Esa diferencia es una de las decisiones de diseño más importantes de un FSM.</p><p>La <b>orden</b> es el trabajo que hay que hacer: instalar el servicio en la casa 234. La <b>visita</b> (<i>visit</i> o <i>appointment</i>) es cada vez que un técnico va: un día, una hora, una persona, un resultado. Una orden puede necesitar varias visitas porque el cliente no estaba, porque faltó material o porque el trabajo es largo y se hace en dos días. Pero el cliente pidió una sola cosa, y los indicadores tienen que poder contarla una sola vez.</p><p>Separarlas permite medir dos cosas distintas que se confunden siempre. <b>¿Cuánto tardó el trabajo?</b> Se mide en la orden, desde que se creó hasta que se completó: en la casa 234, una semana. <b>¿Cuánto costó?</b> Se mide en las visitas: dos traslados, dos técnicos, una hora perdida un miércoles por la mañana. Un FSM que guarda solo la orden no puede decir cuántas visitas fallidas hubo; uno que guarda solo visitas cuenta cada una como un trabajo distinto y la instalación de la casa 234 aparece dos veces.</p></div><figure class="fig fig-esquema" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="Línea de tiempo de la orden OT-30380 de la casa 234, del sábado 7 al sábado 14 de noviembre. Arriba, una sola barra: la orden, creada el sábado 7 a las 13:34, agendada, reprogramada por el cliente el domingo 8, asignada a Jorge el martes 10, visita fallida el miércoles 11, nueva cita, asignada a Camila el viernes 13 y completada el sábado 14 a las 12:42. Debajo, las dos visitas ampliadas: la del miércoles 11, de Jorge, en camino 8:00, en sitio 8:13, fallida por cliente ausente 8:31; la del sábado 14, de Camila, en camino 10:54, en sitio 11:07, completada 12:42. Abajo, las cuentas: siete días de orden, 18 minutos perdidos en la casa y 95 de trabajo.">
+  <defs><marker id="f34-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker></defs>
+  <line x1="60" y1="44" x2="60" y2="120" class="vida"/><text x="110" y="38" text-anchor="middle" class="t t-s t-m">sáb 7</text>
+  <line x1="160" y1="44" x2="160" y2="120" class="vida"/><text x="210" y="38" text-anchor="middle" class="t t-s t-m">dom 8</text>
+  <line x1="260" y1="44" x2="260" y2="120" class="vida"/><text x="310" y="38" text-anchor="middle" class="t t-s t-m">lun 9</text>
+  <line x1="360" y1="44" x2="360" y2="120" class="vida"/><text x="410" y="38" text-anchor="middle" class="t t-s t-m">mar 10</text>
+  <line x1="460" y1="44" x2="460" y2="120" class="vida"/><text x="510" y="38" text-anchor="middle" class="t t-s t-m">mié 11</text>
+  <line x1="560" y1="44" x2="560" y2="120" class="vida"/><text x="610" y="38" text-anchor="middle" class="t t-s t-m">jue 12</text>
+  <line x1="660" y1="44" x2="660" y2="120" class="vida"/><text x="710" y="38" text-anchor="middle" class="t t-s t-m">vie 13</text>
+  <line x1="760" y1="44" x2="760" y2="120" class="vida"/><text x="810" y="38" text-anchor="middle" class="t t-s t-m">sáb 14</text>
+  <line x1="860" y1="44" x2="860" y2="120" class="vida"/>
+  <text x="20" y="20" class="t t-b">Orden <tspan class="t-mono">OT-30380</tspan> · instalación · casa 234</text>
+  <rect x="116.5" y="62" width="3.0" height="34" class="c-apl"/>
+  <rect x="117.7" y="62" width="318.3" height="34" class="caja"/>
+  <text x="276.8" y="84" text-anchor="middle" class="t t-s">agendada</text>
+  <rect x="436.0" y="62" width="57.4" height="34" class="c-red"/>
+  <rect x="493.3" y="62" width="6.4" height="34" class="c-fis"/>
+  <rect x="499.7" y="62" width="235.3" height="34" class="caja"/>
+  <text x="617.4" y="84" text-anchor="middle" class="t t-s">agendada</text>
+  <rect x="735.0" y="62" width="70.4" height="34" class="c-red"/>
+  <text x="770.2" y="84" text-anchor="middle" class="t t-s">asignada</text>
+  <rect x="805.4" y="62" width="7.5" height="34" class="c-enl"/>
+  <path d="M239.9 58 l-6 -10 h12z" style="fill:var(--warm)"/><text x="239.9" y="114" text-anchor="middle" class="t t-s" style="fill:var(--warm)">reprogramada por el cliente</text>
+  <path d="M499.7 58 l-6 -10 h12z" style="fill:var(--warm)"/><text x="499.7" y="114" text-anchor="middle" class="t t-s" style="fill:var(--warm)">nueva cita</text>
+  <path d="M493.3 96 L130 150" class="ln ln-d"/><path d="M499.7 96 L420 150" class="ln ln-d"/>
+  <path d="M805.4 96 L480 150" class="ln ln-d"/><path d="M812.9 96 L860 150" class="ln ln-d"/>
+  <text x="130" y="164" class="t t-s t-b">Visita 1 · miércoles 11 · Jorge</text>
+  <rect x="130.0" y="176" width="41.0" height="30" class="c-tra"/>
+  <rect x="171.0" y="176" width="56.7" height="30" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+  <rect x="227.7" y="176" width="192.3" height="30" class="c-apl"/>
+  <text x="130.0" y="222" class="t t-s">8:00 en camino</text><text x="173.0" y="240" class="t t-s">8:13 en sitio</text><text x="231.7" y="196" class="t t-s k-apl">8:31 fallida</text><text x="231.7" y="222" class="t t-s t-m">CLIENTE_AUSENTE</text>
+  <text x="480" y="164" class="t t-s t-b">Visita 2 · sábado 14 · Camila</text>
+  <rect x="480.0" y="176" width="45.7" height="30" class="c-tra"/>
+  <rect x="525.7" y="176" width="334.3" height="30" class="c-enl"/>
+  <text x="692.9" y="196" text-anchor="middle" class="t t-s">en sitio: 95 min de trabajo</text>
+  <text x="480.0" y="222" class="t t-s">10:54 en camino</text><text x="525.7" y="240" class="t t-s">11:07 en sitio</text><text x="860" y="222" text-anchor="end" class="t t-s k-enl">12:42 completada</text>
+  <line x1="20" y1="270" x2="880" y2="270" class="ln"/>
+  <text x="20" y="300" class="t t-b">Tiempo de la orden: 6 días y 23 horas</text><text x="20" y="320" class="t t-s t-m">desde creada hasta completada: lo que esperó el cliente</text>
+  <text x="470" y="300" class="t t-b">Tiempo en la casa: 18 + 95 minutos</text><text x="470" y="320" class="t t-s t-m">18 perdidos en la visita fallida, 95 de trabajo</text>
+  <text x="20" y="360" class="t t-s t-m">Una orden, dos visitas, dos técnicos y tres pasos por «agendada». El indicador cuenta una instalación; el costo, dos traslados.</text>
+</svg></div><figcaption><b>La orden de la casa 234, en una línea de tiempo.</b> De izquierda a derecha, del sábado 7 al sábado 14 de noviembre. Arriba, una sola barra larga: la orden <code>OT-30380</code>, de creada a completada, con su color por estado. Debajo, dos barras cortas: las dos visitas. La primera, del miércoles 11, de Jorge: en camino 8:00, en sitio 8:13, fallida por cliente ausente 8:31. La segunda, del sábado 14, de Camila: en camino 10:54, en sitio 11:07, completada 12:42. Las marcas sobre la barra de la orden son las dos reprogramaciones: la que pidió el cliente el domingo 8 y la nueva cita después de la visita fallida. Abajo, las dos cuentas: el tiempo de la orden (siete días) y el tiempo de técnico en la casa (18 minutos perdidos y 95 de trabajo).</figcaption></figure><div class="prose"><p>Reprodúcela y mide cuánto tiempo pasó en cada estado.</p></div><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La línea de tiempo de la orden</h3></div><p class="hint">La historia real de la orden <code>OT-30380</code>, de la casa 234: dos reprogramaciones y una visita fallida. Avanza evento por evento o reprodúcela, y mira en la barra cuánto tiempo pasó en cada estado. Al final, compara el tiempo total de la orden con el tiempo que los técnicos pasaron en la casa, y cambia la regla para ver qué indicador cambia si contaras cada visita como una orden.</p><style>
+[id="03-lab-2"] svg{min-width:560px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="03-lab-2"] .t2-tx{fill:var(--muted);font-size:12px}
+[id="03-lab-2"] .t2-b{fill:var(--ink);font-size:12px;font-weight:600}
+[id="03-lab-2"] .t2-ev{list-style:none;margin:0;padding:0;display:grid;gap:2px;font:500 .84rem var(--f-mono)}
+[id="03-lab-2"] .t2-ev li{opacity:.35}
+[id="03-lab-2"] .t2-ev li.ya{opacity:1}
+[id="03-lab-2"] .t2-ev li.hoy{font-weight:700;color:var(--accent)}
+[id="03-lab-2"] .t2-modo{display:flex;flex-wrap:wrap;gap:14px;font:500 .86rem var(--f-display);margin-top:6px}
+</style>
+<div class="btns"><button type="button" id="t2-prev">◀ Evento anterior</button><button type="button" class="primary" id="t2-next">Siguiente evento ▶</button><button type="button" id="t2-play">Reproducir</button><button type="button" id="t2-fin">Ver todo</button></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="t2-svg" viewBox="0 0 760 250" role="img" aria-label="Línea de tiempo de la orden OT-30380 y tiempo acumulado en cada estado"></svg></div>
+<ul class="t2-ev" id="t2-ev" aria-label="Eventos de la orden"></ul>
+<div class="t2-modo" role="radiogroup" aria-label="Cómo contar">
+  <label><input type="radio" name="t2-modo" value="orden" checked> Contar la orden (una orden, varias visitas)</label>
+  <label><input type="radio" name="t2-modo" value="visita"> Contar cada visita como una orden</label>
+</div>
+<div class="readout texto" id="t2-out" aria-live="polite"></div>
+<p class="hint">Los eventos son los de la orden <code>OT-30380</code> en <code>datos/eventos.csv</code> del código de ejemplo. T01 es Jorge y T04 es Camila.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención, el estado de la orden es la respuesta que buscas cuando el cliente pregunta por su técnico: «asignada» quiere decir que hay alguien, pero todavía no salió; «en camino», que va hacia allá, y «fallida» con «cliente ausente», que alguien fue. Esa última conversación es muy distinta de «el técnico no vino». Si trabajas en despacho, mira las órdenes que llevan mucho tiempo en un mismo estado: una suspendida de hace cinco días es un cliente esperando algo que nadie está haciendo. Y si trabajas en sistemas, resiste la tentación de agregar un botón para «reabrir» o para «corregir el estado»: cada atajo así rompe la historia que después usan los indicadores.</p></div><div class="prose"><p>La idea con la que cierra este capítulo es la del pedido de comida: <b>cada estado tiene un dueño, cada salto tiene una regla y cada cambio le avisa a alguien.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre guardar el estado de una orden y guardar su historia de eventos?</summary><p>El estado dice dónde está la orden ahora; la historia guarda cada cambio con su hora, quién lo hizo y su motivo. Con la historia se puede saber cuánto tiempo pasó en cada estado, cuántas veces se reprogramó y cuántas visitas hubo.</p></details><details><summary>¿Por qué no se puede pasar de «asignada» a «completada»?</summary><p>Porque falta la llegada del técnico. Si se permitiera, se podría cerrar una visita que nunca se hizo.</p></details><details><summary>El técnico llega y el cliente no está. ¿La orden pasa a fallida o a cancelada? ¿Por qué importa?</summary><p>A fallida, con el motivo cliente ausente: el técnico fue, y eso costó tiempo. La orden vuelve a la agenda. Cancelada es para cuando la orden termina sin el trabajo, por ejemplo después de dos ausencias o si el cliente desiste.</p></details><details><summary>¿Qué es una guarda en una máquina de estados? Da un ejemplo de Fibra Ejemplo.</summary><p>Es una condición que se comprueba antes de permitir una transición. Por ejemplo, para pasar a completada, una instalación debe tener el serial instalado; para pasar a fallida, hace falta un motivo.</p></details><details><summary>¿Qué mensajes publica el FSM cuando una instalación pasa a completada, y a quién?</summary><p>Al CRM, que la orden se completó; al OSS, el resultado de campo (serial, puerto, potencia), y al ERP, el consumo de materiales.</p></details><details><summary>La orden de la casa 234 tuvo dos visitas. ¿Cuántas instalaciones debe contar el indicador del mes? ¿Y cuántos traslados de técnico costó?</summary><p>Una sola instalación, porque es una orden. Costó dos traslados y dos visitas, una de ellas fallida.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un autómata finito y qué tienen en común un semáforo, una máquina expendedora y una orden de trabajo?<small>Pista: busca «autómata finito determinista ejemplos».</small></li><li>¿Qué es un diagrama de estados de UML y qué símbolos usa para los estados iniciales, finales y las guardas?<small>Pista: busca «diagrama de máquina de estados UML».</small></li><li>¿Qué es un swagger u OpenAPI y por qué las APIs se publican como un archivo JSON?<small>Pista: busca «especificación OpenAPI».</small></li><li>¿Qué diferencia hay entre una notificación por <i>webhook</i> y que un sistema consulte cada tanto si hubo cambios?<small>Pista: busca «webhook frente a polling».</small></li><li>¿Qué es el patrón de diseño <i>event sourcing</i> y qué ventajas y costos tiene guardar solo eventos?<small>Pista: busca «event sourcing Martin Fowler».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://github.com/tmforum-apis/TMF697_Work_Order" target="_blank" rel="noopener">TMF697 Work Order Management: especificación en GitHub (TM Forum, inglés) <small>norma</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">La fuerza de trabajo en campo, capítulo 9 del curso OSS <small>lectura</small></a><a class="vid" href="https://es.wikipedia.org/wiki/M%C3%A1quina_de_estados" target="_blank" rel="noopener">Máquina de estados (Wikipedia) <small>lectura</small></a><a class="vid" href="https://github.com/pytransitions/transitions" target="_blank" rel="noopener">transitions: una biblioteca de máquinas de estados para Python (GitHub, inglés) <small>código</small></a><a class="vid" href="https://github.com/OCA/field-service/blob/18.0/fieldservice/data/fsm_stage.xml" target="_blank" rel="noopener">Las etapas que trae el FSM de la OCA para Odoo (GitHub, inglés) <small>código</small></a></div><div class="prose"><p>Lo que te llevas: <b>el estado de la orden es un contrato entre sistemas: cada transición tiene un dueño, una regla y un efecto.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const E=['creada','agendada','asignada','en_camino','en_sitio','completada','fallida','suspendida','cancelada'];
+  const NOM={creada:'creada',agendada:'agendada',asignada:'asignada',en_camino:'en camino',en_sitio:'en sitio',completada:'completada',fallida:'fallida',suspendida:'suspendida',cancelada:'cancelada'};
+  const T={creada:['agendada','cancelada'],agendada:['agendada','asignada','cancelada','suspendida'],asignada:['asignada','en_camino','agendada','cancelada','suspendida'],
+    en_camino:['en_sitio','asignada','suspendida'],en_sitio:['completada','fallida','suspendida'],suspendida:['agendada','cancelada'],fallida:['agendada','cancelada'],completada:[],cancelada:[]};
+  const MOT=['fallida','cancelada','suspendida'];
+  const QUIEN={agendada:'el agente',asignada:'Ismael, el despachador',en_camino:'Jorge, desde la app',en_sitio:'Jorge, desde la app',completada:'Jorge, desde la app',fallida:'Jorge, desde la app',suspendida:'Jorge o el despachador',cancelada:'el agente o el sistema'};
+  const EF={agendada:[['CRM','cita_confirmada: el cliente recibe su franja']],asignada:[],en_camino:[['CRM','tecnico_en_camino: aviso «va en camino» con la hora estimada']],en_sitio:[],
+    completada:[['CRM','orden_completada: estado en la ficha y encuesta'],['OSS','resultado_de_campo: serial EJMP0004A1C2, puerto, −21,3 dBm'],['ERP','consumo_de_materiales: la ONT y la roseta salen del stock de la camioneta']],
+    fallida:[['CRM','visita_fallida: se le ofrece otra cita al cliente']],suspendida:[['CRM','orden_suspendida: el cliente sabe que se espera algo']],cancelada:[['CRM','orden_cancelada: el pedido de origen se entera']]};
+  const POS={creada:[20,30],agendada:[140,30],asignada:[260,30],en_camino:[380,30],en_sitio:[500,30],completada:[620,30],suspendida:[380,140],fallida:[500,140],cancelada:[140,140]};
+  let actual, hist, reloj;
+  function nueva(){actual='creada';reloj=new Date(2026,10,16,10,12);hist=[['10:12','creada','el sistema (el OSS pidió la instalación)','']];$('#m3-out').innerHTML='<span>Orden nueva: instalación en la casa 301. Muévela con los botones.</span>';dibujar();}
+  const hhmm=d=>d.getDate()+'/11 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  function dibujar(){
+    let h='';
+    const ok=T[actual];
+    E.forEach(a=>T[a].forEach(b=>{if(a===b)return;const [x1,y1]=POS[a],[x2,y2]=POS[b];
+      h+='<line x1="'+(x1+50)+'" y1="'+(y1+20)+'" x2="'+(x2+50)+'" y2="'+(y2+20)+'" class="m3-e'+(a===actual?' ok':'')+'"/>';}));
+    const vistos=new Set(hist.filter(x=>!x[4]).map(x=>x[1]));
+    E.forEach(e=>{const [x,y]=POS[e];
+      h+='<g class="m3-n'+(e===actual?' act':vistos.has(e)?' vis':'')+(e==='completada'||e==='cancelada'?' fin':'')+'"><rect x="'+x+'" y="'+y+'" width="100" height="40" rx="8"/><text x="'+(x+50)+'" y="'+(y+25)+'" text-anchor="middle">'+NOM[e]+'</text></g>';});
+    h+='<text x="20" y="205" style="fill:var(--muted);font-size:12px">Azul: salidas permitidas · verde: estados ya recorridos · completada y cancelada son finales</text>';
+    $('#m3-svg').innerHTML=h;
+    $('#m3-btns').innerHTML=E.slice(1).map(e=>'<button type="button" data-e="'+e+'" class="'+(ok.includes(e)?'perm':'')+'">'+NOM[e]+'</button>').join('');
+    $('#m3-hist').innerHTML=hist.map(x=>'<li class="'+(x[4]?'no':'')+'">'+x[0]+' · '+(x[4]?'✗ ':'')+NOM[x[1]]+(x[3]?' · '+x[3]:'')+' · '+x[2]+'</li>').join('');
+  }
+  function mover(n){
+    const mot=$('#m3-mot').value, ser=$('#m3-ser').checked;
+    let err=null;
+    if(!T[actual].includes(n)){
+      const p=T[actual].map(x=>NOM[x]).join(', ')||'ninguna (estado final)';
+      err='No se puede pasar de «'+NOM[actual]+'» a «'+NOM[n]+'». Desde «'+NOM[actual]+'» se puede ir a: '+p+'.';
+      if(actual==='asignada'&&n==='completada')err+=' Nadie completa una orden que nunca salió hacia la casa.';
+      if(actual==='en_sitio'&&n==='cancelada')err+=' El técnico ya llegó: si no pudo trabajar, la orden pasa a fallida con su motivo.';
+      if(actual==='completada')err+=' Una orden completada no se reabre: si la casa vuelve a fallar, se crea una orden nueva enlazada.';
+    } else if(MOT.includes(n)&&!mot){err='La transición está permitida, pero falta la guarda: para pasar a «'+NOM[n]+'» hace falta un motivo.';}
+    else if(n==='completada'&&!ser){err='La transición está permitida, pero falta la guarda: una instalación no se completa sin el serial instalado.';}
+    reloj=new Date(reloj.getTime()+(n==='asignada'?8:n==='en_sitio'?14:n==='completada'?95:n==='agendada'?40:20)*60000);
+    if(err){hist.push([hhmm(reloj),n,'rechazado',mot,true]);$('#m3-out').innerHTML='<span class="warn">'+err+'</span><span>La orden sigue en «'+NOM[actual]+'». No se dispara nada.</span>';dibujar();return;}
+    const motivo=MOT.includes(n)||(n==='agendada'&&mot==='REPROGRAMADA_CLIENTE')?mot:'';
+    hist.push([hhmm(reloj),n,QUIEN[n],motivo]);
+    const prev=actual;actual=n;
+    const ef=EF[n]||[];
+    let extra='';
+    if(n==='agendada'&&prev==='agendada')extra='<span>Agendada → agendada es una reprogramación: la cita cambia y la historia lo guarda.</span>';
+    if(n==='asignada'&&prev==='asignada')extra='<span>Asignada → asignada es una reasignación: otro técnico toma la orden.</span>';
+    if(n==='asignada'&&prev==='en_camino')extra='<span>El técnico no llegó: la orden vuelve a la cola del despachador.</span>';
+    if(n==='agendada'&&(prev==='fallida'||prev==='suspendida'))extra='<span>Otra cita: la misma orden tendrá una segunda visita.</span>';
+    if(n==='en_sitio')extra='<span>La app guarda la hora y la ubicación del teléfono. El reloj del SLA sigue corriendo.</span>';
+    if(n==='suspendida')extra='<span>Mientras espera, la orden aparece en el tablero de suspendidas de Leonor, con su antigüedad.</span>';
+    $('#m3-out').innerHTML='<span class="big">«'+NOM[prev]+'» → «'+NOM[n]+'» · la movió '+QUIEN[n]+'</span>'+
+      (ef.length?ef.map(x=>'<span>Dispara → '+x[0]+': '+x[1]+'</span>').join(''):'<span>Esta transición no le avisa a ningún otro sistema.</span>')+extra+
+      (n==='completada'?'<span class="ok">Estado final. Prueba ahora a salir de «completada».</span>':'')+(n==='cancelada'?'<span>Estado final: la orden ya no se completará.</span>':'');
+    dibujar();
+  }
+  $('#m3-btns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mover(b.dataset.e);});
+  $('#m3-reset').addEventListener('click',nueva);
+  $('#m3-feliz').addEventListener('click',()=>{nueva();$('#m3-ser').checked=true;$('#m3-mot').value='';['agendada','asignada','en_camino','en_sitio','completada'].forEach(mover);});
+  nueva();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const EV=[['2026-11-07 13:34','creada','',''],['2026-11-07 13:51','agendada','',''],['2026-11-08 19:10','agendada','','REPROGRAMADA_CLIENTE'],['2026-11-10 18:14','asignada','T01',''],
+    ['2026-11-11 08:00','en_camino','T01',''],['2026-11-11 08:13','en_sitio','T01',''],['2026-11-11 08:31','fallida','T01','CLIENTE_AUSENTE'],['2026-11-11 09:32','agendada','','NUEVA_VISITA'],
+    ['2026-11-13 18:00','asignada','T04',''],['2026-11-14 10:54','en_camino','T04',''],['2026-11-14 11:07','en_sitio','T04',''],['2026-11-14 12:42','completada','T04','']];
+  const ms=s=>new Date(s.replace(' ','T')+':00').getTime();
+  const T0=ms(EV[0][0]), T1=ms(EV[EV.length-1][0]);
+  const COL={creada:'var(--c-apl)',agendada:'var(--muted)',asignada:'var(--c-red)',en_camino:'var(--c-tra)',en_sitio:'var(--warm)',fallida:'var(--c-apl)',completada:'var(--good)'};
+  const NOM={creada:'creada',agendada:'agendada',asignada:'asignada',en_camino:'en camino',en_sitio:'en sitio',fallida:'fallida',completada:'completada'};
+  const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+  let k=0, timer=null;
+  const dur=m=>m<60?Math.round(m)+' min':m<1440?(m/60).toFixed(1).replace('.',',')+' h':(m/1440).toFixed(1).replace('.',',')+' días';
+  function dibujar(){
+    const X=t=>20+(t-T0)/(T1-T0)*720;
+    let h='';
+    for(let d=7;d<=14;d++){const t=new Date(2026,10,d).getTime();if(t>=T0-86400000){const x=Math.max(20,X(t));h+='<line x1="'+x+'" y1="22" x2="'+x+'" y2="80" style="stroke:var(--line)"/><text x="'+(x+3)+'" y="18" class="t2-tx">'+DIAS[new Date(2026,10,d).getDay()]+' '+d+'</text>';}}
+    const acum={};
+    for(let i=0;i<k;i++){
+      const a=ms(EV[i][0]), b=ms(EV[i+1][0]), e=EV[i][1];
+      acum[e]=(acum[e]||0)+(b-a)/60000;
+      h+='<rect x="'+X(a)+'" y="34" width="'+Math.max(X(b)-X(a),2)+'" height="34" style="fill:'+COL[e]+';opacity:'+(e==='agendada'?.45:.85)+'"/>';
+      if(EV[i+1][3])h+='<path d="M'+X(b)+' 30 l-6 -9 h12z" style="fill:var(--warm)"/>';
+    }
+    const t=ms(EV[k][0]);
+    h+='<line x1="'+X(t)+'" y1="26" x2="'+X(t)+'" y2="78" style="stroke:var(--ink);stroke-width:2"/>';
+    // barras de tiempo acumulado
+    const est=['agendada','asignada','en_camino','en_sitio','fallida'];
+    const max=Math.max(1,...est.map(e=>acum[e]||0));
+    est.forEach((e,i)=>{const v=acum[e]||0,y=104+i*28,w=v/max*440;
+      h+='<text x="20" y="'+(y+14)+'" class="t2-b">'+NOM[e]+'</text><rect x="120" y="'+y+'" width="'+Math.max(w,v?2:0)+'" height="18" rx="3" style="fill:'+COL[e]+';opacity:'+(e==='agendada'?.45:.85)+'"/><text x="'+(128+w)+'" y="'+(y+14)+'" class="t2-tx">'+(v?dur(v):'—')+'</text>';});
+    $('#t2-svg').innerHTML=h;
+    $('#t2-ev').innerHTML=EV.map((e,i)=>'<li class="'+(i<=k?'ya':'')+(i===k?' hoy':'')+'">'+e[0].slice(5)+' · '+NOM[e[1]]+(e[2]?' · '+e[2]:'')+(e[3]?' · '+e[3]:'')+'</li>').join('');
+    leer(acum);
+  }
+  function leer(acum){
+    const modo=document.querySelector('[id="03-lab-2"] input[name="t2-modo"]:checked').value;
+    const e=EV[k];
+    let s='<span class="big">'+e[0].slice(5)+' · '+NOM[e[1]]+(e[3]?' ('+e[3]+')':'')+'</span>';
+    const notas={2:'El cliente cambió la cita: misma orden, nueva ventana. Es la primera reprogramación.',6:'Jorge llegó y nadie abrió. La orden no se cancela: pasa a fallida, con motivo.',7:'Una hora después ya tiene otra cita: es la segunda reprogramación, y habrá una segunda visita.',8:'Ahora la tiene Camila: la orden cambió de técnico, no de identidad.',11:'Completada. La orden duró casi siete días; los técnicos pasaron en la casa 18 + 95 minutos.'};
+    if(notas[k])s+='<span>'+notas[k]+'</span>';
+    if(k===EV.length-1){
+      if(modo==='orden')s+='<span>Contando la orden: <b>1 instalación</b>, completada en <b>6,96 días</b>, con <b>2 visitas</b> (una fallida). Resuelta en la primera visita: <b>no</b>. Así se ve el problema real: el cliente esperó una semana y hubo que volver.</span>';
+      else s+='<span class="warn">Contando cada visita como una orden: <b>2 instalaciones</b>, una fallida y una completada en 1,8 horas. La tasa de completadas baja al 50 %, el tiempo de instalación parece de horas y la semana de espera del cliente desaparece del indicador.</span>';
+    }
+    $('#t2-out').innerHTML=s;
+  }
+  function ir(n){k=Math.max(0,Math.min(EV.length-1,n));dibujar();}
+  $('#t2-next').addEventListener('click',()=>ir(k+1));
+  $('#t2-prev').addEventListener('click',()=>ir(k-1));
+  $('#t2-fin').addEventListener('click',()=>{parar();ir(EV.length-1);});
+  function parar(){clearInterval(timer);timer=null;$('#t2-play').textContent='Reproducir';}
+  $('#t2-play').addEventListener('click',()=>{if(timer){parar();return;}if(k>=EV.length-1)k=0;$('#t2-play').textContent='Pausa';timer=setInterval(()=>{ir(k+1);if(k>=EV.length-1)parar();},700);});
+  document.querySelectorAll('[id="03-lab-2"] input[name="t2-modo"]').forEach(r=>r.addEventListener('change',()=>{if(k<EV.length-1)ir(EV.length-1);else dibujar();}));
+  dibujar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Python 3.11 o más nuevo.   python -m pip install -r requirements.txt
+pandas>=2.2        # tablas: reincidencias, inventario, indicadores (capítulos 04 a 15)
+ortools>=9.10      # ruteo de vehículos con ventanas de tiempo (capítulo 06)
+fastapi>=0.110     # la API de órdenes (capítulo 17)
+uvicorn>=0.29      # el servidor que levanta la API
+httpx>=0.27        # el cliente HTTP de la demo y del simulador (capítulos 17 y 18)
+pytest>=8          # las pruebas (capítulos 12, 17 y 18)

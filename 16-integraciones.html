@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Integraciones · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="integraciones">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 16 DE 18</span><h1>Integraciones: el FSM entre el CRM, el OSS, el NMS y el ERP</h1><p class="lede">Ninguna orden de trabajo nace en el FSM y ninguna termina ahí: llega de un caso, de una orden de servicio o de una alarma, y su cierre le sirve al cliente, a la red y a la contabilidad. Este capítulo sigue esos mensajes de ida y vuelta, mira qué pasa cuando una avería masiva cambia el plan del día y explica cómo se calcula y se envía el «va en camino».</p></header>
+<section><div class="prose"><p>Domingo 1 de noviembre, 3:12 de la madrugada. La tarjeta 5 de la <code>OLT-NORTE-1</code>, la que lleva los ocho puertos de Las Acacias, deja de responder. Daniela, en el turno de noche del NOC, ve la alarma en segundos. A las 3:31 entra el primer reclamo de una casa del barrio y, hasta las 8:52, cuando la tarjeta de repuesto levanta, entran treinta. Ese domingo solo trabaja la guardia; las cuadrillas vuelven el lunes, y para el lunes el FSM de Fibra Ejemplo ya tiene dieciséis órdenes agendadas en Las Acacias.</p><p>¿Qué tiene que pasar con esas treinta reparaciones? Si cada reclamo se vuelve una visita, el lunes habrá técnicos tocando timbres de casas que funcionan desde las 8:52 del domingo. Y si la tarjeta hubiera caído un martes a media mañana, con Jorge en plena instalación, ¿quién le avisa que la ONT nueva no se va a poder activar? La respuesta no la tiene el FSM solo: la tiene la conversación entre el FSM y los sistemas que lo rodean. Este capítulo recorre esa conversación, sistema por sistema.</p></div></section>
+<section><h2>La analogía de la central de taxis</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en una central de taxis de las de antes. Los pedidos le llegan por muchas ventanillas: el hotel llama, la clínica manda un mensaje, el aeropuerto tiene un mostrador propio. La central no es dueña de los huéspedes del hotel ni de los pacientes de la clínica: recibe un pedido con un nombre, una dirección y una hora, y decide qué auto va. Cuando el auto sale, avisa a la ventanilla que lo pidió, y es la ventanilla la que le dice a su cliente «su taxi llega en ocho minutos». Al final del día, la central le pasa a la administración los kilómetros, el combustible y lo que hay que pagarle a cada chofer. Si un día se corta una avenida, la central no espera a que cada pasajero se queje: avisa a todas las ventanillas que los viajes por esa zona se atrasan.</p></div><div class="prose"><p>El FSM (<i>Field Service Management</i>, gestión del servicio en campo) es esa central. Las ventanillas son cuatro sistemas vecinos, cada uno con su propio curso:</p><ul><li>El <b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente), dueño del cliente, de sus casos y de los avisos que recibe.</li><li>El <b>OSS</b> (<i>Operations Support Systems</i>, sistemas de soporte a la operación), dueño de la orden de servicio, del inventario de red y de la activación.</li><li>El <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red), dueño de las alarmas, junto con el sistema de tickets que ordena la atención de las fallas.</li><li>El <b>ERP</b> (<i>Enterprise Resource Planning</i>, planificación de recursos de la empresa), dueño de la contabilidad, las compras y el costo de los materiales.</li></ul><p>El curso <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/07-vigilar-atender-y-reparar.html" target="_blank" rel="noopener">Arquitectura de los sistemas de un telco, cap. 7</a> dibuja la ficha del FSM dentro del mapa completo del operador. Aquí se mira el mismo mapa desde adentro de la central: qué entra, qué sale y qué hace el FSM con cada mensaje.</p></div><figure class="fig fig-mapa" id="16-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 580" style="min-width:760px" role="img" aria-label="Mapa del FSM con sus cuatro vecinos. En el centro, el FSM, dueño de la visita: la orden de trabajo y la cita, la asignación y la ruta, y las evidencias del cierre. Arriba a la izquierda, el CRM: entra el caso del cliente a través del sistema de tickets y sale el estado de la visita con la hora estimada de llegada. Arriba a la derecha, el NMS y el sistema de tickets: entran el ticket de red y la avería masiva, y salen la suspensión, el cierre y la causa. Abajo a la izquierda, el OSS: entra la tarea de campo de la orden de servicio y salen la serie, la potencia y el puerto usado. Abajo a la derecha, el ERP: no pide visitas; recibe los consumos, los equipos recuperados y la liquidación de contratistas. Abajo al centro, la app del técnico, que habla con el FSM en las dos direcciones. Las flechas continuas son pedidos que esperan respuesta y las discontinuas, avisos por el bus de eventos.">
+  <defs>
+    <marker id="g161-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="g161-fla" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+
+  
+  <rect x="20" y="24" width="290" height="104" rx="10" class="d-sis"/>
+  <text x="36" y="50" class="t t-b k-sis">CRM</text><text x="80" y="50" class="t t-s t-m">el cliente y sus avisos</text>
+  <text x="36" y="78" class="t t-s"><tspan class="t-b">Entra:</tspan> el caso del cliente (por tickets)</text>
+  <text x="36" y="102" class="t t-s"><tspan class="t-b">Sale:</tspan> estado de la visita y la ETA</text>
+
+  <rect x="650" y="24" width="290" height="104" rx="10" class="d-oper"/>
+  <text x="666" y="50" class="t t-b k-oper">NMS y tickets</text><text x="776" y="50" class="t t-s t-m">fallas</text>
+  <text x="666" y="78" class="t t-s"><tspan class="t-b">Entra:</tspan> ticket de red, avería masiva</text>
+  <text x="666" y="102" class="t t-s"><tspan class="t-b">Sale:</tspan> suspensión, cierre y causa</text>
+
+  <rect x="20" y="330" width="290" height="104" rx="10" class="d-oper"/>
+  <text x="36" y="356" class="t t-b k-oper">OSS</text><text x="76" y="356" class="t t-s t-m">orden de servicio y red</text>
+  <text x="36" y="384" class="t t-s"><tspan class="t-b">Entra:</tspan> la tarea de campo de la OS</text>
+  <text x="36" y="408" class="t t-s"><tspan class="t-b">Sale:</tspan> serie, potencia y puerto usado</text>
+
+  <rect x="650" y="330" width="290" height="104" rx="10" class="d-sis"/>
+  <text x="666" y="356" class="t t-b k-sis">ERP</text><text x="704" y="356" class="t t-s t-m">dinero y materiales</text>
+  <text x="666" y="384" class="t t-s"><tspan class="t-b">Entra:</tspan> nada: no pide visitas</text>
+  <text x="666" y="408" class="t t-s"><tspan class="t-b">Sale:</tspan> consumos, equipos, liquidación</text>
+
+  
+  <rect x="345" y="160" width="270" height="170" rx="12" class="c-apl" style="stroke-width:2"/>
+  <text x="480" y="192" text-anchor="middle" class="t t-b k-apl" style="font-size:16px">FSM</text>
+  <text x="480" y="214" text-anchor="middle" class="t t-s t-m">dueño de la visita</text>
+  <text x="368" y="244" class="t t-s">• la orden de trabajo y la cita</text>
+  <text x="368" y="268" class="t t-s">• la asignación y la ruta</text>
+  <text x="368" y="292" class="t t-s">• las evidencias del cierre</text>
+  <text x="368" y="316" class="t t-s">• el stock de cada camioneta</text>
+
+  
+  <line x1="250" y1="128" x2="372" y2="158" class="ln" style="stroke-width:1.8" marker-end="url(#g161-fl)"/>
+  <line x1="398" y1="158" x2="282" y2="128" class="ln s-apl ln-d" style="stroke-width:1.8" marker-end="url(#g161-fla)"/>
+  
+  <line x1="710" y1="128" x2="588" y2="158" class="ln" style="stroke-width:1.8" marker-end="url(#g161-fl)"/>
+  <line x1="562" y1="158" x2="678" y2="128" class="ln s-apl ln-d" style="stroke-width:1.8" marker-end="url(#g161-fla)"/>
+  
+  <line x1="310" y1="356" x2="343" y2="320" class="ln" style="stroke-width:1.8" marker-end="url(#g161-fl)"/>
+  <line x1="343" y1="296" x2="312" y2="336" class="ln s-apl ln-d" style="stroke-width:1.8" marker-end="url(#g161-fla)"/>
+  
+  <line x1="617" y1="310" x2="648" y2="348" class="ln s-apl ln-d" style="stroke-width:1.8" marker-end="url(#g161-fla)"/>
+
+  
+  <rect x="380" y="440" width="200" height="66" rx="10" class="d-casa"/>
+  <text x="480" y="466" text-anchor="middle" class="t t-b k-casa">App del técnico</text>
+  <text x="480" y="488" text-anchor="middle" class="t t-s">la orden del día, sin conexión</text>
+  <line x1="468" y1="332" x2="468" y2="438" class="ln" style="stroke-width:1.8" marker-start="url(#g161-fl)" marker-end="url(#g161-fl)"/>
+  <text x="478" y="390" class="t t-s t-m">órdenes, cierres</text>
+
+  
+  <line x1="40" y1="548" x2="90" y2="548" class="ln" style="stroke-width:1.8" marker-end="url(#g161-fl)"/>
+  <text x="100" y="552" class="t t-s">pedido que espera respuesta (API)</text>
+  <line x1="350" y1="548" x2="400" y2="548" class="ln s-apl ln-d" style="stroke-width:1.8" marker-end="url(#g161-fla)"/>
+  <text x="410" y="552" class="t t-s">aviso que publica el FSM en el bus de eventos</text>
+  <text x="940" y="552" text-anchor="end" class="t t-s t-m">CRM y ERP: negocio · OSS, NMS: operación</text>
+</svg></div><figcaption><b>El FSM y sus cuatro ventanillas.</b> En el centro, el FSM con lo que es suyo: la orden de trabajo y la cita, la asignación y la ruta, las evidencias del cierre y el stock de cada camioneta. En las esquinas, los cuatro vecinos, cada uno con lo que <b>entra</b> al FSM desde él y lo que <b>sale</b> del FSM hacia él: el CRM manda el caso del cliente (a través del sistema de tickets) y recibe el estado de la visita y la hora estimada de llegada; el NMS y los tickets mandan el ticket de red y la avería masiva y reciben la suspensión y el cierre con su causa; el OSS manda la tarea de campo y recibe la serie, la potencia y el puerto usado; el ERP no pide visitas, solo recibe consumos, equipos recuperados y la liquidación. Las flechas continuas son pedidos que esperan respuesta; las discontinuas, avisos que el FSM publica en el bus de eventos. Abajo, la app del técnico, la única que habla con el FSM sin pasar por nadie.</figcaption></figure><div class="prose"><p>Hay una regla que ordena todo el capítulo, y conviene decirla al principio: <b>el FSM no guarda copias de lo que no es suyo</b>. El nombre de Carmen, su plan o el puerto de la OLT donde está su ONT no son datos del FSM. Llegan con la orden, como una foto del momento, o se consultan cuando hacen falta. Lo que el FSM sí guarda, y nadie más, es la visita: quién fue, cuándo llegó, qué encontró, qué instaló y cómo quedó.</p></div></section>
+<section><h2>Desde el CRM: el caso que se vuelve visita</h2><div class="prose"><p>Tres meses después de su instalación, la ONT de Carmen, en la casa 214, se pone en rojo. Ella escribe por WhatsApp y Lucía, en Contacto Uno, abre un <b>caso</b> (<i>case</i>) en el CRM: el registro de lo que la clienta pidió o reclamó, con su historia. Lucía hace las preguntas del guion, ve que no hay ninguna falla conocida en su zona y que la ONT no tiene luz. Eso no se arregla por teléfono.</p><p>En Fibra Ejemplo, el caso no crea la orden de trabajo directamente: pasa por el <b>sistema de tickets</b> (<i>trouble ticketing</i>), que es el dueño del problema técnico, con su SLA y su código de causa. El ticket pide la visita al FSM. En operadores más chicos, el CRM crea la orden directo; la idea es la misma, con un salto menos. Lo que importa es qué viaja en el pedido:</p><ul><li><b>Quién y dónde</b>: el número de cliente (48214), el servicio afectado (<code>SRV-48214-01</code>) y la dirección con sus coordenadas (<code>DIR-ACA-14-214</code>).</li><li><b>Qué pasa</b>: el tipo de orden (reparación), el síntoma («ONT con luz roja») y lo que ya se probó.</li><li><b>Cuándo</b>: la ventana que eligió Carmen y la prioridad, que sale del SLA del ticket.</li><li><b>De dónde viene</b>: el número del ticket y el del caso, para que el aviso de vuelta encuentre su camino.</li></ul><p>El FSM agenda, asigna a Raúl, el técnico de reparaciones, y, desde ese momento, <b>cada cambio de estado de la orden vuelve hacia atrás</b>: agendada, asignada, en camino, en sitio, completada. El sistema de tickets lo usa para su reloj del SLA; el CRM, para que Lucía o cualquier otro agente vea en la ficha de Carmen «técnico en sitio desde las 10:57» sin llamar a nadie. Cuando Raúl cierra con el código de causa «latiguillo dañado» y una foto del latiguillo nuevo, el ticket se resuelve, y el CRM escribe en la historia de la clienta qué pasó y cuándo. El caso, el aviso y la encuesta posterior son trabajo del CRM; el curso <a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">CRM</a> los cuenta a fondo.</p></div><figure class="fig fig-flujo" id="16-diagrama-2"><div class="lienzo"><svg viewBox="0 0 980 640" style="min-width:780px" role="img" aria-label="Flujo de la reparación de Carmen. Participantes: Carmen, el CRM con Lucía, el sistema de tickets, el FSM y la app de Raúl. Uno: Carmen escribe que la ONT está en rojo. Dos: Lucía abre el caso. Tres: el caso abre un ticket. Cuatro: el ticket pide la visita con el cliente 48214, el servicio SRV-48214-01, el síntoma y la prioridad. Cinco: el FSM responde con el número de orden y la ventana. Seis: la orden llega a la app de Raúl. Siete: Raúl marca en camino. Ocho: marca en sitio y el FSM publica el evento, que leen el ticket y el CRM. Nueve: Raúl cierra con la causa latiguillo dañado y una foto. Diez: el FSM avisa al ticket que la visita terminó. Once: el ticket se resuelve y escribe en la historia del CRM.">
+  <defs>
+    <marker id="g162-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  
+  <rect x="20" y="16" width="130" height="50" rx="10" class="d-casa"/><text x="85" y="38" text-anchor="middle" class="t t-b">Carmen</text><text x="85" y="56" text-anchor="middle" class="t t-s t-m">casa 214</text>
+  <rect x="175" y="16" width="130" height="50" rx="10" class="d-sis"/><text x="240" y="38" text-anchor="middle" class="t t-b">CRM</text><text x="240" y="56" text-anchor="middle" class="t t-s t-m">Lucía</text>
+  <rect x="330" y="16" width="130" height="50" rx="10" class="d-oper"/><text x="395" y="38" text-anchor="middle" class="t t-b">Tickets</text><text x="395" y="56" text-anchor="middle" class="t t-s t-m">el problema</text>
+  <rect x="485" y="16" width="130" height="50" rx="10" class="c-apl"/><text x="550" y="38" text-anchor="middle" class="t t-b">FSM</text><text x="550" y="56" text-anchor="middle" class="t t-s t-m">la visita</text>
+  <rect x="640" y="16" width="130" height="50" rx="10" class="d-casa"/><text x="705" y="38" text-anchor="middle" class="t t-b">App de Raúl</text><text x="705" y="56" text-anchor="middle" class="t t-s t-m">en la calle</text>
+  <line x1="85" y1="66" x2="85" y2="600" class="vida"/>
+  <line x1="240" y1="66" x2="240" y2="600" class="vida"/>
+  <line x1="395" y1="66" x2="395" y2="600" class="vida"/>
+  <line x1="550" y1="66" x2="550" y2="600" class="vida"/>
+  <line x1="705" y1="66" x2="705" y2="600" class="vida"/>
+
+  
+  <line x1="85" y1="108" x2="238" y2="108" class="ln s-apl" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="92" y="100" class="t t-s">① «la ONT está en rojo»</text>
+  <path d="M240 140 h40 v20 h-38" class="ln s-apl" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="288" y="154" class="t t-s">② abre el caso</text>
+  <line x1="240" y1="190" x2="393" y2="190" class="ln s-apl" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="248" y="182" class="t t-s">③ abre un ticket</text>
+
+  
+  <line x1="395" y1="234" x2="548" y2="234" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g162-fl)"/>
+  <text x="402" y="226" class="t t-s">④ pide la visita</text>
+  <text x="402" y="252" class="t t-s t-mono t-m">48214 · SRV-48214-01</text>
+  <line x1="550" y1="280" x2="397" y2="280" class="ln s-apl" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="408" y="298" class="t t-s">⑤ número de orden y ventana</text>
+
+  
+  <line x1="550" y1="330" x2="703" y2="330" class="ln s-apl" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="558" y="322" class="t t-s">⑥ orden asignada</text>
+  <line x1="705" y1="370" x2="552" y2="370" class="ln s-apl" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="590" y="362" class="t t-s">⑦ en camino</text>
+  <line x1="705" y1="408" x2="552" y2="408" class="ln s-apl" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="590" y="400" class="t t-s">⑧ en sitio</text>
+  <line x1="550" y1="428" x2="242" y2="428" class="ln s-apl ln-d" style="stroke-width:1.8" marker-end="url(#g162-fl)"/>
+  <text x="256" y="446" class="t t-s t-m">evento «en sitio»: lo leen tickets y CRM</text>
+
+  
+  <line x1="705" y1="486" x2="552" y2="486" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g162-fl)"/>
+  <text x="560" y="478" class="t t-s">⑨ cierre: causa y foto</text>
+  <text x="560" y="504" class="t t-s t-m">«latiguillo dañado»</text>
+  <line x1="550" y1="530" x2="397" y2="530" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="404" y="522" class="t t-s">⑩ visita terminada</text>
+  <line x1="395" y1="572" x2="242" y2="572" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#g162-fl)"/>
+  <text x="250" y="564" class="t t-s">⑪ resuelto: a la historia</text>
+
+  
+  <g class="t t-xs t-b">
+    <path d="M810 92v110" class="ln s-apl" style="stroke-width:3"/><text x="822" y="140" class="k-apl">ABRIR</text><text x="822" y="154" class="t-m">minutos, en la</text><text x="822" y="168" class="t-m">conversación</text>
+    <path d="M810 218v90" class="ln s-apl" style="stroke-width:3"/><text x="822" y="256" class="k-apl">PEDIR</text><text x="822" y="270" class="t-m">1 pedido, 1 respuesta</text>
+    <path d="M810 318v130" class="ln s-apl" style="stroke-width:3"/><text x="822" y="372" class="k-apl">VISITAR</text><text x="822" y="386" class="t-m">el día de la cita</text>
+    <path d="M810 468v116" class="ln s-apl" style="stroke-width:3"/><text x="822" y="520" class="k-apl">CERRAR</text><text x="822" y="534" class="t-m">avisos por el bus</text>
+  </g>
+  <line x1="300" y1="622" x2="340" y2="622" class="ln s-apl" style="stroke-width:2" marker-end="url(#g162-fl)"/><text x="348" y="626" class="t t-s">pedido que espera</text>
+  <line x1="490" y1="622" x2="530" y2="622" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#g162-fl)"/><text x="538" y="626" class="t t-s">evento por el bus</text>
+</svg></div><figcaption><b>La reparación de Carmen, de la conversación a la visita y de vuelta.</b> Cinco participantes: Carmen, el CRM con Lucía, el sistema de tickets, el FSM y la app de Raúl; el tiempo corre hacia abajo. En «abrir» (① a ③), Carmen escribe, Lucía abre el caso y el caso abre un ticket. En «pedir» (④ y ⑤), el ticket pide la visita con el cliente, el servicio, el síntoma y la prioridad, y el FSM contesta con el número de orden y la ventana. En «visitar» (⑥ a ⑧), la orden llega a la app de Jorge, que avisa en camino y en sitio. En «cerrar» (⑨ a ⑪), Jorge cierra con causa y foto, el FSM avisa al ticket y el ticket resuelve y escribe en el CRM. Las flechas continuas son pedidos que esperan respuesta; las discontinuas, avisos que viajan por el bus.</figcaption></figure><div class="prose"><p>Fíjate en las flechas discontinuas del diagrama: casi todo lo que vuelve es un <b>evento</b> (<i>event</i>), un aviso de algo que ya pasó, que el FSM publica una vez y que lee quien lo necesite. El FSM no llama al CRM para contarle que Raúl llegó: publica «la orden pasó a en sitio» y sigue con lo suyo. Si mañana otro sistema quiere saberlo, se suscribe, y el FSM no cambia nada.</p></div></section>
+<section><h2>Desde el OSS: la tarea de campo dentro de la orden de servicio</h2><div class="prose"><p>La instalación de Carmen empezó en otro lado. Cuando ella contrató, el pedido comercial <code>PC-48213</code> se volvió en el OSS la orden de servicio <code>OS-77120</code>, y el gestor de órdenes, al descomponerla, encontró que la casa 214 no tenía acometida. Esa regla del catálogo produjo una <b>tarea de campo</b>: una orden de trabajo hija de la orden de servicio. El curso <a href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">OSS, cap. 9 «Fuerza de campo»</a> cuenta esa decisión y las dos APIs públicas del TM Forum que usa este tramo: la <b>TMF646</b> para buscar y reservar la cita y la <b>TMF697</b> para crear la orden de trabajo.</p><p>Lo que llega al FSM es distinto de lo que llega desde un caso. Además del cliente, la dirección y la ventana, el OSS manda los <b>datos técnicos reservados</b>: la caja <code>NAP-ACA-14</code> y su puerto 6, el puerto <code>0/5/3</code> de la <code>OLT-NORTE-1</code> y el modelo de ONT que corresponde al plan. El FSM no los decide ni los cambia: los muestra en la app de Jorge, que los necesita para saber a qué caja subir.</p><p>Y lo que vuelve también es distinto. La orden de servicio está <b>detenida esperando a la visita</b>: el gestor de órdenes no puede activar el servicio hasta que la orden de trabajo vuelva completada, porque necesita lo que Jorge registró en la casa. Por eso el cierre de una instalación no es un aviso más: es el mensaje que destraba la orden de servicio. Trae tres datos que el OSS no tiene de otra manera:</p><ol class="steps"><li><span><b>La serie de la ONT instalada</b>, escaneada y no escrita a mano: <code>EJMP0002D214</code>. Con ella, el orquestador autoriza la ONT en la OLT.</span></li><li><span><b>La potencia medida en la roseta</b>: −21,4 dBm, dentro del rango de la ONT (−8 a −27 dBm) y mejor que el umbral de aceptación de Fibra Ejemplo, −24 dBm.</span></li><li><span><b>Lo que se usó de la planta</b>: el puerto de la caja, que pasa de reservado a ocupado.</span></li></ol><p>El cuidado está en el primer dato. En la casa 231, otra cuadrilla cerró con la serie <code>EJMP0002E351</code> cuando la ONT colgada en la pared era la <code>EJMP0002E531</code>: dos dígitos invertidos. El OSS intentó autorizar una ONT que no estaba ahí, la orden cayó a la bandeja de excepciones y el inventario quedó con dos mentiras. Ese caso, que OSS cuenta desde su lado, es un problema de integración antes que de digitación: el FSM aceptó un dato que podía validar. El capítulo <a href="08-medir-y-activar.html">«Medir y activar desde campo»</a> muestra cómo la app compara la serie con lo que ve la OLT antes de dejar cerrar.</p><p>Una orden de servicio puede producir más de una orden de trabajo. Un traslado son dos visitas, una en la casa nueva y otra para retirar el equipo de la vieja; una baja es un retiro (como el de Carmen, <code>OS-91802</code>, cuando se da de baja). En todos los casos la relación es la misma: el OSS es el dueño del <i>qué</i> y del <i>para qué</i>; el FSM, del <i>quién</i>, el <i>cuándo</i> y el <i>cómo quedó</i>.</p></div></section>
+<section><h2>Desde el NMS: la falla que pide visita y la avería masiva</h2><div class="prose"><p>El tercer origen de órdenes es la red misma. Cuando el NMS detecta algo que no se arregla a distancia, como una caja de manzana con humedad, un cable cortado o una tarjeta muerta, el sistema de tickets abre un ticket de red y le pide al FSM una orden: esta vez sin cliente que llamó, con una dirección que es un poste, una caja o una central, y con una habilidad distinta, porque empalmar un cable troncal no es instalar una ONT. El curso <a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">NMS</a> explica cómo se detecta y se correlaciona la falla; aquí importa lo que llega al FSM.</p><p>Pero la integración más valiosa con el NMS no es la que crea órdenes: es la que <b>cambia las que ya existen</b>. Volvamos al domingo. A las 3:12, la <code>OLT-NORTE-1</code> avisa que la tarjeta 5 no responde. El NMS correlaciona cientos de avisos de ONT en una sola alarma, la gestión de servicio calcula el impacto (unos 410 servicios de Las Acacias) y el sistema de tickets abre el ticket padre, el problema <code>PS-3108</code>. Ese ticket le avisa al FSM con un evento: <b>avería masiva abierta, zona Las Acacias, tarjeta 5 de la <code>OLT-NORTE-1</code></b>.</p><p>Con ese aviso, el FSM hace tres cosas:</p><ul><li><b>Crea una orden urgente</b> para cambiar la tarjeta en la central Norte, con la habilidad de planta interna, y la asigna a la guardia.</li><li><b>Agrupa lo que llega después</b>. Cuando entra una reparación de una casa que cuelga de la tarjeta 5, el FSM no la agenda: la vincula al ticket padre, y el CRM le dice al cliente que hay una avería en su zona y cuándo se espera resolverla. Los treinta reclamos de la madrugada quedan colgando del problema, no de treinta visitas.</li><li><b>Suspende lo que está en curso</b>. Un domingo de madrugada no hay nada en la calle, pero si la tarjeta hubiera caído un martes a las diez, las órdenes del barrio que dependen de la red pasarían a suspendidas con el motivo «avería masiva <code>PS-3108</code>»: no tiene sentido mandar a Raúl a revisar una ONT sin luz cuando toda la tarjeta está caída, ni que Jorge instale una ONT que no se podría activar. Cada suspensión sale como evento, y el CRM avisa a esos clientes que su visita se mueve.</li></ul><p>A las 8:52 la tarjeta nueva levanta, el NMS despeja la alarma y el ticket padre se resuelve. Otro evento vuelve al FSM: <b>avería masiva resuelta</b>. Ahora las reparaciones vinculadas se revisan una por una: el FSM le pregunta al gestor de OLT si la ONT de cada casa volvió a estar en línea. Si volvió, la orden se cancela con el código <code>CANCELADA_AVERIA_MASIVA</code>, que no cuenta como visita ni como reincidencia (el capítulo <a href="13-reincidencias.html">«Reincidencias»</a> explica por qué esa exclusión importa), y el CRM le confirma al cliente. Si sigue sin luz, la falla era otra y la orden se agenda como cualquier reparación. Las suspendidas, si las hubo, se reagendan con prioridad.</p><p>Los datos del curso cuentan cómo fue ese domingo en Fibra Ejemplo, que todavía no tenía esta integración: las treinta reparaciones se agendaron para el lunes, ocho se cancelaron a tiempo y veintidós se visitaron, para encontrar casas que ya navegaban. Veintidós visitas son casi un día entero de tres técnicos.</p></div><figure class="fig fig-flujo" id="16-diagrama-3"><div class="lienzo"><svg viewBox="0 0 1000 660" style="min-width:800px" role="img" aria-label="Flujo de la avería masiva del domingo. Participantes: la OLT-NORTE-1, el NMS, el sistema de tickets, el FSM, el CRM y la app de la guardia. Uno, a las 3:12: la OLT avisa que la tarjeta 5 no responde. Dos: el NMS pasa una sola alarma correlacionada, unos 410 servicios. Tres: el ticket padre PS-3108 avisa al FSM que hay una avería masiva. Cuatro: el FSM crea una orden urgente para la central Norte y la manda a la guardia. Cinco, desde las 3:31: el sistema de tickets pide una visita para una casa del barrio y el FSM la vincula al padre sin agendarla. Seis: el FSM publica que la orden quedó vinculada. Siete: el CRM avisa al cliente que hay una avería en su zona; pasa treinta veces hasta las 8:52. Ocho, a las 8:52: la tarjeta vuelve y el NMS despeja la alarma. Nueve: el ticket se resuelve y avisa al FSM. Diez: el FSM cancela las reparaciones de las casas cuya ONT volvió, con el código CANCELADA_AVERIA_MASIVA. En total, 340 minutos.">
+  <defs>
+    <marker id="g163-fla" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g163-flr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-red)"/></marker>
+    <marker id="g163-flw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--warm)"/></marker>
+  </defs>
+  
+  <rect x="16" y="16" width="118" height="50" rx="10" class="d-oper"/><text x="75" y="38" text-anchor="middle" class="t t-b t-mono" style="font-size:12px">OLT-NORTE-1</text><text x="75" y="56" text-anchor="middle" class="t t-s t-m">tarjeta 5</text>
+  <rect x="156" y="16" width="118" height="50" rx="10" class="d-oper"/><text x="215" y="38" text-anchor="middle" class="t t-b">NMS</text><text x="215" y="56" text-anchor="middle" class="t t-s t-m">Daniela</text>
+  <rect x="296" y="16" width="118" height="50" rx="10" class="d-oper"/><text x="355" y="38" text-anchor="middle" class="t t-b">Tickets</text><text x="355" y="56" text-anchor="middle" class="t t-s t-m t-mono">PS-3108</text>
+  <rect x="436" y="16" width="118" height="50" rx="10" class="c-apl"/><text x="495" y="38" text-anchor="middle" class="t t-b">FSM</text><text x="495" y="56" text-anchor="middle" class="t t-s t-m">el plan del día</text>
+  <rect x="576" y="16" width="118" height="50" rx="10" class="d-sis"/><text x="635" y="38" text-anchor="middle" class="t t-b">CRM</text><text x="635" y="56" text-anchor="middle" class="t t-s t-m">avisos</text>
+  <rect x="716" y="16" width="118" height="50" rx="10" class="d-casa"/><text x="775" y="38" text-anchor="middle" class="t t-b">App</text><text x="775" y="56" text-anchor="middle" class="t t-s t-m">la guardia</text>
+  <line x1="75" y1="66" x2="75" y2="620" class="vida"/>
+  <line x1="215" y1="66" x2="215" y2="620" class="vida"/>
+  <line x1="355" y1="66" x2="355" y2="620" class="vida"/>
+  <line x1="495" y1="66" x2="495" y2="620" class="vida"/>
+  <line x1="635" y1="66" x2="635" y2="620" class="vida"/>
+  <line x1="775" y1="66" x2="775" y2="620" class="vida"/>
+
+  
+  <line x1="75" y1="104" x2="213" y2="104" class="ln s-red" style="stroke-width:2.2" marker-end="url(#g163-flr)"/>
+  <text x="82" y="96" class="t t-s">① 3:12 sin respuesta</text>
+  <line x1="215" y1="146" x2="353" y2="146" class="ln s-red" style="stroke-width:2.2" marker-end="url(#g163-flr)"/>
+  <text x="222" y="138" class="t t-s">② 1 alarma</text>
+  <text x="222" y="164" class="t t-s t-m">≈ 410 servicios</text>
+
+  
+  <line x1="355" y1="200" x2="493" y2="200" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#g163-fla)"/>
+  <text x="362" y="192" class="t t-s">③ avería masiva</text>
+
+  
+  <line x1="495" y1="248" x2="773" y2="248" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g163-fla)"/>
+  <text x="504" y="240" class="t t-s">④ orden urgente: central Norte</text>
+
+  
+  <line x1="355" y1="300" x2="493" y2="300" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g163-fla)"/>
+  <text x="362" y="292" class="t t-s">⑤ 3:31 pide visita</text>
+  <text x="362" y="318" class="t t-s t-m">casa del barrio</text>
+  <rect x="505" y="286" width="118" height="30" rx="6" class="c-apl"/>
+  <text x="564" y="306" text-anchor="middle" class="t t-s">vinculada al padre</text>
+  <line x1="495" y1="346" x2="633" y2="346" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#g163-fla)"/>
+  <text x="502" y="338" class="t t-s">⑥ no se agenda</text>
+  <path d="M635 370 h40 v20 h-38" class="ln s-apl" style="stroke-width:2" marker-end="url(#g163-fla)"/>
+  <text x="683" y="384" class="t t-s">⑦ «avería en su zona»</text>
+  <text x="683" y="402" class="t t-s t-m">× 30 hasta las 8:52</text>
+
+  
+  <line x1="75" y1="466" x2="213" y2="466" class="ln s-red" style="stroke-width:2.2" marker-end="url(#g163-flr)"/>
+  <text x="82" y="458" class="t t-s">⑧ 8:52 en línea</text>
+  <line x1="215" y1="488" x2="353" y2="488" class="ln s-red ln-d" style="stroke-width:1.6" marker-end="url(#g163-flr)"/>
+  <text x="222" y="506" class="t t-s t-m">despeja</text>
+  <line x1="355" y1="536" x2="493" y2="536" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#g163-fla)"/>
+  <text x="362" y="528" class="t t-s">⑨ resuelta</text>
+  <line x1="495" y1="584" x2="633" y2="584" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#g163-fla)"/>
+  <text x="502" y="576" class="t t-s">⑩ 30 canceladas</text>
+  <text x="502" y="602" class="t t-s t-m t-mono">CANCELADA_AVERIA_MASIVA</text>
+
+  
+  <g class="t t-xs t-b">
+    <path d="M860 88v84" class="ln s-red" style="stroke-width:3"/><text x="872" y="122" class="k-red">DETECTAR</text><text x="872" y="136" class="t-m">3:12, segundos</text>
+    <path d="M860 184v74" class="ln s-apl" style="stroke-width:3"/><text x="872" y="214" class="k-apl">ABRIR</text><text x="872" y="228" class="t-m">la guardia sale</text>
+    <path d="M860 278v134" class="ln s-apl" style="stroke-width:3"/><text x="872" y="338" class="k-apl">AGRUPAR</text><text x="872" y="352" class="t-m">3:31 a 8:52</text>
+    <path d="M860 446v164" class="ln s-apl" style="stroke-width:3"/><text x="872" y="520" class="k-apl">VOLVER</text><text x="872" y="534" class="t-m">desde las 8:52</text>
+  </g>
+  <text x="440" y="648" text-anchor="middle" class="t t-s t-m">De las 3:12 a las 8:52: 340 minutos, treinta reclamos y ninguna visita a una casa que no tenía nada que arreglar.</text>
+</svg></div><figcaption><b>La avería masiva del domingo, mensaje por mensaje.</b> Seis participantes: la <code>OLT-NORTE-1</code>, el NMS, el sistema de tickets, el FSM, el CRM y la app de la guardia. En «detectar» (① y ②), la OLT avisa y el NMS correlaciona en una alarma. En «abrir» (③ y ④), el ticket padre <code>PS-3108</code> avisa al FSM y el FSM manda a la guardia a la central. En «agrupar» (⑤ a ⑦), desde las 3:31 cada reparación nueva del barrio se vincula al padre en lugar de agendarse, y el CRM avisa a cada cliente. En «volver» (⑧ a ⑩), la tarjeta levanta a las 8:52, el ticket se resuelve y el FSM cancela las reparaciones de las casas cuya ONT volvió. A la derecha, cuándo pasa cada fase: de las 3:12 a las 8:52, 340 minutos.</figcaption></figure><div class="prose"><p>Pruébalo. El laboratorio reproduce la mañana del domingo con la integración prendida y apagada.</p></div><div class="lab" id="16-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Sigue la orden entre sistemas</h3></div><p class="hint">Avanza paso a paso por el domingo y el lunes, y mira qué mensaje viaja a cada sistema y qué ve el cliente en cada momento. Después apaga la integración entre el NMS y el FSM y repite: cuenta cuántas visitas salen a casas que no tenían nada que arreglar.</p><style>
+[id="16-lab-1"] .f16a-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[id="16-lab-1"] .f16a-reloj{font:700 1.1rem var(--f-mono);color:var(--accent);margin-left:auto}
+[id="16-lab-1"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="16-lab-1"] svg .nodo{fill:var(--paper);stroke:var(--line);stroke-width:1.4}
+[id="16-lab-1"] svg .nodo.on{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2}
+[id="16-lab-1"] svg .nodo.mal{fill:var(--warm-soft);stroke:var(--warm);stroke-width:2.2}
+[id="16-lab-1"] svg .nt{fill:var(--ink);font-size:12px;font-weight:700}
+[id="16-lab-1"] svg .ns{fill:var(--muted);font-size:11px}
+[id="16-lab-1"] svg .msg{stroke:var(--accent);stroke-width:2.4;fill:none}
+[id="16-lab-1"] svg .msg.ev{stroke-dasharray:6 4}
+[id="16-lab-1"] svg .msg.mal{stroke:var(--warm)}
+[id="16-lab-1"] svg .punta{fill:var(--accent)}
+[id="16-lab-1"] svg .punta.mal{fill:var(--warm)}
+[id="16-lab-1"] .f16a-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+[id="16-lab-1"] .f16a-caja{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper);display:grid;gap:6px}
+[id="16-lab-1"] .f16a-caja b{font:700 .74rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="16-lab-1"] .f16a-caja code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
+[id="16-lab-1"] .f16a-cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+[id="16-lab-1"] .f16a-cnt div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
+[id="16-lab-1"] .f16a-cnt span{display:block;font:600 .74rem var(--f-display);color:var(--muted)}
+[id="16-lab-1"] .f16a-cnt strong{font:700 1.3rem var(--f-mono);color:var(--ink)}
+[id="16-lab-1"] .f16a-cnt strong.mal{color:var(--warm)}
+</style>
+<div class="f16a-bar">
+  <div class="btns">
+    <button type="button" id="f16a-ant">◀ Anterior</button>
+    <button type="button" id="f16a-sig" class="primary">Siguiente ▶</button>
+    <button type="button" id="f16a-rei">Reiniciar</button>
+  </div>
+  <div class="btns">
+    <button type="button" id="f16a-int" aria-pressed="true">Integración NMS → FSM: prendida</button>
+  </div>
+  <span class="f16a-reloj" id="f16a-reloj" aria-hidden="true">Dom 3:12</span>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f16a-svg" viewBox="0 0 640 170" role="img" aria-label="Los seis sistemas de la mañana del domingo y el mensaje del paso actual"></svg></div>
+<div class="f16a-cols">
+  <div class="f16a-caja"><b>El mensaje</b><span id="f16a-quien"></span><code id="f16a-msg"></code></div>
+  <div class="f16a-caja"><b>Qué ve el cliente</b><span id="f16a-cli"></span></div>
+</div>
+<div class="f16a-cnt">
+  <div><span>Reparaciones agendadas por la avería</span><strong id="f16a-c1">0</strong></div>
+  <div><span>Reclamos vinculados al padre</span><strong id="f16a-c2">0</strong></div>
+  <div><span>Clientes avisados de la avería</span><strong id="f16a-c3">0</strong></div>
+  <div><span>Visitas a casas que ya funcionaban</span><strong id="f16a-c4">0</strong></div>
+</div>
+<div class="readout texto" id="f16a-out" aria-live="polite"></div></div><div class="prose"><p>La avería masiva también le enseña algo al despachador. Ismael, el despachador de la central Norte, llega el lunes a las 7:30 y encuentra el tablero limpio: las dieciséis órdenes del lunes, la orden urgente del domingo cerrada y ninguna reparación de la avería. Sin la integración, encuentra treinta reparaciones nuevas para el lunes y tiene que descubrir, una por una, cuáles eran de la tarjeta 5.</p></div></section>
+<section><h2>Hacia el ERP: materiales, equipos recuperados y liquidación</h2><div class="prose"><p>El cuarto vecino no manda órdenes: <b>recibe las consecuencias económicas de cada visita</b>. El FSM sabe qué se usó en cada orden; el ERP sabe cuánto cuesta y en qué cuenta contable va. Son tres corrientes de datos:</p><ul><li><b>Consumos de materiales.</b> Cuando Jorge cierra la instalación de Carmen, el FSM registra la ONT <code>EJMP0002D214</code> que salió de su camioneta, unos 40 metros de cable de acometida, dos conectores y una roseta. El FSM descuenta su propio stock de la camioneta (el capítulo <a href="09-inventario-en-campo.html">«El inventario en campo»</a> lo trata a fondo) y le pasa al ERP el movimiento: qué salió, de qué bodega móvil y para qué orden. El ERP lo valoriza al costo y lo imputa: una instalación nueva es inversión; una reparación, gasto de mantenimiento.</li><li><b>Equipos recuperados.</b> El retiro de una ONT vieja o la tarjeta dañada del domingo vuelven a la bodega con su serie y su estado («funciona», «a revisar», «dañada»). El FSM avisa al ERP, que la reincorpora al stock o abre el reclamo al fabricante; el capítulo <a href="12-garantias-y-rma.html">«Garantías y RMA»</a> sigue ese viaje.</li><li><b>Liquidación de contratistas.</b> Cuadrillas del Valle cobra por baremo: un precio por tipo de orden completada, con bonos y descuentos por calidad y reincidencia. El FSM tiene las órdenes con sus códigos de cierre; el ERP paga. A fin de mes, el FSM entrega la lista de órdenes liquidables por contratista y el ERP genera la factura a pagar.</li></ul><p>Fíjate en que las tres corrientes tienen ritmos distintos. Un consumo conviene mandarlo enseguida, como evento, porque el stock de la camioneta y el de la bodega tienen que coincidir durante el día. La liquidación, en cambio, se cierra una vez por mes, y suele viajar en un <b>proceso por lotes</b> (<i>batch</i>): un archivo o una consulta que se procesa de una vez, después de que calidad revisó las órdenes del mes. El capítulo <a href="14-causa-raiz-y-contratistas.html">«De la reincidencia a la causa raíz»</a> muestra cómo se arma ese pago. El asiento contable, las compras de reposición y el costeo son del curso <a href="https://aaramirez.github.io/sistemas-erp/temario.html" target="_blank" rel="noopener">ERP</a>.</p></div></section>
+<section><h2>«El técnico va en camino»: el FSM calcula, el CRM avisa</h2><div class="prose"><p>Es la integración que más ve el cliente y la que más llamadas ahorra. La clienta de la casa 330 tiene una instalación con ventana de 14:00 a 17:00. A las 15:40 todavía no llegó nadie y no sabe si salir a buscar a sus hijos al colegio. Si llama a Contacto Uno a preguntar «¿dónde está el técnico?», esa llamada le cuesta al operador unos minutos de agente y no arregla nada.</p><p>La solución es un aviso proactivo, y su diseño reparte bien el trabajo:</p><ol class="steps"><li><span><b>El FSM calcula la hora estimada de llegada</b>, la <b>ETA</b> (<i>Estimated Time of Arrival</i>). Sabe dónde está el técnico (el <b>GPS</b>, <i>Global Positioning System</i>, sistema de posicionamiento global, de su teléfono), qué orden tiene antes, cuánto le falta para terminarla y cuánto tarda el viaje según la matriz de tiempos de la ruta (el capítulo <a href="06-rutas.html">«Rutas»</a> cuenta cómo se calcula). Nadie más tiene esos datos.</span></li><li><span><b>El FSM publica un evento</b> cuando la ETA cambia de manera que importa: cuando el técnico sale hacia la casa, cuando la llegada se mueve más de cierto margen o cuando ya no va a llegar dentro de la ventana.</span></li><li><span><b>El CRM decide cómo y si avisar</b>: por qué canal (SMS, WhatsApp, la app), con qué plantilla, si el cliente aceptó recibir mensajes y si ya le mandó otro hace cinco minutos. El CRM es el dueño del canal y del consentimiento, y es el que guarda en la historia del cliente qué se le dijo.</span></li></ol><p>Así, cuando Jorge cierra la visita anterior a las 15:45 y sale hacia la casa 330, el FSM publica «en camino, ETA 16:05» y la clienta recibe un WhatsApp con el nombre de Jorge, su foto y un enlace para ver la camioneta acercarse. Si Jorge se encuentra un corte de calle y la ETA pasa a 16:25, el FSM vuelve a publicar y el CRM manda una corrección. Si la ETA cae fuera de la ventana, el aviso cambia de tono: «su técnico llegará después de las 17:00; responda 1 para mantener la visita o 2 para reagendar». Esa respuesta vuelve al CRM y del CRM al FSM, como un pedido de reprogramación.</p></div><figure class="fig fig-flujo" id="16-diagrama-4"><div class="lienzo"><svg viewBox="0 0 980 560" style="min-width:780px" role="img" aria-label="Flujo del aviso va en camino. Participantes: la app de Jorge, el FSM, el bus de eventos, el CRM y el teléfono de la clienta de la casa 330. Uno, 15:45: la app marca en camino con la posición. Dos: el FSM calcula la hora estimada de llegada, 16:05, con la ruta. Tres: el FSM publica el evento en camino con la ETA. Cuatro: el CRM lo lee. Cinco: el CRM elige WhatsApp y envía «Jorge llega a las 16:05». Seis: la app manda la posición; un corte de calle atrasa veinte minutos. Siete: el FSM publica la nueva ETA, 16:25, porque supera el margen de quince minutos. Ocho: el CRM envía la corrección. Nueve, 16:24: la app marca en sitio y el CRM deja de avisar.">
+  <defs>
+    <marker id="g164-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <rect x="20" y="16" width="130" height="50" rx="10" class="d-casa"/><text x="85" y="38" text-anchor="middle" class="t t-b">App de Jorge</text><text x="85" y="56" text-anchor="middle" class="t t-s t-m">GPS</text>
+  <rect x="175" y="16" width="130" height="50" rx="10" class="c-apl"/><text x="240" y="38" text-anchor="middle" class="t t-b">FSM</text><text x="240" y="56" text-anchor="middle" class="t t-s t-m">calcula la ETA</text>
+  <rect x="330" y="16" width="130" height="50" rx="10" class="caja"/><text x="395" y="38" text-anchor="middle" class="t t-b">Bus</text><text x="395" y="56" text-anchor="middle" class="t t-s t-m">eventos</text>
+  <rect x="485" y="16" width="130" height="50" rx="10" class="d-sis"/><text x="550" y="38" text-anchor="middle" class="t t-b">CRM</text><text x="550" y="56" text-anchor="middle" class="t t-s t-m">canal y plantilla</text>
+  <rect x="640" y="16" width="130" height="50" rx="10" class="d-casa"/><text x="705" y="38" text-anchor="middle" class="t t-b">Casa 330</text><text x="705" y="56" text-anchor="middle" class="t t-s t-m">ventana 14 a 17</text>
+  <line x1="85" y1="66" x2="85" y2="520" class="vida"/>
+  <line x1="240" y1="66" x2="240" y2="520" class="vida"/>
+  <line x1="395" y1="66" x2="395" y2="520" class="vida"/>
+  <line x1="550" y1="66" x2="550" y2="520" class="vida"/>
+  <line x1="705" y1="66" x2="705" y2="520" class="vida"/>
+
+  <line x1="85" y1="106" x2="238" y2="106" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g164-fl)"/>
+  <text x="92" y="98" class="t t-s">① 15:45 en camino</text>
+  <path d="M240 136 h40 v20 h-38" class="ln s-apl" style="stroke-width:2" marker-end="url(#g164-fl)"/>
+  <text x="288" y="150" class="t t-s">② ETA 16:05 con la ruta</text>
+
+  <line x1="240" y1="194" x2="393" y2="194" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#g164-fl)"/>
+  <text x="248" y="186" class="t t-s">③ en camino · 16:05</text>
+  <line x1="395" y1="226" x2="548" y2="226" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#g164-fl)"/>
+  <text x="404" y="218" class="t t-s">④ lo lee</text>
+  <line x1="550" y1="262" x2="703" y2="262" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g164-fl)"/>
+  <text x="556" y="254" class="t t-s">⑤ «Jorge llega 16:05»</text>
+
+  <line x1="85" y1="314" x2="238" y2="314" class="ln s-apl" style="stroke-width:2" marker-end="url(#g164-fl)"/>
+  <text x="92" y="306" class="t t-s">⑥ corte de calle</text>
+  <text x="92" y="332" class="t t-s t-m">+20 min</text>
+  <line x1="240" y1="360" x2="393" y2="360" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#g164-fl)"/>
+  <text x="248" y="352" class="t t-s">⑦ ETA 16:25</text>
+  <text x="248" y="378" class="t t-s t-m">supera el margen</text>
+  <line x1="395" y1="392" x2="548" y2="392" class="ln s-apl ln-d" style="stroke-width:1.6" marker-end="url(#g164-fl)"/>
+  <line x1="550" y1="420" x2="703" y2="420" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g164-fl)"/>
+  <text x="556" y="412" class="t t-s">⑧ corrección: 16:25</text>
+
+  <line x1="85" y1="472" x2="238" y2="472" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#g164-fl)"/>
+  <text x="92" y="464" class="t t-s">⑨ 16:24 en sitio</text>
+  <line x1="240" y1="490" x2="548" y2="490" class="ln s-apl ln-d" style="stroke-width:1.6" marker-end="url(#g164-fl)"/>
+  <text x="300" y="508" class="t t-s t-m">en sitio: el CRM deja de avisar</text>
+
+  <g class="t t-xs t-b">
+    <path d="M810 90v76" class="ln s-apl" style="stroke-width:3"/><text x="822" y="124" class="k-apl">SALIR</text><text x="822" y="138" class="t-m">el FSM calcula</text>
+    <path d="M810 178v100" class="ln s-apl" style="stroke-width:3"/><text x="822" y="222" class="k-apl">AVISAR</text><text x="822" y="236" class="t-m">el CRM envía</text>
+    <path d="M810 296v136" class="ln s-apl" style="stroke-width:3"/><text x="822" y="358" class="k-apl">CORREGIR</text><text x="822" y="372" class="t-m">solo si la ETA se</text><text x="822" y="386" class="t-m">mueve más de 15 min</text>
+    <path d="M810 452v60" class="ln s-apl" style="stroke-width:3"/><text x="822" y="480" class="k-apl">LLEGAR</text>
+  </g>
+  <text x="400" y="546" text-anchor="middle" class="t t-s t-m">El FSM no conoce el canal ni la plantilla; el CRM no calcula la ruta.</text>
+</svg></div><figcaption><b>El aviso «va en camino».</b> Cinco participantes: la app de Jorge, el FSM, el bus de eventos, el CRM y el teléfono de la clienta de la casa 330. En «salir» (① y ②), la app marca en camino con la posición y el FSM calcula la ETA con la ruta. En «avisar» (③ a ⑤), el FSM publica el evento con la ETA, el CRM lo lee, elige el canal y envía el mensaje. En «corregir» (⑥ a ⑧), un atraso de veinte minutos mueve la ETA, el FSM vuelve a publicar porque superó el margen y la clienta recibe la corrección. En «llegar» (⑨), la app marca en sitio y el CRM deja de avisar. El FSM no conoce el canal ni la plantilla; el CRM no calcula la ruta.</figcaption></figure><div class="prose"><p>La regla de cuándo avisar es una decisión de negocio con números detrás. Avisar demasiado pronto, cuando el técnico todavía tiene dos visitas por delante, da una hora que casi seguro va a cambiar. Avisar solo al salir deja al cliente sin información las primeras horas de la ventana. Volver a avisar por cada minuto de diferencia satura al cliente. Mueve la regla y mira cuántas llamadas de «¿dónde está el técnico?» llegan al call center.</p></div><div class="lab" id="16-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El aviso a tiempo</h3></div><p class="hint">Mueve el atraso típico de los técnicos, el margen para volver a avisar y la regla de aviso, y mira en la línea de tiempo cuándo recibe cada cliente su mensaje. Abajo, cuántos clientes llaman a preguntar y cuántos mensajes se mandan en un día de veintiocho visitas.</p><style>
+[id="16-lab-2"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="16-lab-2"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="16-lab-2"] svg .tx{fill:var(--muted);font-size:11px}
+[id="16-lab-2"] svg .ven{fill:var(--accent-soft);stroke:none}
+[id="16-lab-2"] svg .lleg{stroke:var(--ink);stroke-width:2.4}
+[id="16-lab-2"] svg .lleg.tarde{stroke:var(--warm)}
+[id="16-lab-2"] svg .aviso{fill:var(--good)}
+[id="16-lab-2"] svg .corr{fill:var(--accent)}
+[id="16-lab-2"] svg .llama{fill:var(--warm)}
+[id="16-lab-2"] svg .esp{stroke:var(--grid);stroke-width:2}
+</style>
+<div class="btns" role="group" aria-label="Regla de aviso">
+  <button type="button" data-r="0" aria-pressed="false">Sin aviso</button>
+  <button type="button" data-r="1" aria-pressed="false">Solo al salir</button>
+  <button type="button" data-r="2" aria-pressed="true">Al salir y corrección</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Atraso típico de los técnicos <output id="f16b-av">20 min</output><input type="range" id="f16b-a" min="0" max="60" step="5" value="20" aria-label="Atraso típico de los técnicos en minutos"></label>
+  <label class="ctl">Margen para volver a avisar <output id="f16b-mv">15 min</output><input type="range" id="f16b-m" min="5" max="60" step="5" value="15" aria-label="Diferencia de ETA a partir de la cual se manda una corrección"></label>
+</div>
+<div class="btns"><button type="button" id="f16b-otro">Otro día</button></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f16b-svg" viewBox="0 0 640 330" role="img" aria-label="Línea de tiempo de 28 visitas de un día con su ventana, el aviso, la corrección, la llegada y las llamadas al call center"></svg></div>
+<div class="legend"><span><i style="background:var(--accent-soft)"></i>ventana de la cita</span><span><i style="background:var(--good)"></i>aviso «va en camino»</span><span><i style="background:var(--accent)"></i>corrección</span><span><i style="background:var(--warm)"></i>llamada «¿dónde está el técnico?»</span><span><i style="background:var(--ink);border-radius:1px"></i>llegada</span></div>
+<div class="readout texto" id="f16b-out" aria-live="polite"></div>
+<p class="hint">Modelo simplificado de un día con 28 visitas en tres ventanas de tres horas. Los porcentajes de clientes que llaman son de ejemplo.</p></div></section>
+<section><h2>Identificadores comunes, eventos y qué pasa cuando un sistema no responde</h2><div class="prose"><p>Todo lo anterior funciona por un detalle que no se ve: <b>cada sistema sabe de qué está hablando el otro</b>. Cuando el FSM publica «la orden pasó a en sitio», el CRM tiene que saber a qué cliente y a qué caso pertenece; cuando cierra una instalación, el OSS tiene que encontrar su orden de servicio. Eso se logra con <b>identificadores comunes</b>: cada dato lo numera su dueño, y los demás guardan ese número tal cual, sin inventar el suyo.</p><div class="tbl"><table><thead><tr><th>Identificador</th><th>Ejemplo</th><th>Lo numera</th><th>Para qué lo usa el FSM</th></tr></thead><tbody><tr><td>Cliente</td><td><code>48214</code></td><td>CRM</td><td>Para que el estado vuelva a la ficha de Carmen</td></tr><tr><td>Servicio</td><td><code>SRV-48214-01</code></td><td>OSS (inventario)</td><td>Para saber qué servicio afecta la visita y si cuelga de una avería</td></tr><tr><td>Dirección</td><td><code>DIR-ACA-14-214</code></td><td>OSS (GIS)</td><td>Para ubicar la casa y su caja en el mapa</td></tr><tr><td>Orden de servicio</td><td><code>OS-77120</code></td><td>OSS (gestor de órdenes)</td><td>Para que el cierre destrabe la orden correcta</td></tr><tr><td>Ticket o problema</td><td><code>PS-3108</code></td><td>Sistema de tickets</td><td>Para agrupar y suspender, y para avisar al cerrar</td></tr><tr><td>Orden de trabajo</td><td><code>OT-30165</code></td><td>FSM</td><td>El número propio de la visita, que los demás guardan</td></tr><tr><td>Serie del equipo</td><td><code>EJMP0002D214</code></td><td>Fabricante (y el inventario)</td><td>Para que el OSS active la ONT que de verdad se instaló</td></tr></tbody></table></div><p>En los datos del curso, la reparación de la luz roja de Carmen es la orden de trabajo <code>OT-30165</code>, del 21 de octubre. El número es del FSM; adentro, la orden guarda tal cual el del cliente, el del servicio y el del ticket, y no los renumera nunca.</p><p>Los avisos entre sistemas viajan por un <b>bus de eventos</b> (<i>event bus</i>), el sistema que recibe cada aviso y lo reparte a los que se suscribieron. En el mapa de Fibra Ejemplo, el gestor de órdenes publica <code>visita.solicitada</code> y el FSM contesta, al cerrar, con <code>visita.terminada</code>. En el código de ejemplo de este curso, cada aviso lleva un destino y un tipo: <code>cita_confirmada</code>, <code>tecnico_en_camino</code> y <code>orden_completada</code> para el CRM, <code>resultado_de_campo</code> para el OSS (el <code>visita.terminada</code> del mapa) y <code>consumo_de_materiales</code> para el ERP. El curso <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/09-apis-eventos-y-buses.html" target="_blank" rel="noopener">Arquitectura de los sistemas de un telco, cap. 9</a> explica cuándo conviene una <b>API</b> (<i>Application Programming Interface</i>, interfaz de programación de aplicaciones), que pregunta y espera, y cuándo un evento, que avisa y sigue. Para el FSM la regla es sencilla: <b>se pregunta por API lo que el técnico necesita ya</b>, como los datos del cliente al abrir la orden o el resultado de activar la ONT, y <b>se avisa por evento lo que a otros les importa</b>, como cada cambio de estado.</p><p>Mira el contrato público de la orden de trabajo y busca en él estas mismas ideas.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lee el contrato de una orden de trabajo (TMF697)</h3></div><p>Vas a descargar la especificación pública de la API TMF697 <i>Work Order</i>, versión 4.0.0, del repositorio del TM Forum en GitHub, y listar sus estados, sus avisos y los campos que apuntan a otros sistemas. Necesitas Python 3 y nada más. Guarda este programa como <code>leer_tmf697.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import json</span>
+<span class="ln">import urllib.request</span>
+<span class="ln"></span>
+<span class="ln">URL = ("https://raw.githubusercontent.com/tmforum-apis/TMF697_Work_Order/"</span>
+<span class="ln">       "main/TMF697-WorkOrder-v4.0.0.swagger.json")</span>
+<span class="ln"></span>
+<span class="ln">with urllib.request.urlopen(URL) as r:</span>
+<span class="ln">    api = json.load(r)</span>
+<span class="ln"></span>
+<span class="ln">defs = api["definitions"]</span>
+<span class="ln">print("Estados de la orden de trabajo:")</span>
+<span class="ln">print("  " + ", ".join(defs["WorkOrderStateType"]["enum"]))</span>
+<span class="ln">print("Avisos que publica (rutas /listener/):")</span>
+<span class="ln">for ruta in api["paths"]:</span>
+<span class="ln">    if ruta.startswith("/listener/"):</span>
+<span class="ln">        print("  " + ruta.replace("/listener/", ""))</span>
+<span class="ln">print("Campos que apuntan a otros sistemas:")</span>
+<span class="ln">for campo in ["externalId", "order", "relatedEntity", "relatedParty",</span>
+<span class="ln">              "appointment", "place", "workOrderRelationship"]:</span>
+<span class="ln">    p = defs["WorkOrder"]["properties"][campo]</span>
+<span class="ln">    ref = p.get("$ref") or p.get("items", {}).get("$ref") or p.get("type")</span>
+<span class="ln">    lista = " (lista)" if p.get("type") == "array" else ""</span>
+<span class="ln">    print(f"  {campo:22} -&gt; {ref.split('/')[-1]}{lista}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 23 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python leer_tmf697.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 leer_tmf697.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Compara la lista de estados con los del capítulo <a href="03-ciclo-de-vida-de-la-orden.html">«El ciclo de vida de la orden»</a>: ¿cuál corresponde a «suspendida»?</span></li><li><span>Busca entre los avisos el que publicaría el FSM en cada cambio de estado.</span></li><li><span>Mira los campos del final y decide cuál guardaría el número <code>OS-77120</code> y cuál el ticket <code>PS-3108</code>.</span></li></ol><p><b>Qué observar:</b> la norma tiene once estados y uno de ellos es <code>held</code> (retenida), el que usa el FSM para la suspensión por avería masiva; <code>failed</code> y <code>cancelled</code> son estados distintos, como en el capítulo 3. El aviso <code>workOrderStateChangeEvent</code> es el «cambió de estado» que leen el CRM y el sistema de tickets. Y casi todo lo que apunta afuera es una <b>referencia</b> (<code>OrderRef</code>, <code>RelatedEntity</code>, <code>AppointmentRef</code>), no una copia: la orden de trabajo guarda el número de la orden de servicio, del ticket y de la cita, no sus datos. <code>externalId</code> es el número que le dio quien la pidió. Es la regla del capítulo escrita en un contrato.</p></div><div class="prose"><p>Queda la pregunta incómoda: <b>¿qué pasa cuando un sistema no responde?</b> Pasa todos los días, y cada caso tiene su respuesta:</p><ul><li><b>El CRM está caído.</b> Los eventos del FSM esperan en el bus. Cuando el CRM vuelve, lee lo pendiente en orden y la ficha de Carmen se pone al día. Ningún técnico se entera.</li><li><b>El FSM está caído.</b> El pedido de visita del OSS queda en el bus como un mensaje que nadie leyó, y se procesa al volver; el curso de Arquitectura lo muestra en la práctica del capítulo 13. Lo que no puede esperar es la app del técnico: por eso trabaja sin conexión, con todo lo del día guardado en el teléfono (el capítulo <a href="18-app-sin-conexion-y-pruebas.html">«La app sin conexión»</a> lo programa).</li><li><b>El ERP está caído.</b> Los consumos se acumulan y se mandan al volver. Durante ese rato, el stock contable va atrasado respecto del de la camioneta, y no pasa nada grave mientras nadie cierre el mes.</li><li><b>El gestor de OLT no contesta cuando Jorge activa la ONT.</b> Aquí sí hay alguien esperando. La app muestra el error, el FSM reintenta y, si no se resuelve en unos minutos, la orden queda completada en lo físico y la activación pasa a la bandeja de excepciones del OSS, con un dueño que no es Jorge.</li></ul><p>Dos mecanismos hacen que nada se pierda ni se duplique en esos reintentos. El primero es la <b>bandeja de salida</b> (<i>outbox</i>, en inglés <i>transactional outbox</i>): el FSM guarda el cambio de estado y el aviso por enviar en la misma transacción de su base de datos, y un proceso aparte los publica, de modo que un aviso puede salir dos veces pero nunca cero. El segundo es la <b>idempotencia</b> (<i>idempotency</i>): cada aviso y cada pedido llevan un identificador fijo, y quien los recibe reconoce el repetido. Si el gestor de órdenes manda dos veces el mismo pedido de visita porque no recibió la respuesta, el FSM crea una sola orden. El curso de Arquitectura explica el porqué en su <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/10-orquestacion-y-sagas.html" target="_blank" rel="noopener">capítulo 10</a>; el capítulo siguiente, <a href="17-construir-el-nucleo.html">«Construir el núcleo»</a>, los programa dentro del FSM.</p></div><figure class="fig fig-esquema" id="16-diagrama-5"><div class="lienzo"><svg viewBox="0 0 960 560" style="min-width:760px" role="img" aria-label="Los identificadores que unen la visita con el resto. En el centro, la orden de trabajo OT-30165, la luz roja de Carmen, numerada por el FSM. Alrededor, cada identificador con su sistema dueño: el cliente 48214 y el caso, del CRM; el ticket de la luz roja, del sistema de tickets; el servicio SRV-48214-01 y la dirección DIR-ACA-14-214, del OSS; y la serie EJMP0002D214, del fabricante y el inventario. Abajo, qué pasa con los mensajes cuando un sistema no responde: si el CRM o el ERP están caídos, los eventos esperan en el bus; si el FSM está caído, la app del técnico sigue sin conexión y el pedido de visita espera en el bus; si el gestor de OLT no responde, la activación va a la bandeja de excepciones del OSS.">
+  <defs>
+    <marker id="g165-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  
+  <rect x="370" y="140" width="220" height="74" rx="12" class="c-apl" style="stroke-width:2"/>
+  <text x="480" y="168" text-anchor="middle" class="t t-s t-m">orden de trabajo (FSM) · luz roja</text>
+  <text x="480" y="196" text-anchor="middle" class="t t-b t-mono" style="font-size:16px">OT-30165</text>
+
+  
+  <rect x="30" y="30" width="230" height="64" rx="10" class="d-sis"/>
+  <text x="46" y="54" class="t t-s k-sis t-b">CRM · cliente</text><text x="46" y="78" class="t t-mono">48214</text>
+  <rect x="30" y="130" width="230" height="64" rx="10" class="d-oper"/>
+  <text x="46" y="154" class="t t-s k-oper t-b">Tickets · el problema</text><text x="46" y="178" class="t t-mono">ticket de la luz roja</text>
+  <rect x="30" y="230" width="230" height="64" rx="10" class="d-oper"/>
+  <text x="46" y="254" class="t t-s k-oper t-b">OSS · servicio</text><text x="46" y="278" class="t t-mono">SRV-48214-01</text>
+
+  <rect x="700" y="30" width="230" height="64" rx="10" class="d-oper"/>
+  <text x="716" y="54" class="t t-s k-oper t-b">OSS (GIS) · dirección</text><text x="716" y="78" class="t t-mono">DIR-ACA-14-214</text>
+  <rect x="700" y="130" width="230" height="64" rx="10" class="d-sis"/>
+  <text x="716" y="154" class="t t-s k-sis t-b">CRM · caso</text><text x="716" y="178" class="t t-mono">el caso de Lucía</text>
+  <rect x="700" y="230" width="230" height="64" rx="10" class="d-casa"/>
+  <text x="716" y="254" class="t t-s k-casa t-b">Fabricante · serie</text><text x="716" y="278" class="t t-mono">EJMP0002D214</text>
+
+  <line x1="260" y1="62" x2="370" y2="150" class="ln" marker-end="url(#g165-fl)"/>
+  <line x1="260" y1="162" x2="368" y2="170" class="ln" marker-end="url(#g165-fl)"/>
+  <line x1="260" y1="262" x2="370" y2="200" class="ln" marker-end="url(#g165-fl)"/>
+  <line x1="700" y1="62" x2="590" y2="150" class="ln" marker-end="url(#g165-fl)"/>
+  <line x1="700" y1="162" x2="592" y2="170" class="ln" marker-end="url(#g165-fl)"/>
+  <line x1="700" y1="262" x2="590" y2="200" class="ln" marker-end="url(#g165-fl)"/>
+  <text x="480" y="244" text-anchor="middle" class="t t-s t-m">cada número lo pone su dueño;</text>
+  <text x="480" y="262" text-anchor="middle" class="t t-s t-m">la orden guarda la referencia, no una copia</text>
+
+  
+  <line x1="30" y1="326" x2="930" y2="326" class="ln ln-d"/>
+  <text x="30" y="352" class="t t-xs t-b t-m">CUANDO UN SISTEMA NO RESPONDE</text>
+  <g>
+    <rect x="30" y="368" width="210" height="150" rx="10" class="caja"/>
+    <text x="46" y="394" class="t t-b">CRM caído</text>
+    <text x="46" y="420" class="t t-s">Los eventos del FSM</text>
+    <text x="46" y="438" class="t t-s">esperan en el bus.</text>
+    <text x="46" y="464" class="t t-s">Al volver, la ficha se</text>
+    <text x="46" y="482" class="t t-s">pone al día en orden.</text>
+    <rect x="256" y="368" width="210" height="150" rx="10" class="caja"/>
+    <text x="272" y="394" class="t t-b">FSM caído</text>
+    <text x="272" y="420" class="t t-s">El pedido del OSS espera</text>
+    <text x="272" y="438" class="t t-s">en el bus. La app sigue</text>
+    <text x="272" y="456" class="t t-s">sin conexión: el técnico</text>
+    <text x="272" y="474" class="t t-s">no se entera.</text>
+    <rect x="482" y="368" width="210" height="150" rx="10" class="caja"/>
+    <text x="498" y="394" class="t t-b">ERP caído</text>
+    <text x="498" y="420" class="t t-s">Los consumos se acumulan</text>
+    <text x="498" y="438" class="t t-s">y salen al volver. El stock</text>
+    <text x="498" y="456" class="t t-s">contable va atrasado un</text>
+    <text x="498" y="474" class="t t-s">rato.</text>
+    <rect x="708" y="368" width="222" height="150" rx="10" class="caja" style="stroke:var(--warm)"/>
+    <text x="724" y="394" class="t t-b k-warm">Gestor de OLT no responde</text>
+    <text x="724" y="420" class="t t-s">Alguien espera: Jorge.</text>
+    <text x="724" y="438" class="t t-s">La app avisa, el FSM</text>
+    <text x="724" y="456" class="t t-s">reintenta y, si no sale,</text>
+    <text x="724" y="474" class="t t-s">la activación va a la</text>
+    <text x="724" y="492" class="t t-s">bandeja del OSS.</text>
+  </g>
+  <text x="480" y="546" text-anchor="middle" class="t t-s t-m">Bandeja de salida: ningún aviso se pierde. Idempotencia: ninguno se duplica.</text>
+</svg></div><figcaption><b>Los identificadores que unen la visita con el resto.</b> En el centro, la orden de trabajo <code>OT-30165</code>, la luz roja de Carmen. A su alrededor, cada identificador con el color de su sistema dueño: el cliente <code>48214</code> y el caso (CRM), el ticket (sistema de tickets), el servicio <code>SRV-48214-01</code> y la dirección <code>DIR-ACA-14-214</code> (OSS) y la serie <code>EJMP0002D214</code> (fabricante e inventario). Abajo, un recuadro por cada sistema que no responde y lo que pasa con sus mensajes: los del CRM y el ERP esperan en el bus; si el FSM está caído, la app del técnico sigue sin conexión; y la activación que no responde va a la bandeja de excepciones.</figcaption></figure><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región tenía un FSM moderno y un CRM moderno, pero conectados por un proceso que cada noche copiaba las órdenes del día. Durante el día, los agentes no veían el estado de las visitas y, cuando un cliente preguntaba por su técnico, llamaban al despacho, que llamaba al técnico. Las llamadas de «¿dónde está el técnico?» eran una de las primeras causas de contacto. El arreglo tuvo dos partes: el FSM empezó a publicar cada cambio de estado como evento, y el aviso «va en camino» se armó en el CRM a partir de esos eventos, con una regla de corrección cuando la llegada se movía más de veinte minutos. Las llamadas por ese motivo bajaron a una fracción, y el despacho recuperó horas que gastaba de telefonista. La lección: el dato ya existía; lo que faltaba era que viajara a tiempo al sistema que habla con el cliente.</p></div><div class="ml"><b>En la práctica</b><p>Si atiendes clientes y uno pregunta por su técnico, la respuesta debería estar en la ficha, no en una llamada al despacho: si no lo está, el problema es de integración y vale la pena reportarlo. Si despachas, antes de mandar a alguien a una reparación mira si el servicio cuelga de una avería abierta. Si trabajas en finanzas y los consumos del FSM no cuadran con el stock contable, pregunta primero si alguna integración estuvo caída y cuándo se puso al día. Y si diseñas una integración nueva, haz las tres preguntas del capítulo: quién es el dueño del dato, si quien lo pide necesita la respuesta ya, y qué pasa con el mensaje si el otro lado no contesta.</p></div><div class="prose"><p>Lo que te llevas: <b>el FSM no guarda copias de lo que no es suyo: recibe la orden con un identificador común, publica cada cambio de estado y deja que cada sistema actúe.</b> El CRM habla con el cliente, el OSS activa la red, el NMS y los tickets avisan de las averías y el ERP pone el precio; el FSM es el dueño de la visita y de lo que se aprendió en ella.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el FSM no le manda el mensaje «va en camino» directamente al cliente?</summary><p>Porque el canal, la plantilla y el consentimiento del cliente son del CRM, que además guarda en la historia qué se le dijo. El FSM calcula la ETA, que solo él puede calcular, y publica el evento; el CRM decide cómo y si avisar.</p></details><details><summary>¿Qué tres datos del cierre de una instalación necesita el OSS para seguir con la orden de servicio?</summary><p>La serie de la ONT instalada, la potencia medida en la roseta y el puerto de la caja que quedó ocupado.</p></details><details><summary>Durante la caída de la tarjeta 5, entra una reparación nueva de una casa del puerto <code>0/5/3</code>. ¿Qué hace el FSM?</summary><p>No la agenda: la vincula al ticket padre <code>PS-3108</code> y la deja suspendida hasta que la avería se resuelva, porque mandar una visita no arreglaría nada.</p></details><details><summary>¿Por qué una reparación cancelada como «resuelta por avería masiva» no debe contar como reincidencia?</summary><p>Porque la falla no fue de la casa ni del técnico, sino de la red; contarla ensuciaría el indicador y castigaría a quien no tuvo nada que ver.</p></details><details><summary>El CRM estuvo caído una hora. ¿Se perdieron los cambios de estado de las órdenes de esa hora?</summary><p>No. Los eventos esperaron en el bus y el CRM los leyó al volver, en orden.</p></details><details><summary>¿Por qué la liquidación de un contratista puede viajar en un lote mensual y el consumo de materiales no?</summary><p>Porque la liquidación se cierra una vez por mes, después de la revisión de calidad, mientras que el stock de la camioneta y el de la bodega tienen que coincidir durante el día.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un <i>webhook</i> y en qué se diferencia de suscribirse a un tema en un bus de eventos?<small>Pista: busca «webhook vs message broker».</small></li><li>¿Cómo se calcula la posición de un teléfono cuando no hay señal de GPS, por ejemplo dentro de un edificio?<small>Pista: busca «A-GPS» y «posicionamiento por Wi-Fi».</small></li><li>¿Qué reglas pone WhatsApp Business a los mensajes que una empresa envía sin que el cliente haya escrito antes?<small>Pista: busca «WhatsApp Business plantillas de mensaje fuera de la ventana de 24 horas».</small></li><li>¿Qué es la consistencia eventual y qué problemas trae mostrarle al cliente un estado que todavía no llegó a todos los sistemas?<small>Pista: busca «eventual consistency».</small></li><li>¿Qué diferencia hay entre una orden de trabajo y una cita en los modelos del TM Forum, y por qué son dos APIs distintas?<small>Pista: compara TMF646 y TMF697.</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">Fuerza de campo, capítulo 9 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/07-vigilar-atender-y-reparar.html" target="_blank" rel="noopener">Vigilar, atender y reparar, capítulo 7 de Arquitectura de los sistemas de un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/09-apis-eventos-y-buses.html" target="_blank" rel="noopener">APIs, eventos y buses, capítulo 9 de Arquitectura de los sistemas de un telco <small>lectura</small></a><a class="vid" href="https://github.com/tmforum-apis/TMF697_Work_Order" target="_blank" rel="noopener">Especificación TMF697 Work Order en GitHub (inglés) <small>norma</small></a><a class="vid" href="https://github.com/tmforum-apis/TMF646_AppointmentManagement" target="_blank" rel="noopener">Especificación TMF646 Appointment en GitHub (inglés) <small>norma</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const N=[
+    {k:'olt',t:'OLT-NORTE-1',s:'tarjeta 5'},
+    {k:'nms',t:'NMS',s:'alarmas'},
+    {k:'tic',t:'Tickets',s:'PS-3108'},
+    {k:'fsm',t:'FSM',s:'el plan del día'},
+    {k:'crm',t:'CRM',s:'avisos'},
+    {k:'app',t:'Técnicos',s:'en la calle'}
+  ];
+  const X=k=>{const i=N.findIndex(n=>n.k===k);return 58+i*105;};
+  // c: [agendadas por la avería, vinculadas al padre, clientes avisados, visitas inútiles]
+  const ON=[
+    {h:'Dom 3:12',de:'olt',a:'nms',ev:0,m:'alarma: tarjeta 5 sin respuesta\n8 puertos GPON caídos',cli:'Las Acacias duerme. Nadie lo nota todavía.',c:[0,0,0,0]},
+    {h:'Dom 3:13',de:'nms',a:'tic',ev:0,m:'alarma correlacionada\nOLT-NORTE-1 tarjeta 5 · ≈ 410 servicios\n→ ticket padre PS-3108',cli:'Nada todavía. En el NOC, Daniela ve una sola alarma en lugar de cientos de avisos.',c:[0,0,0,0]},
+    {h:'Dom 3:14',de:'tic',a:'fsm',ev:1,m:'evento: averia_masiva_abierta\nticket: PS-3108\nzona: Las Acacias · OLT-NORTE-1, tarjeta 5',cli:'Nada todavía, pero el FSM ya sabe qué casas cuelgan de la tarjeta.',c:[0,0,0,0]},
+    {h:'Dom 3:15',de:'fsm',a:'app',ev:0,m:'orden urgente: cambiar la tarjeta\nlugar: central Norte\nhabilidad: planta interna · asignada a la guardia',cli:'Nada todavía. La guardia sale hacia la central con una tarjeta de repuesto.',c:[0,0,0,0]},
+    {h:'Dom 3:31',de:'tic',a:'fsm',ev:0,m:'pide visita: reparación, casa 263\nFSM: la casa cuelga de PS-3108\n→ vinculada al padre, no se agenda',cli:'El cliente de la casa 263 recibe: «Hay una avería en su zona; estimamos resolverla esta mañana. No hace falta visita».',c:[0,1,1,0]},
+    {h:'Dom 8:50',de:'fsm',a:'crm',ev:1,m:'evento: orden_vinculada × 29 más\ncada una con su cliente y el ticket PS-3108',cli:'Hasta las 8:52 entran 30 reclamos. Los 30 clientes reciben el mismo aviso; nadie queda con una visita para el lunes.',c:[0,30,30,0]},
+    {h:'Dom 8:52',de:'olt',a:'nms',ev:0,m:'tarjeta 5 en línea\nlas ONT vuelven · alarma despejada',cli:'Las casas vuelven a navegar. La caída duró 340 minutos.',c:[0,30,30,0]},
+    {h:'Dom 8:53',de:'tic',a:'fsm',ev:1,m:'evento: averia_masiva_resuelta\nticket: PS-3108 · resuelto',cli:'Todavía nada: falta confirmar casa por casa.',c:[0,30,30,0]},
+    {h:'Dom 9:00',de:'fsm',a:'crm',ev:1,m:'el FSM pregunta al gestor de OLT por las 30 ONT:\nlas 30 están en línea\n→ 30 órdenes canceladas: CANCELADA_AVERIA_MASIVA\ntarjeta dañada → al ERP, para el reclamo al fabricante',cli:'Los 30 clientes reciben: «Su servicio volvió. Si sigue sin Internet, responda a este mensaje».',c:[0,30,30,0]},
+    {h:'Lun 7:30',de:'fsm',a:'app',ev:0,m:'plan del lunes en Las Acacias: 16 órdenes\nninguna por la avería del domingo',cli:'Ismael encuentra el tablero limpio. Ningún técnico visita una casa que ya funciona.',c:[0,30,30,0]}
+  ];
+  const OFF=[
+    ON[0],ON[1],
+    {h:'Dom 3:14',de:'tic',a:'fsm',ev:1,mal:1,m:'(no llega nada)\nel FSM no escucha las averías masivas',cli:'Nada todavía. El FSM sigue como si nada.',c:[0,0,0,0]},
+    {h:'Dom 3:31',de:'tic',a:'fsm',ev:0,mal:1,m:'pide visita: reparación, casa 263\nFSM: la agenda como una reparación más\n→ lunes 2, de 14:00 a 17:00',cli:'El cliente de la casa 263 queda con una visita para el lunes por la tarde.',c:[1,0,0,0]},
+    {h:'Dom 4:30',de:'tic',a:'fsm',ev:0,m:'Rodrigo pide a mano la orden urgente\nlugar: central Norte · cambiar la tarjeta',cli:'Nada todavía. La guardia sale una hora más tarde.',c:[0,0,0,0]},
+    {h:'Dom 8:50',de:'fsm',a:'crm',ev:1,mal:1,m:'evento: cita_confirmada × 29 más\nreparaciones para el lunes en Las Acacias',cli:'Hasta las 8:52 entran 30 reclamos. Los 30 clientes reciben la confirmación de una visita para el lunes.',c:[30,0,0,0]},
+    ON[6],
+    {h:'Dom 8:53',de:'tic',a:'fsm',ev:1,mal:1,m:'(no llega nada)\nlas 30 órdenes siguen agendadas',cli:'El servicio volvió, pero el FSM no lo sabe.',c:[30,0,0,0]},
+    {h:'Lun 7:45',de:'fsm',a:'crm',ev:1,m:'Ismael ve el patrón y revisa a mano:\n8 órdenes canceladas: CANCELADA_AVERIA_MASIVA\nno alcanza a revisar las otras 22',cli:'Ocho clientes reciben la cancelación. Los otros 22 esperan al técnico.',c:[30,0,0,0]},
+    {h:'Lun 17:00',de:'app',a:'fsm',ev:0,mal:1,m:'22 visitas cerradas con causa RED-AVERIA-MASIVA\nel técnico llega y la casa ya navega',cli:'Veintidós clientes ven a un técnico que no tiene nada que hacer. Son los números de los datos del curso: así fue ese domingo en Fibra Ejemplo.',c:[30,0,0,22]}
+  ];
+  let paso=0, integ=true;
+  function pinta(){
+    const L=integ?ON:OFF, s=L[paso];
+    let h='';
+    N.forEach(n=>{
+      const x=X(n.k), act=(n.k===s.de||n.k===s.a);
+      h+='<rect x="'+(x-48)+'" y="20" width="96" height="52" rx="9" class="nodo'+(act?(s.mal?' mal':' on'):'')+'"/>'+
+         '<text x="'+x+'" y="42" text-anchor="middle" class="nt">'+n.t+'</text><text x="'+x+'" y="60" text-anchor="middle" class="ns">'+n.s+'</text>';
+    });
+    const x1=X(s.de), x2=X(s.a), y=112, cl='msg'+(s.ev?' ev':'')+(s.mal?' mal':'');
+    if(x1===x2){
+      h+='<path d="M'+(x1-14)+' 74 q14 50 28 0" class="'+cl+'"/><path d="M'+(x1+14)+' 74 l-6 9 l11 -2z" class="punta'+(s.mal?' mal':'')+'"/>';
+    } else {
+      const dir=x2>x1?1:-1, xa=x1, xb=x2-dir*8;
+      h+='<path d="M'+xa+' 74 V'+y+' H'+xb+'" class="'+cl+'"/>'+
+         '<path d="M'+x2+' '+y+' l'+(-dir*10)+' -6 v12z" class="punta'+(s.mal?' mal':'')+'"/>'+
+         '<path d="M'+x2+' '+y+' V78" class="'+cl+'" style="stroke-dasharray:2 3;stroke-width:1.4"/>';
+    }
+    h+='<text x="8" y="152" class="ns">Paso '+(paso+1)+' de '+L.length+' · '+(s.ev?'aviso por el bus (línea discontinua)':'pedido o mensaje directo (línea continua)')+'</text>';
+    $('#f16a-svg').innerHTML=h;
+    $('#f16a-reloj').textContent=s.h;
+    const nom=k=>N.find(n=>n.k===k).t;
+    $('#f16a-quien').textContent=s.h+' · '+nom(s.de)+(s.de===s.a?'':' → '+nom(s.a));
+    $('#f16a-msg').textContent=s.m;
+    $('#f16a-cli').textContent=s.cli;
+    ['#f16a-c1','#f16a-c2','#f16a-c3','#f16a-c4'].forEach((id,i)=>{const el=$(id);el.textContent=s.c[i];el.classList.toggle('mal',(i===3||i===0)&&s.c[i]>0);});
+    let r;
+    if(paso<L.length-1) r='<span>'+(s.mal?'<span class="warn">Aquí falla algo:</span> ':'')+'Avanza para ver el siguiente mensaje.</span>';
+    else if(integ) r='<span class="ok">Con la integración: 30 reclamos vinculados al padre, 30 órdenes canceladas el mismo domingo y ninguna visita inútil.</span><span>Las órdenes canceladas con CANCELADA_AVERIA_MASIVA no cuentan como visita ni como reincidencia. Apaga la integración y repite.</span>';
+    else r='<span class="warn">Sin la integración: 30 reparaciones agendadas, 8 canceladas a mano y 22 visitas a casas que ya funcionaban.</span><span>El CRM y los tickets sí sabían de la avería; el que no se enteró fue el FSM, que es el que manda a la gente a la calle.</span>';
+    $('#f16a-out').innerHTML=r;
+    $('#f16a-ant').disabled=paso===0;
+    $('#f16a-sig').disabled=paso===L.length-1;
+  }
+  $('#f16a-sig').addEventListener('click',()=>{paso++;pinta();});
+  $('#f16a-ant').addEventListener('click',()=>{paso--;pinta();});
+  $('#f16a-rei').addEventListener('click',()=>{paso=0;pinta();});
+  $('#f16a-int').addEventListener('click',e=>{integ=!integ;paso=0;e.currentTarget.setAttribute('aria-pressed',integ);e.currentTarget.textContent='Integración NMS → FSM: '+(integ?'prendida':'apagada');pinta();});
+  pinta();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  let regla=2, semilla=7;
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  const VENT=[8,11,14];
+  function simular(){
+    const at=+$('#f16b-a').value, mg=+$('#f16b-m').value, R=rng(semilla);
+    const vis=[];
+    for(let i=0;i<28;i++){
+      const w=VENT[Math.floor(i*3/28)]*60, plan=w+20+R()*130;
+      const atraso=-at*Math.log(1-R()*0.98)*(R()<0.25?0.2:1);
+      const viaje=15+R()*15, imprevisto=R()<0.3?10+R()*35:0;
+      const llegada=plan+atraso+imprevisto, salida=llegada-viaje-imprevisto, eta=salida+viaje;
+      const v={w,llegada,salida,eta,imprevisto,aviso:null,corr:null,llama:null,msgs:0,u:[R(),R(),R()]};
+      if(regla>=1){v.aviso=salida;v.msgs=1;}
+      if(regla===2&&imprevisto>mg){v.corr=salida+imprevisto*0.5;v.msgs=2;}
+      // ¿llama el cliente?
+      const sinNoticias=(regla===0?llegada:salida)-w;
+      if(regla===0){
+        if(llegada>w+180){v.llama=w+180+5;}
+        else if(sinNoticias>90&&v.u[0]<0.6){v.llama=w+90+v.u[1]*30;}
+      } else {
+        if(sinNoticias>120&&v.u[0]<0.45){v.llama=w+120+v.u[1]*20;}
+        else if(llegada>eta+15&&!v.corr&&v.u[1]<0.6){v.llama=eta+15;}
+        else if(llegada>w+180&&!v.corr){v.llama=w+180+5;}
+      }
+      if(v.llama!==null&&v.llama>llegada)v.llama=null;
+      vis.push(v);
+    }
+    return {vis,mg,at};
+  }
+  function pinta(){
+    $('#f16b-av').textContent=$('#f16b-a').value+' min';
+    $('#f16b-mv').textContent=$('#f16b-m').value+' min';
+    document.querySelectorAll('[id="16-lab-2"] [data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===regla));
+    $('#f16b-m').disabled=regla!==2;
+    const {vis}=simular();
+    const t0=7.5*60, t1=18.5*60, X=t=>40+(Math.min(Math.max(t,t0),t1)-t0)/(t1-t0)*590;
+    let h='';
+    for(let hh=8;hh<=18;hh++){h+='<line x1="'+X(hh*60)+'" y1="12" x2="'+X(hh*60)+'" y2="300" class="eje"/><text x="'+X(hh*60)+'" y="318" text-anchor="middle" class="tx">'+hh+':00</text>';}
+    let llamadas=0,msgs=0,tarde=0,anticip=0,nAnt=0;
+    vis.forEach((v,i)=>{
+      const y=18+i*10;
+      h+='<rect x="'+X(v.w)+'" y="'+(y-3)+'" width="'+(X(v.w+180)-X(v.w))+'" height="7" rx="2" class="ven"/>';
+      const fuera=v.llegada>v.w+180;if(fuera)tarde++;
+      if(v.aviso!==null){h+='<line x1="'+X(v.aviso)+'" y1="'+y+'" x2="'+X(v.llegada)+'" y2="'+y+'" class="esp"/><circle cx="'+X(v.aviso)+'" cy="'+(y+0.5)+'" r="3.2" class="aviso"/>';anticip+=v.llegada-v.aviso;nAnt++;}
+      if(v.corr!==null)h+='<path d="M'+X(v.corr)+' '+(y-4)+' l4 4 -4 4 -4 -4z" class="corr"/>';
+      h+='<line x1="'+X(v.llegada)+'" y1="'+(y-4)+'" x2="'+X(v.llegada)+'" y2="'+(y+5)+'" class="lleg'+(fuera?' tarde':'')+'"/>';
+      if(v.llama!==null){h+='<circle cx="'+X(v.llama)+'" cy="'+(y+0.5)+'" r="3.6" class="llama"/>';llamadas++;}
+      msgs+=v.msgs;
+    });
+    h+='<text x="4" y="22" class="tx">8-11</text><text x="4" y="122" class="tx">11-14</text><text x="4" y="212" class="tx">14-17</text>';
+    $('#f16b-svg').innerHTML=h;
+    const nombres=['Sin aviso','Solo al salir','Al salir y corrección'];
+    $('#f16b-out').innerHTML=
+      '<span class="'+(llamadas>6?'warn':'big')+'">'+llamadas+' llamadas de «¿dónde está el técnico?» en 28 visitas ('+nombres[regla]+')</span>'+
+      '<span>Mensajes enviados: '+msgs+(regla===2?' (de ellos, '+(msgs-28)+' correcciones)':'')+'. Visitas que llegaron fuera de la ventana: '+tarde+'.</span>'+
+      (nAnt?'<span>El aviso llega, en promedio, '+Math.round(anticip/nAnt)+' minutos antes que el técnico.</span>':'<span>Sin aviso, el cliente solo sabe que tiene una ventana de tres horas.</span>')+
+      '<span>'+(regla===0?'Cada llamada es un agente de Contacto Uno ocupado unos minutos en algo que el FSM ya sabía.':regla===1?'Los imprevistos después de salir se ven como llamadas: el cliente tenía una hora y no se cumplió.':'Con un margen chico hay más correcciones y menos llamadas; con uno grande, al revés. Prueba 5 y 60 minutos.')+'</span>';
+  }
+  document.querySelectorAll('[id="16-lab-2"] [data-r]').forEach(b=>b.addEventListener('click',()=>{regla=+b.dataset.r;pinta();}));
+  ['#f16b-a','#f16b-m'].forEach(s=>$(s).addEventListener('input',pinta));
+  $('#f16b-otro').addEventListener('click',()=>{semilla=Math.floor(Math.random()*1e6);pinta();});
+  pinta();
+})();
+</script>
+</body>
+</html>

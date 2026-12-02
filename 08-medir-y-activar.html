@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medir y activar desde campo · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="medir-y-activar">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 18</span><h1>Medir y activar desde campo: potencia, velocidad y la ONT en línea</h1><p class="lede">«Quedó funcionando» no es un cierre: es una opinión. Este capítulo muestra los números con que el técnico prueba que la instalación quedó bien (la luz que llega, la velocidad que sale) y cómo, desde la misma app, pone la ONT en línea hablando con el gestor de OLT y el ACS sin llamar a nadie.</p></header>
+<section><div class="prose"><p>Jorge terminó de instalar la roseta en la casa 14 de la calle Los Sauces. La acometida está tendida, el conector limpio, la ONT de Elena todavía en su caja. Antes de enchufarla, saca de la mochila un aparato del tamaño de un control remoto, lo conecta a la roseta y mira la pantalla: −21,3 dBm. En la app toca «Medir potencia», escribe el número (o el medidor lo manda solo por Bluetooth) y la app le muestra un círculo verde: pasa.</p><p>Después escanea la etiqueta de la ONT, la conecta y toca «Activar». En la central nadie aprieta nada: en un minuto y medio la luz PON queda fija, la app dice «ONT en línea, Wi-Fi configurado», Jorge conecta su computadora por cable y mide 236 Mbps para un plan de 200. Tres números (potencia, serial y velocidad) que quedan guardados con la orden. Son la prueba de que el trabajo quedó bien y la línea de base de cualquier visita futura.</p><p>Este capítulo recorre esos números y esa activación: qué se mide, dónde, con qué umbral, cómo se lee el serial sin teclearlo, qué mensajes viajan cuando el técnico toca «Activar» y qué hace cuando algo falla con el cliente mirando.</p></div></section>
+<section><h2>La potencia óptica en una línea, y el umbral que fija el operador</h2><div class="prose"><p>La potencia óptica es cuánta luz llega por la fibra hasta la casa. Se mide en <b>dBm</b> (decibeles referidos a un milivatio), una escala en la que los números negativos son normales: 0 dBm es un milivatio, −10 dBm es la décima parte, −20 dBm la centésima. Cuanto más negativo, menos luz. Cómo se calcula lo que se pierde en el camino, por qué la fibra, los splitters y los conectores restan lo que restan, y cómo lee la ONT su propia potencia, está a fondo en los cursos <a href="https://aaramirez.github.io/gpon/06-presupuesto-optico.html" target="_blank" rel="noopener">GPON</a> y <a href="https://aaramirez.github.io/ont/10-diagnostico-optico.html" target="_blank" rel="noopener">ONT</a>. Aquí se usa el resultado.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el agua que llega a una casa por una cañería larga. La planta potabilizadora la manda con buena presión, y cada tramo, cada codo y cada llave le quitan un poco. El fontanero no necesita saber hidráulica para aceptar la instalación: abre la canilla con un manómetro y mira si la presión está por encima de la marca que fija la empresa de agua. Si está justa, aunque salga agua, sabe que el primer codo que se tape va a dejar a la familia sin ducha.</p></div><div class="prose"><p>La ONT de Fibra Ejemplo es de <b>clase B+</b>, y la norma UIT-T G.984.2 fija su rango de trabajo: funciona con cualquier potencia de bajada entre <b>−8 y −27 dBm</b>. Por encima de −8 la luz la encandila; por debajo de −27 empieza a perder datos. Pero que funcione no alcanza para aceptar una instalación. Una casa que recibe −26,5 dBm navega hoy y se cae mañana, cuando un conector se ensucie un poco o una acometida se doble en una tormenta.</p><p>Por eso cada operador fija su <b>umbral de aceptación</b> (<i>acceptance threshold</i>), un valor más exigente que el borde de la norma, que deja margen para el envejecimiento de la planta. El de Fibra Ejemplo es este, y todo el curso lo usa:</p><blockquote><p><b>Umbral de aceptación de Fibra Ejemplo: −24 dBm o más, medidos en la roseta.</b> Además, la medición no puede quedar más de 2 dB por debajo del valor que calculó el diseño para esa casa.</p></blockquote><p>Son 3 dB de margen sobre el borde de −27, la mitad de la luz. La segunda regla, la del diseño, atrapa otra cosa: una casa de Las Acacias debería recibir entre −21,2 dBm (la más cercana, a 3,2 km de la central) y −21,6 dBm (la más lejana, a 4,6 km). Si una casa que debería recibir −21,6 mide −23,9, pasa la primera regla pero no la segunda: faltan 2,3 dB que alguien dejó en un conector sucio, en un empalme mal hecho o en una acometida doblada. Mejor encontrarlos hoy, con el técnico en la casa, que dentro de tres meses en una reparación.</p></div><figure class="fig fig-esquema" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:760px" role="img" aria-label="Escalera de pérdidas de la casa más lejana de Las Acacias. Empieza en más 3 dBm a la salida de la OLT-NORTE-1. La fibra de 4,6 kilómetros resta 1,15 dB; los dos splitters 1:8 en cascada, 21,0 dB; los cuatro conectores, 1,6 dB; los ocho empalmes, 0,8 dB. Llegan menos 21,6 dBm a la roseta. Líneas horizontales: el umbral de aceptación de Fibra Ejemplo en menos 24 dBm y el borde de la ONT clase B+ en menos 27 dBm. Entre menos 21,6 y menos 24 quedan 2,4 dB de holgura; entre menos 24 y menos 27, 3 dB de margen que protege el operador.">
+  
+  <g class="t t-s t-m">
+    <text x="62" y="49" text-anchor="end">+3</text>
+    <text x="62" y="82" text-anchor="end">0</text>
+    <text x="62" y="192" text-anchor="end">−10</text>
+    <text x="62" y="302" text-anchor="end">−20</text>
+    <text x="62" y="412" text-anchor="end">−30</text>
+  </g>
+  <line x1="70" y1="40" x2="70" y2="420" class="ln"/>
+  <line x1="70" y1="78" x2="880" y2="78" class="ln" style="stroke-dasharray:2 4"/>
+  <line x1="70" y1="188" x2="880" y2="188" class="ln" style="stroke-dasharray:2 4"/>
+  <line x1="70" y1="298" x2="880" y2="298" class="ln" style="stroke-dasharray:2 4"/>
+  <text x="20" y="34" class="t t-xs t-b t-m">DBM</text>
+
+  
+  
+  <rect x="90" y="45" width="110" height="12.65" class="c-fis"/>
+  <rect x="210" y="57.65" width="250" height="231" class="c-red"/>
+  <rect x="470" y="288.65" width="110" height="17.6" class="c-tra"/>
+  <rect x="590" y="306.25" width="110" height="8.8" class="c-enl"/>
+  <path d="M90 45H200V57.65H460V288.65H580V306.25H700V315.05H760" class="ln" style="stroke-width:2.4;stroke:var(--ink);fill:none"/>
+  <circle cx="760" cy="315.6" r="6" style="fill:var(--ink)"/>
+
+  <g class="t t-s">
+    <text x="145" y="38" text-anchor="middle" class="t-b">fibra 4,6 km</text>
+    <text x="145" y="74" text-anchor="middle">−1,15 dB</text>
+    <text x="335" y="160" text-anchor="middle" class="t-b">splitters 1:8 × 1:8</text>
+    <text x="335" y="178" text-anchor="middle">−21,0 dB</text>
+    <text x="525" y="280" text-anchor="middle" class="t-b">4 conectores</text>
+    <text x="525" y="324" text-anchor="middle">−1,6 dB</text>
+    <text x="645" y="298" text-anchor="middle" class="t-b">8 empalmes</text>
+    <text x="645" y="332" text-anchor="middle">−0,8 dB</text>
+    <text x="90" y="18" class="t-m">OLT-NORTE-1: +3 dBm</text>
+  </g>
+  <text x="772" y="312" class="t t-b">roseta: −21,6 dBm</text>
+
+  
+  <line x1="70" y1="342" x2="900" y2="342" class="ln s-enl" style="stroke-width:2;stroke-dasharray:7 4"/>
+  <text x="900" y="358" text-anchor="end" class="t t-s t-b k-enl">umbral de aceptación de Fibra Ejemplo: −24 dBm</text>
+  <line x1="70" y1="375" x2="900" y2="375" class="ln s-apl" style="stroke-width:2"/>
+  <text x="900" y="391" text-anchor="end" class="t t-s t-b k-apl">borde de la ONT clase B+: −27 dBm</text>
+
+  <path d="M800 318v22" class="ln" style="stroke-width:1.4"/>
+  <text x="808" y="334" class="t t-s">2,4 dB de holgura</text>
+  <path d="M90 345v28" class="ln" style="stroke-width:1.4"/>
+  <text x="98" y="364" class="t t-s">3 dB de margen del operador (la mitad de la luz)</text>
+  <text x="480" y="450" text-anchor="middle" class="t t-s t-m">Pérdida total de bajada: 24,55 dB. La casa más cercana (3,2 km) pierde 0,35 dB menos y recibe unos −21,2 dBm.</text>
+</svg></div><figcaption><b>Dónde se pierde la luz de la casa más lejana de Las Acacias.</b> Una escalera que baja de izquierda a derecha, en dBm. Empieza en +3 dBm a la salida de la <code>OLT-NORTE-1</code>. El primer escalón es la fibra (4,6 km a 0,25 dB/km: 1,15 dB); el segundo y más grande, los dos splitters 1:8 en cascada (21,0 dB); el tercero, los cuatro conectores (1,6 dB); el cuarto, los ocho empalmes (0,8 dB). Llega a −21,6 dBm en la roseta. Dos líneas horizontales cruzan la figura: el umbral de aceptación de Fibra Ejemplo en −24 dBm y el borde de la ONT clase B+ en −27 dBm. Entre −21,6 y −24 quedan 2,4 dB de holgura para la suciedad y los años; entre −24 y −27, el margen que protege el operador.</figcaption></figure><div class="prose"><p>Mueve las piezas de una casa y decide tú si la aceptarías.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Pasa o no pasa?</h3></div><p class="hint">Elige una casa de Las Acacias o mueve la distancia de fibra, la cantidad de conectores sucios y de empalmes extra, y si la acometida tiene una curva cerrada. Mira la potencia que llega a la roseta, compárala con el umbral de −24 dBm y con el valor de diseño, y decide si la instalación se acepta. Busca la combinación que pasa la primera regla y falla la segunda.</p><style>
+[id="08-lab-1"] svg{width:100%;height:auto;min-width:520px;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="08-lab-1"] .f8a-tx{fill:var(--muted);font-size:12px}
+[id="08-lab-1"] .f8a-tb{fill:var(--ink);font:700 12px var(--f-mono)}
+[id="08-lab-1"] .f8a-eje{stroke:var(--line);stroke-width:1}
+[id="08-lab-1"] .f8a-seg{stroke:var(--card);stroke-width:1}
+[id="08-lab-1"] .f8a-fib{fill:var(--c-fis)}
+[id="08-lab-1"] .f8a-spl{fill:var(--c-red)}
+[id="08-lab-1"] .f8a-con{fill:var(--c-tra)}
+[id="08-lab-1"] .f8a-emp{fill:var(--c-enl)}
+[id="08-lab-1"] .f8a-suc{fill:var(--warm)}
+[id="08-lab-1"] .f8a-cur{fill:var(--c-apl)}
+[id="08-lab-1"] .f8a-um{stroke:var(--good);stroke-width:2;stroke-dasharray:6 4}
+[id="08-lab-1"] .f8a-bp{stroke:var(--warm);stroke-width:2}
+[id="08-lab-1"] .f8a-dis{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 3}
+[id="08-lab-1"] .f8a-pt{fill:var(--ink)}
+[id="08-lab-1"] .f8a-ok{fill:var(--good);font:700 12px var(--f-display)}
+[id="08-lab-1"] .f8a-no{fill:var(--warm);font:700 12px var(--f-display)}
+</style>
+<div class="btns" role="group" aria-label="Casa de ejemplo" style="margin-bottom:10px">
+  <button type="button" data-casa="3.2" aria-pressed="false">Casa más cercana (3,2 km)</button>
+  <button type="button" data-casa="4.1" aria-pressed="false">Casa 214, Carmen (4,1 km)</button>
+  <button type="button" data-casa="4.6" aria-pressed="true">Casa más lejana (4,6 km)</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Fibra hasta la casa <output id="f8a-dv">4,6 km</output><input type="range" id="f8a-d" min="3.2" max="4.6" step="0.1" value="4.6" aria-label="Distancia de fibra en kilómetros"></label>
+  <label class="ctl">Conectores sucios (de 4) <output id="f8a-sv">0</output><input type="range" id="f8a-s" min="0" max="4" step="1" value="0" aria-label="Conectores sucios"></label>
+  <label class="ctl">Empalmes extra (reparaciones) <output id="f8a-ev">0</output><input type="range" id="f8a-e" min="0" max="8" step="1" value="0" aria-label="Empalmes extra"></label>
+  <label class="ctl">Curva cerrada en la acometida <output id="f8a-cv">no</output><input type="range" id="f8a-c" min="0" max="1" step="1" value="0" aria-label="Curva cerrada en la acometida, 0 no y 1 sí"></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto;margin-top:10px"><svg id="f8a-svg" viewBox="0 0 620 250" role="img" aria-label="Barra de pérdidas desde la OLT hasta la roseta, con el umbral de aceptación, el borde de la ONT clase B+ y el valor de diseño"></svg></div>
+<div class="legend" style="margin-top:6px">
+  <span><i style="background:var(--c-fis)"></i>fibra</span><span><i style="background:var(--c-red)"></i>splitters 1:8 × 1:8</span><span><i style="background:var(--c-tra)"></i>conectores</span><span><i style="background:var(--c-enl)"></i>empalmes</span><span><i style="background:var(--warm)"></i>suciedad</span><span><i style="background:var(--c-apl)"></i>curva</span>
+</div>
+<div class="btns" style="margin-top:10px" role="group" aria-label="Tu decisión">
+  <button type="button" id="f8a-acep">Acepto la instalación</button>
+  <button type="button" id="f8a-rech">La rechazo: hay que corregir</button>
+</div>
+<div class="readout texto" id="f8a-out" aria-live="polite" style="margin-top:10px"></div>
+<p class="hint">Valores del curso de GPON: la OLT emite +3 dBm; 0,25 dB/km a 1490 nm; splitters 1:8 de 10,5 dB; 4 conectores de 0,4 dB y 8 empalmes de 0,1 dB. Suciedad de ejemplo: 0,8 dB por conector sucio; curva cerrada: 1,5 dB. Umbral de Fibra Ejemplo: −24 dBm en la roseta y no más de 2 dB bajo el diseño.</p></div></section>
+<section><h2>Medir en la roseta y en la ONT</h2><div class="prose"><p>Hay dos lugares donde se puede leer la potencia de la casa, con dos instrumentos distintos, y conviene saber qué dice cada uno.</p><p><b>En la roseta, con un medidor de potencia.</b> El <b>medidor de potencia óptica</b> (<i>optical power meter</i>, OPM) es el aparato de mano de Jorge. Se conecta directamente a la roseta, antes de enchufar la ONT, y lee la luz de bajada en 1490 nm. Es la medición de referencia: es precisa, no depende de la ONT y dice exactamente cuánta luz entregó la planta en la pared del cliente. Es la que se compara con el umbral. Un <b>medidor PON</b> (<i>PON power meter</i>), un modelo que se intercala entre la roseta y la ONT, permite además medir sin cortar el servicio y ver la luz de subida que manda la ONT, algo útil en las reparaciones. Los detalles de cada medidor están en el <a href="https://aaramirez.github.io/gpon/11-medir-la-potencia.html" target="_blank" rel="noopener">capítulo 11 de «GPON»</a>.</p><p><b>En la ONT, leída desde la OLT.</b> Una vez en línea, la ONT mide su propia potencia de recepción y se la informa a la OLT, que la publica a su gestor. Cualquiera con acceso al gestor de OLT, al NMS o a la app de campo puede ver «la ONT de Elena recibe −21,6 dBm» sin ir a la casa. Esa lectura es comodísima, pero menos precisa que la del medidor: el sensor de la ONT es más barato y puede diferir en uno o dos dB, y la lectura incluye el latiguillo entre la roseta y la ONT.</p></div><figure class="fig fig-arquitectura" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 430" style="min-width:760px" role="img" aria-label="Dos lecturas de la misma luz. En la franja del operador, la OLT-NORTE-1 en la central Norte, el armario de la entrada del barrio y la caja NAP de la manzana, unidos por fibra. En la franja de la casa, la roseta, el latiguillo y la ONT. Punto uno: el medidor de potencia del técnico enchufado a la roseta antes de conectar la ONT lee menos 21,3 dBm; es la medición de aceptación. Punto dos: la ONT ya en línea mide su propia potencia y la informa a la OLT, que la publica al gestor de OLT y de ahí a la app: menos 21,6 dBm, con el latiguillo incluido y un sensor menos preciso. Abajo, cuándo se usa cada una."><defs><symbol id="f82-celular" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></g></symbol><symbol id="f82-medidor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="5" rx="1"/><path d="M12 21v2"/></g></symbol><symbol id="f82-olt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M6 9h12M6 12h12M6 15h12"/></g></symbol><symbol id="f82-ont" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="1.6"/><path d="M8 12h.01M11 12h.01M14 12h.01"/><path d="M12 18v3.5"/><circle cx="12" cy="4.5" r="1.6"/></g></symbol></defs>
+  <rect x="20" y="20" width="560" height="200" rx="12" class="d-oper"/>
+  <text x="36" y="42" class="t t-xs t-b k-oper">RED DEL OPERADOR</text>
+  <rect x="600" y="20" width="340" height="200" rx="12" class="d-casa"/>
+  <text x="616" y="42" class="t t-xs t-b k-casa">CASA DE ELENA</text>
+
+  <rect x="40" y="70" width="140" height="64" rx="10" class="caja"/><use href="#f82-olt" x="50" y="86" width="30" height="30" class="ico"/>
+  <text x="86" y="96" class="t t-s t-b">OLT-NORTE-1</text><text x="86" y="114" class="t t-s t-m">central Norte</text>
+  <rect x="240" y="70" width="130" height="64" rx="10" class="caja"/>
+  <text x="305" y="96" text-anchor="middle" class="t t-s t-b">ARM-ACA-01</text><text x="305" y="114" text-anchor="middle" class="t t-s t-m">splitter 1:8</text>
+  <rect x="430" y="70" width="130" height="64" rx="10" class="caja"/>
+  <text x="495" y="96" text-anchor="middle" class="t t-s t-b">caja NAP</text><text x="495" y="114" text-anchor="middle" class="t t-s t-m">splitter 1:8</text>
+  <rect x="620" y="70" width="90" height="64" rx="10" class="caja"/>
+  <text x="665" y="106" text-anchor="middle" class="t t-s t-b">roseta</text>
+  <rect x="800" y="70" width="120" height="64" rx="10" class="caja"/><use href="#f82-ont" x="810" y="86" width="30" height="30" class="ico"/>
+  <text x="846" y="106" class="t t-s t-b">ONT</text>
+  <path d="M180 102h60M370 102h60M560 102h60" class="ln s-fis" style="stroke-width:3"/>
+  <path d="M710 102h90" class="ln s-fis" style="stroke-width:2;stroke-dasharray:5 3"/>
+  <text x="755" y="94" text-anchor="middle" class="t t-s t-m">latiguillo</text>
+  <text x="210" y="124" text-anchor="middle" class="t t-s t-m">3 km</text>
+
+  
+  <rect x="610" y="160" width="160" height="50" rx="10" class="c-enl"/><use href="#f82-medidor" x="618" y="168" width="32" height="32" class="ico"/>
+  <text x="656" y="182" class="t t-s t-b">① medidor</text><text x="656" y="200" class="t t-s t-mono">−21,3 dBm</text>
+  <path d="M665 160v-26" class="ln s-enl" style="stroke-width:2"/>
+
+  
+  <path d="M860 134v130H110V134" class="ln s-apl" style="stroke-width:2;fill:none;stroke-dasharray:6 4"/>
+  <rect x="790" y="244" width="140" height="40" rx="10" class="c-apl"/>
+  <text x="860" y="268" text-anchor="middle" class="t t-s t-b">② la ONT se mide</text>
+  <rect x="40" y="290" width="170" height="44" rx="10" class="c-apl"/>
+  <text x="125" y="310" text-anchor="middle" class="t t-s t-b">gestor de OLT</text><text x="125" y="326" text-anchor="middle" class="t t-s">−21,6 dBm</text>
+  <path d="M110 264v26" class="ln s-apl" style="stroke-width:2"/>
+  <path d="M210 312h80" class="ln s-apl" style="stroke-width:2"/>
+  <rect x="290" y="290" width="150" height="44" rx="10" class="c-apl"/><use href="#f82-celular" x="298" y="296" width="30" height="30" class="ico"/>
+  <text x="334" y="310" class="t t-s t-b">app y NMS</text><text x="334" y="326" class="t t-s">sin ir a la casa</text>
+  <text x="485" y="258" text-anchor="middle" class="t t-s t-m">la ONT informa su potencia a la OLT por la fibra</text>
+
+  <rect x="20" y="356" width="455" height="58" rx="10" class="caja"/>
+  <text x="36" y="378" class="t t-s t-b k-enl">① en la roseta, con el medidor</text>
+  <text x="36" y="398" class="t t-s">precisa, sin la ONT: la evidencia para cerrar la instalación</text>
+  <rect x="485" y="356" width="455" height="58" rx="10" class="caja"/>
+  <text x="501" y="378" class="t t-s t-b k-apl">② en la ONT, leída desde la OLT</text>
+  <text x="501" y="398" class="t t-s">±1 o 2 dB y con el latiguillo: para vigilar cada día</text>
+</svg></div><figcaption><b>Dos lecturas de la misma luz.</b> En la franja del operador, la <code>OLT-NORTE-1</code> en la central Norte, el armario de la entrada del barrio y la caja NAP de la manzana, unidos por fibra. En la franja de la casa, la roseta, el latiguillo y la ONT. Dos puntos de medición: ① el medidor de potencia de Jorge enchufado a la roseta, antes de conectar la ONT, que lee −21,3 dBm y es la medición de aceptación; ② la ONT ya en línea, que mide su propia potencia y la informa a la OLT, que la publica al gestor de OLT y de ahí a la app: −21,6 dBm, con el latiguillo incluido y la precisión de un sensor más barato. Abajo, en gris, cuándo se usa cada una: la ① para cerrar la instalación; la ② para vigilar desde la oficina todos los días.</figcaption></figure><div class="prose"><p>La regla de Fibra Ejemplo es usar las dos, cada una para lo suyo. La medición en la roseta se toma una vez, en la instalación, y es la evidencia del cierre: si la planta entregó luz suficiente, el problema futuro no será de la planta. La lectura de la ONT se toma todos los días desde la oficina y sirve para comparar: si la ONT de Elena bajó de −21,6 a −24,5 en un mes, algo cambió entre la central y su casa, y conviene ir antes de que llame (<a href="13-reincidencias.html">capítulo 13</a>).</p><p>La app de campo muestra las dos juntas en la pantalla del paso «Activación»: la que el técnico midió en la roseta y la que la OLT reporta de la ONT recién activada. Si difieren en más de 3 dB, algo está mal entre la roseta y la ONT: casi siempre un latiguillo sucio o doblado. Es más barato descubrirlo ahí que en la próxima reparación.</p></div></section>
+<section><h2>La prueba de velocidad: dónde y cómo se mide</h2><div class="prose"><p>La potencia dice que la luz llega. La <b>prueba de velocidad</b> (<i>speed test</i>) dice que el servicio funciona de punta a punta: que la ONT está activada, que el plan correcto está aplicado y que el cliente recibe lo que contrató. Es la segunda medición obligatoria del cierre.</p><p>Una prueba de velocidad descarga y sube datos durante unos segundos contra un <b>servidor de pruebas</b> (<i>test server</i>) y cuenta cuántos bits pasaron por segundo. El resultado depende de todo lo que hay en el camino, no solo de la fibra: la tarjeta de red de la computadora, el cable, el Wi-Fi, el servidor de pruebas y la red que hay entre la casa y ese servidor. Por eso dónde y cómo se mide cambia el número, a veces a la mitad.</p><p><b>Por cable, desde la computadora del técnico.</b> Fibra Ejemplo mide siempre así: la computadora de Jorge conectada a un puerto de red de la ONT con un cable de categoría 5e o superior, contra un servidor de pruebas dentro de la red del operador. El puerto tiene que ser <b>Gigabit Ethernet</b> (1.000 Mbps): un puerto o un cable viejo de 100 Mbps corta cualquier plan de 200 o 500 en unos 94 Mbps, y parece una falla del servicio cuando es una falla del cable. Con esa medición se compara contra el plan: Fibra Ejemplo acepta si llega al <b>90 % del plan</b> o más, porque los protocolos de la red se llevan unos pocos puntos de cada cien. Un plan de 500 que mide 470 por cable está bien.</p><p><b>Por Wi-Fi, para mostrarle al cliente.</b> Después, el técnico puede medir por Wi-Fi para mostrarle al cliente cómo navega en la sala y en el dormitorio. Esa medición se guarda, pero no decide el cierre: dice cómo es el aire de la casa, no cómo quedó la instalación.</p><h3>Por qué el plan de 500 Mbps no se prueba con el teléfono del cliente</h3><p>Imagina que Jorge instala un plan «Hogar 500» y, para terminar rápido, le pide al cliente su teléfono, abre una página de prueba y mide 180 Mbps. El cliente frunce el ceño: pagó 500. ¿Quedó mal la instalación? Casi seguro que no. El teléfono es el eslabón más débil de la cadena:</p><ul><li><b>Su Wi-Fi tiene techo.</b> Un teléfono con Wi-Fi 4 (IEEE 802.11n) no pasa de unos 150 Mbps reales; uno con Wi-Fi 5 (802.11ac) y dos antenas llega a 400 o 500 solo pegado al router y sin vecinos en el mismo canal.</li><li><b>La distancia y las paredes restan.</b> Cada pared y cada metro bajan la velocidad, y en la banda de 2,4 GHz el techo es mucho más bajo que en 5 GHz.</li><li><b>El teléfono hace otras cosas.</b> Las aplicaciones que se sincronizan en segundo plano y el propio procesador del teléfono limitan lo que puede medir.</li></ul><p>El resultado es que una prueba con el teléfono del cliente mide el teléfono, no la instalación, y deja una evidencia que dice «la casa recibe 180 de 500». Si esa orden vuelve en una reparación, el que la abra creerá que el problema empezó el día de la instalación. Por eso la regla es firme: <b>el cierre se prueba por cable; el Wi-Fi se muestra, se explica y se guarda aparte.</b> La gestión del Wi-Fi de la casa, sus bandas y sus canales es tema del curso <a href="https://aaramirez.github.io/gestion-remota-de-equipos/10-wifi-gestionado.html" target="_blank" rel="noopener">Gestión remota de equipos</a>.</p></div><figure class="fig fig-comparacion" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 360" style="min-width:760px" role="img" aria-label="El mismo plan de 500 Mbps medido de tres maneras. Barras horizontales con una línea vertical en 450 Mbps, el 90 por ciento del plan. Por cable desde la computadora del técnico: 478 Mbps, pasa y cierra la orden. Por Wi-Fi de 5 GHz con una computadora en la misma sala: 410 Mbps, se guarda como dato del Wi-Fi. Con el teléfono del cliente en el dormitorio por 2,4 GHz: 92 Mbps, mide el teléfono y las paredes, no la instalación.">
+  
+  <line x1="230" y1="40" x2="230" y2="290" class="ln"/>
+  <g class="t t-s t-m">
+    <text x="230" y="310" text-anchor="middle">0</text><text x="330" y="310" text-anchor="middle">100</text><text x="430" y="310" text-anchor="middle">200</text><text x="530" y="310" text-anchor="middle">300</text><text x="630" y="310" text-anchor="middle">400</text><text x="730" y="310" text-anchor="middle">500</text>
+  </g>
+  <text x="780" y="330" text-anchor="end" class="t t-s t-m">Mbps de bajada</text>
+
+  <text x="20" y="74" class="t t-b">Por cable</text><text x="20" y="92" class="t t-s t-m">computadora del técnico</text>
+  <rect x="230" y="56" width="478" height="40" rx="4" class="c-enl"/><text x="242" y="81" class="t t-b">478</text>
+  <text x="800" y="74" class="t t-s t-b k-enl">cierra la orden</text><text x="800" y="92" class="t t-s t-m">≥ 90 % del plan</text>
+
+  <text x="20" y="154" class="t t-b">Wi-Fi 5 GHz</text><text x="20" y="172" class="t t-s t-m">computadora en la sala</text>
+  <rect x="230" y="136" width="410" height="40" rx="4" class="c-red"/><text x="242" y="161" class="t t-b">410</text>
+  <text x="800" y="154" class="t t-s t-b k-red">dato del Wi-Fi</text><text x="800" y="172" class="t t-s t-m">se guarda aparte</text>
+
+  <text x="20" y="234" class="t t-b">Teléfono, 2,4 GHz</text><text x="20" y="252" class="t t-s t-m">en el dormitorio</text>
+  <rect x="230" y="216" width="92" height="40" rx="4" class="c-fis"/><text x="242" y="241" class="t t-b">92</text>
+  <text x="800" y="234" class="t t-s t-b k-fis">mide el teléfono</text><text x="800" y="252" class="t t-s t-m">no la instalación</text>
+
+  <line x1="680" y1="36" x2="680" y2="292" class="ln s-apl" style="stroke-width:2;stroke-dasharray:6 4"/>
+  <text x="680" y="30" text-anchor="middle" class="t t-s t-b k-apl">450 = 90 % del plan</text>
+  <line x1="730" y1="40" x2="730" y2="292" class="ln" style="stroke-dasharray:2 4"/>
+  <text x="480" y="350" text-anchor="middle" class="t t-s t-m">Valores de ejemplo para un plan «Hogar 500». Cambian el Wi-Fi, la distancia y el teléfono; la instalación es la misma.</text>
+</svg></div><figcaption><b>El mismo plan de 500 Mbps, medido de tres maneras.</b> Tres barras horizontales con una línea vertical en 450 Mbps, el 90 % del plan. Arriba, por cable desde la computadora del técnico: 478 Mbps, pasa. En el medio, por Wi-Fi de 5 GHz con una computadora en la misma sala: 410 Mbps, se guarda como dato del Wi-Fi. Abajo, con el teléfono del cliente en el dormitorio, por 2,4 GHz: 92 Mbps, mide el teléfono y las paredes, no la instalación. A la derecha de cada barra, qué decide: solo la de arriba cierra la orden.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mide tu velocidad por cable y por Wi-Fi</h3></div><p>Vas a hacer dos pruebas de velocidad en tu casa con la herramienta pública de Cloudflare, sin registrarte, y comparar. Necesitas una computadora que pueda conectarse por cable y por Wi-Fi (si no tienes cable, haz las dos pruebas por Wi-Fi: una al lado del router y otra en el cuarto más lejano).</p><ol class="steps"><li><span>Conecta la computadora al router con un cable y apaga su Wi-Fi. Abre <a href="https://speed.cloudflare.com" target="_blank" rel="noopener">speed.cloudflare.com</a> y espera a que termine. Anota la descarga, la subida y la <b>latencia</b> (<i>latency</i>), el tiempo de ida y vuelta.</span></li><li><span>Desconecta el cable, enciende el Wi-Fi, quédate al lado del router y repite.</span></li><li><span>Vete al cuarto más lejano de la casa y repite.</span></li><li><span>Si quieres, haz la misma prueba con tu teléfono en ese cuarto.</span></li></ol><p><b>Qué observar:</b> la medición por cable es la más cercana a tu plan; las de Wi-Fi bajan con la distancia y las paredes, y la del teléfono suele ser la más baja. Ninguna es «la velocidad de tu internet»: cada una mide un camino distinto. Si tu plan es de 300 Mbps o más y por cable mides alrededor de 94, mira el cable o el puerto de tu computadora: probablemente sea de 100 Mbps. Los resultados dependen de tu operador, tu plan y tu router.</p></div></section>
+<section><h2>Leer el serial: escanear en lugar de teclear</h2><div class="prose"><p>El número de serie de la ONT es la llave que une tres sistemas: el FSM, que lo registra en la orden; el gestor de OLT, que autoriza esa ONT y no otra; y el inventario, que sabe que ese equipo salió de la camioneta de Jorge y ahora está en la casa de Elena (<a href="09-inventario-en-campo.html">capítulo 9</a>). Un serial de GPON tiene doce caracteres: cuatro letras del fabricante y ocho dígitos <b>hexadecimales</b> (del 0 al 9 y de la A a la F). El de Elena es <code>EJMP0001A2B3</code>.</p><p>Doce caracteres parecidos, tecleados con el pulgar en una vereda con sol, son una fábrica de errores. El más común es la <b>transposición</b> (<i>transposition</i>): dos caracteres que cambian de lugar. Es exactamente lo que pasó en la casa 231 de Las Acacias: la ONT instalada era la <code>EJMP0002E531</code>, pero la orden se cargó con la <code>EJMP0002E351</code>. Un 5 y un 3 cambiados de lugar bastan para que la OLT no encuentre la orden, la ONT quede sin autorizar y el inventario diga que el equipo está en otra parte.</p><p>Por eso la app no deja teclear el serial salvo como último recurso. En su lugar, <b>lo escanea</b>:</p><ul><li>La etiqueta de la ONT trae el serial impreso y en un <b>código de barras</b> (<i>barcode</i>) del tipo Code 128, el mismo de las cajas de cualquier producto. Code 128 lleva un <b>dígito de control</b> (<i>check digit</i>), un carácter calculado a partir de los demás: si el lector lee mal un solo carácter, la cuenta no da y el escaneo se rechaza. Al teclear no hay ninguna verificación así.</li><li>Muchas ONT traen también un <b>código QR</b> (<i>Quick Response code</i>, código de respuesta rápida), el cuadrado de puntos, con más datos: el serial, la dirección MAC, el nombre y la clave del Wi-Fi de fábrica. Un solo escaneo los carga todos.</li></ul><p>La app usa la cámara del teléfono para leer el código. Después hace dos comprobaciones antes de aceptar: que el formato sea válido (cuatro letras del fabricante y ocho hexadecimales) y que ese serial esté en el stock de la camioneta de Jorge. Si no está, la app avisa: puede ser una ONT de otra camioneta, una que ya se instaló en otra casa o una ajena. El escaneo no evita todos los errores (Jorge puede escanear la caja de una ONT y conectar otra), pero elimina el más frecuente, y el emparejamiento del gestor de OLT atrapa el resto.</p></div></section>
+<section><h2>Activar desde campo: la app pide, los sistemas hacen</h2><div class="prose"><p>Con la potencia medida y el serial escaneado, Jorge conecta la ONT y toca «Activar». Lo que pasa a continuación lo hacen otros sistemas; el FSM solo pide y espera. Vale la pena seguirlo, porque es donde la app de campo se encuentra con el resto del operador.</p></div><figure class="fig fig-flujo" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 980 600" style="min-width:780px" role="img" aria-label="Flujo de la activación desde la app. Participantes: la app de Jorge, el FSM, el gestor de órdenes del OSS con su orquestador, el gestor de OLT, la OLT-NORTE-1 y el ACS. Uno, la app manda listo para activar con el serial EJMP0001A2B3 y la potencia medida. Dos, el FSM entrega el resultado de la tarea de campo al gestor de órdenes. Tres, el orquestador pide al gestor de OLT autorizar esa serie en el puerto 0/5/3. Cuatro, el gestor la encuentra sin configurar y la autoriza en la OLT. Cinco, la OLT confirma la ONT en operación y su potencia. Seis, el orquestador pide a la vez la cuenta a RADIUS y la configuración al ACS. Siete, la ONT llama al ACS y recibe su Wi-Fi. Ocho, el orquestador verifica y avisa al FSM. Nueve, el FSM muestra Servicio listo en la app.">
+  <defs>
+    <marker id="f84-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f84-fs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--d-sis)"/></marker>
+    <marker id="f84-fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-red)"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="14" y="14" width="112" height="50" rx="9" class="d-casa"/><text x="70" y="36" text-anchor="middle" class="t-b">App de Jorge</text><text x="70" y="53" text-anchor="middle" class="t-m">en la casa</text>
+    <rect x="146" y="14" width="112" height="50" rx="9" class="d-sis"/><text x="202" y="36" text-anchor="middle" class="t-b">FSM</text><text x="202" y="53" text-anchor="middle" class="t-m">la visita</text>
+    <rect x="278" y="14" width="140" height="50" rx="9" class="d-sis"/><text x="348" y="36" text-anchor="middle" class="t-b">Gestor de órdenes</text><text x="348" y="53" text-anchor="middle" class="t-m">OSS · orquestador</text>
+    <rect x="438" y="14" width="120" height="50" rx="9" class="d-oper"/><text x="498" y="36" text-anchor="middle" class="t-b">Gestor de OLT</text><text x="498" y="53" text-anchor="middle" class="t-m">habla con las OLT</text>
+    <rect x="578" y="14" width="120" height="50" rx="9" class="d-oper"/><text x="638" y="36" text-anchor="middle" class="t-b">OLT-NORTE-1</text><text x="638" y="53" text-anchor="middle" class="t-m">y la ONT</text>
+    <rect x="718" y="14" width="100" height="50" rx="9" class="d-oper"/><text x="768" y="36" text-anchor="middle" class="t-b">ACS</text><text x="768" y="53" text-anchor="middle" class="t-m">configura</text>
+  </g>
+  <line x1="70" y1="64" x2="70" y2="560" class="vida"/><line x1="202" y1="64" x2="202" y2="560" class="vida"/><line x1="348" y1="64" x2="348" y2="560" class="vida"/>
+  <line x1="498" y1="64" x2="498" y2="560" class="vida"/><line x1="638" y1="64" x2="638" y2="560" class="vida"/><line x1="768" y1="64" x2="768" y2="560" class="vida"/>
+
+  <g class="t t-s">
+    <line x1="70" y1="100" x2="200" y2="102" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f84-fa)"/>
+    <text x="78" y="92">① listo para activar</text>
+    <text x="78" y="118" class="t-mono t-m">EJMP0001A2B3 · −21,3</text>
+    <line x1="202" y1="146" x2="346" y2="148" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f84-fs)"/>
+    <text x="210" y="138">② resultado de la tarea</text>
+    <line x1="348" y1="190" x2="496" y2="192" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f84-fs)"/>
+    <text x="356" y="182">③ autorizar en 0/5/3</text>
+    <line x1="498" y1="236" x2="636" y2="238" class="ln s-red" style="stroke-width:2.2" marker-end="url(#f84-fr)"/>
+    <text x="506" y="228">④ sin configurar → autoriza</text>
+    <line x1="638" y1="282" x2="500" y2="284" class="ln s-red" style="stroke-width:2" marker-end="url(#f84-fr)"/>
+    <text x="512" y="274">⑤ ONT 1 en operación</text>
+    <text x="512" y="300" class="t-mono t-m">0/5/3/1 · −21,6 dBm</text>
+    <line x1="498" y1="324" x2="350" y2="326" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#f84-fs)"/>
+    <text x="360" y="318">autorizada</text>
+    <line x1="348" y1="368" x2="766" y2="370" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f84-fs)"/>
+    <text x="356" y="360">⑥ a la vez: RADIUS crea la cuenta PLAN-200 y el ACS espera a la ONT</text>
+    <line x1="638" y1="410" x2="766" y2="412" class="ln s-red" style="stroke-width:2;stroke-dasharray:6 4" marker-end="url(#f84-fr)"/>
+    <text x="646" y="402">⑦ la ONT llama</text>
+    <line x1="768" y1="436" x2="640" y2="438" class="ln s-red" style="stroke-width:2" marker-end="url(#f84-fr)"/>
+    <text x="646" y="456">recibe su Wi-Fi</text>
+    <line x1="348" y1="490" x2="204" y2="492" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f84-fs)"/>
+    <text x="214" y="482">⑧ servicio verificado</text>
+    <line x1="202" y1="530" x2="72" y2="532" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f84-fa)"/>
+    <text x="80" y="522">⑨ «Servicio listo»</text>
+  </g>
+
+  <g class="t t-xs t-b">
+    <path d="M846 84v76" class="ln s-apl" style="stroke-width:3"/><text x="856" y="114" class="k-apl">PEDIR</text><text x="856" y="128" class="t-m">segundos</text>
+    <path d="M846 176v136" class="ln s-red" style="stroke-width:3"/><text x="856" y="236" class="k-red">AUTORIZAR</text><text x="856" y="250" class="t-m">unos 30 s</text>
+    <path d="M846 350v100" class="ln s-red" style="stroke-width:3"/><text x="856" y="394" class="k-red">CONFIGURAR</text><text x="856" y="408" class="t-m">unos 45 s</text>
+    <path d="M846 474v70" class="ln" style="stroke-width:3;stroke:var(--d-sis)"/><text x="856" y="506" class="k-sis">AVISAR</text><text x="856" y="520" class="t-m">segundos</text>
+  </g>
+  <text x="490" y="588" text-anchor="middle" class="t t-s t-m">Primero la OLT; después, a la vez, RADIUS y el ACS; al final, la verificación. Nadie en la oficina toca nada.</text>
+</svg></div><figcaption><b>La activación desde la app, mensaje por mensaje.</b> Seis participantes: la app de Jorge, el FSM, el gestor de órdenes del OSS (con su orquestador), el gestor de OLT, la <code>OLT-NORTE-1</code> y el ACS. ① La app manda «listo para activar» con el serial <code>EJMP0001A2B3</code> y la potencia medida. ② El FSM lo pasa al gestor de órdenes como resultado de la tarea de campo. ③ El orquestador le pide al gestor de OLT que autorice esa serie en el puerto <code>0/5/3</code>. ④ El gestor la encuentra entre las ONT sin configurar y la autoriza en la OLT; ⑤ la OLT confirma que la ONT está en operación y reporta su potencia. ⑥ El orquestador pide, a la vez, la cuenta al servidor RADIUS (fuera del dibujo) y la configuración al ACS; ⑦ la ONT llama al ACS y recibe su Wi-Fi. ⑧ El orquestador verifica y avisa al FSM, que ⑨ le muestra a Jorge «Servicio listo». A la derecha, las fases: pedir, autorizar, configurar y avisar, con su duración típica.</figcaption></figure><div class="prose"><p>Paso a paso, en palabras:</p><ol class="steps"><li><span><b>La app pide.</b> Manda al FSM el serial escaneado, la potencia medida y la marca «listo para activar». Si no hay señal en ese momento, el pedido queda en la cola del teléfono (<a href="07-app-del-tecnico.html">capítulo 7</a>) y sale apenas vuelva la red.</span></li><li><span><b>El FSM entrega el resultado.</b> Para el OSS, la visita de Jorge es una <b>tarea de campo</b> (<i>field task</i>) dentro de la orden de servicio de Elena. El FSM le devuelve al gestor de órdenes el resultado de esa tarea: «instalada, con este serial y esta potencia». La orden de servicio y su orquestación son del curso <a href="https://aaramirez.github.io/oss/07-orquestacion.html" target="_blank" rel="noopener">OSS</a>.</span></li><li><span><b>El orquestador pide autorizar la ONT.</b> Le dice al <b>gestor de OLT</b>, el sistema que habla con todas las OLT del operador: «autoriza la serie <code>EJMP0001A2B3</code> en el puerto <code>0/5/3</code> de la <code>OLT-NORTE-1</code> con el plan de Elena». El gestor busca esa serie entre las ONT sin configurar del puerto, la empareja con la orden y la autoriza. Cómo descubre las ONT nuevas y qué hace cuando algo no coincide está en el <a href="https://aaramirez.github.io/gestores-de-olt/08-descubrimiento-y-autorizacion.html" target="_blank" rel="noopener">capítulo 08 de «Gestores de OLT»</a>.</span></li><li><span><b>La ONT queda en línea.</b> La OLT le asigna su número dentro del puerto (la <code>1</code>, por eso <code>0/5/3/1</code>), le mide la distancia y la deja en operación. El gestor confirma y, de paso, lee la potencia que la ONT informa.</span></li><li><span><b>El orquestador pide el resto, a la vez.</b> A <b>RADIUS</b>, el servidor que autoriza la conexión a internet, que cree la cuenta con el plan <code>PLAN-200</code>; y al <b>ACS</b> (<i>Auto Configuration Server</i>, servidor de autoconfiguración), que espere a la ONT. La ONT, apenas tiene conexión de gestión, llama al ACS y recibe su configuración: el nombre y la clave del Wi-Fi que Elena eligió al contratar, la contraseña de administración y los valores del operador. Ese primer contacto, sin que nadie toque el equipo, es el <a href="https://aaramirez.github.io/gestion-remota-de-equipos/07-aprovisionamiento-sin-tocar.html" target="_blank" rel="noopener">capítulo 7 de «Gestión remota de equipos»</a>.</span></li><li><span><b>Verificar y avisar.</b> El orquestador comprueba que todo quedó arriba (la ONT en operación, la sesión abierta, el ACS con el equipo configurado) y avisa al FSM, que se lo muestra a Jorge: «Servicio listo». Ahora sí, la prueba de velocidad por cable.</span></li></ol><p>El orden importa: <b>primero la OLT; después, a la vez, RADIUS y el ACS; al final, la verificación.</b> Sin la ONT autorizada, el equipo no puede llamar al ACS ni abrir una sesión. Con todo en paralelo, Jorge espera un minuto y medio en lugar de cinco.</p><p>Fíjate en quién no aparece: nadie del NOC. En un operador que confía en sus datos, la activación de una instalación normal no necesita a ninguna persona en la oficina. La app pide con datos verificados (un serial escaneado, una potencia en umbral) y los sistemas hacen el resto. Las personas quedan para lo que no coincide.</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Activación desde la app</h3></div><p class="hint">Elige si escaneas o tecleas el serial de la ONT de Elena y pide la activación. Sigue el mensaje paso a paso por el FSM, el gestor de órdenes, el gestor de OLT, la OLT y el ACS simulados, y mira qué muestra la app de Jorge en cada momento. Después rompe un paso (la ONT conectada en otro puerto, el gestor de OLT que no responde, la ONT que nunca llega al ACS) y mira qué ve el técnico y a quién le toca escalar.</p><style>
+[id="08-lab-2"] .f8b-cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 16px;margin-bottom:10px}
+[id="08-lab-2"] .f8b-cfg label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="08-lab-2"] .f8b-cfg input[type=text]{font:600 .9rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="08-lab-2"] .f8b-cfg select{font:.86rem var(--f-display);padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="08-lab-2"] .f8b-cols{display:grid;grid-template-columns:1fr;gap:12px}
+[id="08-lab-2"] .f8b-tel{max-width:420px}
+[id="08-lab-2"] svg{width:100%;height:auto;min-width:540px;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="08-lab-2"] svg .f8b-p{fill:var(--paper);stroke:var(--line)}
+[id="08-lab-2"] svg .f8b-pn{fill:var(--ink);font:700 11px var(--f-display)}
+[id="08-lab-2"] svg .f8b-v{stroke:var(--line);stroke-dasharray:3 4}
+[id="08-lab-2"] svg .f8b-m{stroke:var(--accent);stroke-width:2}
+[id="08-lab-2"] svg .f8b-m.x{stroke:var(--warm)}
+[id="08-lab-2"] svg .f8b-m.g{stroke:var(--line);stroke-dasharray:4 3}
+[id="08-lab-2"] svg .f8b-mt{fill:var(--ink);font-size:11px}
+[id="08-lab-2"] svg .f8b-mt.x{fill:var(--warm);font-weight:700}
+[id="08-lab-2"] svg .f8b-ah{fill:var(--accent)}
+[id="08-lab-2"] svg .f8b-ah.x{fill:var(--warm)}
+[id="08-lab-2"] .f8b-tel{border:2px solid var(--line);border-radius:20px;padding:12px;background:var(--card);min-height:120px}
+[id="08-lab-2"] .f8b-tel .f8b-tt{font:700 .78rem var(--f-mono);color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:8px}
+[id="08-lab-2"] .f8b-msg{font:600 .92rem var(--f-display);margin-bottom:6px}
+[id="08-lab-2"] .f8b-msg.ok{color:var(--good)}
+[id="08-lab-2"] .f8b-msg.x{color:var(--warm)}
+[id="08-lab-2"] .f8b-sub{font-size:.84rem;color:var(--muted)}
+</style>
+<div class="f8b-cfg">
+  <label>El serial de la ONT
+    <span class="btns" role="group" aria-label="Cómo se carga el serial"><button type="button" data-modo="esc" aria-pressed="true">Escanear</button><button type="button" data-modo="tec" aria-pressed="false">Teclear</button></span>
+  </label>
+  <label for="f8b-ser">Serial que llega a la orden<input type="text" id="f8b-ser" value="EJMP0001A2B3" maxlength="12" readonly></label>
+  <label for="f8b-falla">Romper un paso
+    <select id="f8b-falla">
+      <option value="">Nada: todo funciona</option>
+      <option value="puerto">La ONT quedó conectada en otro puerto</option>
+      <option value="luz">La ONT no tiene luz (latiguillo dañado)</option>
+      <option value="gestor">El gestor de OLT no responde</option>
+      <option value="acs">La ONT nunca llega al ACS</option>
+    </select>
+  </label>
+</div>
+<div class="btns" style="margin-bottom:10px">
+  <button type="button" id="f8b-paso" class="primary">Siguiente mensaje</button>
+  <button type="button" id="f8b-todo">Hasta el final</button>
+  <button type="button" id="f8b-rei">Empezar de nuevo</button>
+</div>
+<div class="f8b-cols">
+  <div class="f8b-tel" aria-live="polite">
+    <div class="f8b-tt">App de Jorge · Los Sauces 14</div>
+    <div id="f8b-tel"></div>
+  </div>
+  <div class="lab-desliza" style="overflow-x:auto"><svg id="f8b-svg" viewBox="0 0 600 380" role="img" aria-label="Diagrama de secuencia de la activación entre la app, el FSM, el gestor de órdenes, el gestor de OLT, la OLT y el ACS"></svg></div>
+</div>
+<div class="readout texto" id="f8b-out" aria-live="polite" style="margin-top:10px"></div>
+<p class="hint">Simulación con tiempos de ejemplo. La orden de Elena espera la ONT <code>EJMP0001A2B3</code> en el puerto <code>0/5/3</code> de la <code>OLT-NORTE-1</code>; al teclear, el lab escribe una B como un 8, el error más común con el pulgar.</p></div></section>
+<section><h2>Cuando la activación falla en la casa</h2><div class="prose"><p>La activación falla pocas veces, pero cuando falla el técnico está en la casa, con el cliente mirando y la siguiente cita esperando. Lo peor que puede hacer la app es mostrar «Error» y nada más: Jorge reinicia la ONT, espera, la reinicia otra vez, llama a la oficina, y la oficina le pregunta el serial. Lo que funciona es que la app le diga <b>qué paso falló</b>, <b>qué puede hacer él</b> y <b>a quién le toca si él no puede</b>.</p></div><figure class="fig fig-esquema" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 980 470" style="min-width:780px" role="img" aria-label="Qué ve el técnico cuando la activación falla. Tabla de cinco filas y tres columnas: lo que ve en la app, lo que puede hacer él en la casa y a quién escala. Serial que no coincide: la OLT ve otra serie; escanear de nuevo; la oficina de altas. ONT en otro puerto: apareció en 0/5/4, se esperaba en 0/5/3; revisar la caja NAP; la oficina de altas si el error es del inventario. ONT que no aparece: la OLT no ve la ONT; medir la potencia y revisar el latiguillo; planta si no hay luz. Gestor de OLT sin respuesta: activación en espera, reintentando; esperar; soporte remoto pasados diez minutos. ONT sin configurar en el ACS: ONT en línea, Wi-Fi pendiente; probar navegación por cable; soporte remoto. La columna del medio, en verde, es lo que se resuelve sin salir de la casa.">
+  <g class="t t-xs t-b t-m">
+    <text x="30" y="36">FALLA</text><text x="230" y="36">LO QUE VE EN LA APP</text><text x="520" y="36" class="k-enl">LO QUE HACE ÉL, EN LA CASA</text><text x="780" y="36">A QUIÉN ESCALA</text>
+  </g>
+  <rect x="505" y="46" width="250" height="400" rx="10" class="c-enl" style="opacity:.55"/>
+  <g class="t t-s">
+    <line x1="20" y1="46" x2="960" y2="46" class="ln"/>
+    <text x="30" y="76" class="t-b">Serial que no coincide</text>
+    <text x="230" y="76">«La OLT ve EJMP0001A2B3;</text><text x="230" y="94">la orden dice otra cosa»</text>
+    <text x="520" y="76">escanear de nuevo</text><text x="520" y="94" class="t-m">(casi siempre, un tecleo)</text>
+    <text x="780" y="76">oficina de altas,</text><text x="780" y="94" class="t-m">si la orden está mal</text>
+    <line x1="20" y1="126" x2="960" y2="126" class="ln"/>
+    <text x="30" y="156" class="t-b">ONT en otro puerto</text>
+    <text x="230" y="156">«Apareció en 0/5/4;</text><text x="230" y="174">se esperaba en 0/5/3»</text>
+    <text x="520" y="156">revisar la caja NAP y</text><text x="520" y="174">el puerto de la acometida</text>
+    <text x="780" y="156">oficina de altas,</text><text x="780" y="174" class="t-m">si el error es del inventario</text>
+    <line x1="20" y1="206" x2="960" y2="206" class="ln"/>
+    <text x="30" y="236" class="t-b">ONT que no aparece</text>
+    <text x="230" y="236">«La OLT no ve la ONT»</text>
+    <text x="520" y="236">medir la potencia,</text><text x="520" y="254">revisar el latiguillo</text>
+    <text x="780" y="236">planta,</text><text x="780" y="254" class="t-m">si no hay luz en la caja</text>
+    <line x1="20" y1="286" x2="960" y2="286" class="ln"/>
+    <text x="30" y="316" class="t-b">Gestor de OLT sin respuesta</text>
+    <text x="230" y="316">«Activación en espera,</text><text x="230" y="334">reintentando»</text>
+    <text x="520" y="316">esperar; no reiniciar</text><text x="520" y="334">la ONT</text>
+    <text x="780" y="316">soporte remoto,</text><text x="780" y="334" class="t-m">pasados diez minutos</text>
+    <line x1="20" y1="366" x2="960" y2="366" class="ln"/>
+    <text x="30" y="396" class="t-b">ONT sin configurar en el ACS</text>
+    <text x="230" y="396">«ONT en línea,</text><text x="230" y="414">Wi-Fi pendiente»</text>
+    <text x="520" y="396">probar por cable; cerrar</text><text x="520" y="414">con la tarea pendiente</text>
+    <text x="780" y="396">soporte remoto</text><text x="780" y="414" class="t-m">(equipo del ACS)</text>
+    <line x1="20" y1="446" x2="960" y2="446" class="ln"/>
+  </g>
+</svg></div><figcaption><b>Qué ve el técnico cuando la activación falla.</b> Una tabla de cinco filas, una por falla, y tres columnas: lo que ve en la app, lo que puede hacer él en la casa y a quién escala. Serial que no coincide: «la OLT ve otra serie»; escanear de nuevo; si sigue, la oficina de altas. ONT en otro puerto: «apareció en 0/5/4, se esperaba en 0/5/3»; revisar la caja NAP; si el error es del inventario, la oficina de altas. ONT que no aparece: «la OLT no ve la ONT»; medir potencia y revisar el latiguillo; si no hay luz, planta. Gestor de OLT sin respuesta: «activación en espera, reintentando»; esperar unos minutos; si pasa de diez, soporte remoto. ONT sin configurar en el ACS: «ONT en línea, Wi-Fi pendiente»; probar navegación por cable; soporte remoto. En verde, la columna del medio: lo que se resuelve sin salir de la casa.</figcaption></figure><div class="prose"><p>Las fallas más comunes, en el orden en que aparecen en el camino:</p><ul><li><b>El serial no coincide.</b> La OLT ve una ONT nueva en el puerto, pero con otra serie que la de la orden. El gestor de OLT no adivina: muestra la diferencia y espera a una persona. La app de Jorge dice «La OLT ve <code>EJMP0001A2B3</code>; la orden dice otra cosa. ¿Escanear de nuevo?». Si Jorge tecleó a mano, casi siempre es eso. Si el serial escaneado es correcto y la orden está mal cargada, la corrige la oficina de altas.</li><li><b>La ONT apareció en otro puerto.</b> La OLT la ve, pero en <code>0/5/4</code> y no en <code>0/5/3</code>: la acometida quedó conectada en otra caja o en otro puerto de la caja. No conviene autorizarla donde apareció, porque el inventario de planta quedaría mal y la próxima avería se buscaría en otro lugar. Jorge revisa la caja; si el que está mal es el inventario, escala.</li><li><b>La ONT no aparece.</b> La OLT no ve nada nuevo en el puerto. La ONT no tiene luz suficiente o no se presentó. Primero, medir: si la roseta tenía −21,3 dBm, el problema está en el latiguillo o en la ONT; si la luz de la ONT está roja, hay que volver a la roseta y a la caja.</li><li><b>Un sistema no responde.</b> El gestor de OLT, el ACS o RADIUS tardan o no contestan. Aquí la app tiene que ser honesta y no culpar al técnico: «Activación en espera, reintentando». El orquestador reintenta solo; si pasan diez minutos, la app ofrece el botón de soporte remoto con todo cargado.</li><li><b>La ONT quedó en línea, pero el ACS no la configuró.</b> La luz PON está fija y hay internet por cable, pero el Wi-Fi tiene el nombre de fábrica. La activación quedó a medias. Jorge puede cerrar la orden, porque el servicio funciona, pero queda una tarea pendiente para el ACS y el cliente tiene que saber que su Wi-Fi cambiará de nombre en unos minutos.</li></ul><p>El patrón es el mismo en todos los casos: <b>el técnico resuelve lo físico, la oficina resuelve lo administrativo, y la app separa uno de otro.</b> Un operador que no hace esa separación termina con técnicos reiniciando equipos que no tienen nada y con la oficina pidiendo seriales por teléfono.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región activaba las ONT desde el NOC: el técnico llamaba, dictaba el serial y esperaba en la línea a que alguien lo cargara en la OLT. En las mañanas de muchas instalaciones, la espera en el teléfono llegaba a veinte minutos por casa, y un error al dictar o al teclear terminaba en otra llamada. El cambio fue hacer que la app pidiera la activación con el serial escaneado y que el gestor de OLT autorizara solo cuando todo coincidía, dejando al NOC la bandeja de lo que no coincidía. La espera bajó a un par de minutos, las llamadas al NOC por altas casi desaparecieron, y los errores de serial pasaron de ser hallazgos de inventario semanas después a ser un aviso en la pantalla del técnico, con la ONT en la mano. La lección: la activación se automatiza desde el dato verificado en el lugar, no desde una llamada.</p></div></section>
+<section><h2>Mediciones como dato: la línea de base de la próxima visita</h2><div class="prose"><p>Cada medición que toma el técnico se guarda con la orden, y no como un número suelto. Un registro de medición útil dice:</p><ul><li><b>Qué se midió y dónde</b>: potencia de bajada en la roseta, potencia informada por la ONT, velocidad de bajada y de subida.</li><li><b>Con qué</b>: el medidor de potencia con su número de serie y su fecha de calibración, o la computadora del técnico por cable, o el Wi-Fi de 5 GHz.</li><li><b>Cuándo y quién</b>: la hora del momento y el técnico.</li><li><b>Contra qué umbral se juzgó</b>: −24 dBm y 2 dB del diseño; 90 % del plan. Si el umbral cambia el año que viene, la medición vieja se sigue entendiendo.</li></ul><p>Con eso, la medición deja de ser una casilla del cierre y se vuelve una <b>línea de base</b> (<i>baseline</i>): el valor contra el que se compara la próxima visita. Mira la diferencia en la casa de Carmen Díaz. Cuando la instalaron, la roseta midió −21,4 dBm. Tres meses después llamó con la luz roja de la ONT encendida. Raúl, el técnico de reparaciones, abrió la orden en la app, vio la potencia de la instalación, midió otra vez en la roseta y leyó −21,4: la planta estaba igual que el primer día. El problema tenía que estar entre la roseta y la ONT, y lo encontró en dos minutos: un latiguillo pisado bajo el sillón. Sin la línea de base, habría empezado por la caja de la manzana.</p><p>Las mediciones guardadas también sirven sin visita. Si cada día se compara la potencia que informa cada ONT con la que se midió al instalarla, una caída de 3 dB en todas las casas de una caja dice que algo se degradó en la calle antes de que llame nadie. Y si se juntan las mediciones de cierre de un mes, aparece qué técnico o qué contratista deja más casas justas en el umbral, que es materia del <a href="11-auditoria-de-calidad.html">capítulo 11</a> y del <a href="14-causa-raiz-y-contratistas.html">capítulo 14</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Marca las instalaciones fuera de umbral</h3></div><p>Vas a usar el código de ejemplo del curso, <code>fsm-ejemplo</code>, para revisar las mediciones de cierre de octubre y noviembre de Fibra Ejemplo en Las Acacias y marcar las que no cumplen, con su motivo. Necesitas Python 3.11 o más nuevo. Descarga el código de <a href="https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip" target="_blank" rel="noopener">fsm-ejemplo.zip</a>, descomprímelo y abre una terminal en la carpeta <code>fsm-ejemplo</code>. Si ya preparaste el entorno en un capítulo anterior, empieza por el paso que lo activa.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python datos/generar_datos.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap08.mediciones</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap08.mediciones --umbral -25</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python datos/generar_datos.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap08.mediciones</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap08.mediciones --umbral -25</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>datos/mediciones.csv</code> y mira sus columnas: la orden, la potencia en dBm, la velocidad en Mbps, el medio de la prueba (<code>cable</code> o <code>wifi</code>) y el plan de la casa.</span></li><li><span>Lee <code>cap08/mediciones.py</code>: aplica las reglas del capítulo, potencia de −24 dBm o más (y no por encima de −8) y velocidad del 90 % del plan o más, y anota el motivo de cada falla.</span></li><li><span>Mira la tabla que imprime: cada instalación fuera de umbral con su técnico y su motivo, un resumen y una tabla por técnico.</span></li><li><span>Córrelo otra vez con <code>--umbral -25</code> y mira cuántas fallas por potencia desaparecen.</span></li></ol><p><b>Qué observar:</b> solo unas pocas instalaciones fallan por potencia; muchas más pasan por potencia pero fallan la velocidad, y todas esas tienen la prueba medida por <code>wifi</code>. Ninguna falla la velocidad medida por cable. La planta entregó luz suficiente; lo que falló fue la forma de medir, y son las órdenes que una auditoría devolvería por mala evidencia, no por mal trabajo. Mira también la tabla por técnico: dos de ellos miden casi siempre por Wi-Fi, y uno concentra además todas las fallas de potencia. Esa pista se sigue en el <a href="14-causa-raiz-y-contratistas.html">capítulo 14</a>.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención o en supervisión, la potencia y la velocidad del cierre son las primeras preguntas para cualquier reclamo de una casa recién instalada. Una instalación con −21,3 dBm en la roseta y 236 Mbps por cable para un plan de 200 quedó bien; si el cliente dice que «anda lento», lo más probable es su Wi-Fi o su equipo. Una instalación cerrada con −23,8 dBm y una prueba por Wi-Fi de 120 Mbps quedó justa y mal medida: vale la pena una visita de control antes de que el cliente vuelva a llamar.</p></div><div class="prose"><p>Jorge se va de la casa de Elena con la orden cerrada y tres números guardados: −21,3 dBm en la roseta, <code>EJMP0001A2B3</code> en la OLT y 236 Mbps por cable. Si dentro de un año alguien vuelve a esa casa, empieza por ahí. La idea del capítulo es esta: <b>una instalación se cierra con números, no con «quedó funcionando»; la medición es la evidencia y la línea de base de la próxima visita.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>Una casa de Las Acacias mide −25,0 dBm en la roseta. ¿Funciona la ONT? ¿Se acepta la instalación?</summary><p>Funciona, porque la ONT clase B+ trabaja hasta −27 dBm. Pero no se acepta: el umbral de Fibra Ejemplo es −24 dBm, para dejar margen a la suciedad y al envejecimiento.</p></details><details><summary>La casa más lejana del barrio mide −23,9 dBm. Pasa el umbral de −24. ¿Se acepta?</summary><p>No. El diseño dice que debería recibir −21,6 dBm, y la medición queda 2,3 dB por debajo, más de los 2 dB permitidos. Hay pérdida de más en algún conector, empalme o curva, y conviene encontrarla en la visita.</p></details><details><summary>¿Por qué la medición de aceptación se hace en la roseta con un medidor y no con la lectura que da la ONT?</summary><p>Porque el medidor es más preciso y mide exactamente lo que entregó la planta en la pared. La ONT usa un sensor más barato, puede diferir en uno o dos dB y su lectura incluye el latiguillo.</p></details><details><summary>Un plan de 500 Mbps mide 180 Mbps con el teléfono del cliente en el dormitorio. ¿Quedó mal la instalación?</summary><p>No se puede saber. Esa prueba mide el Wi-Fi del teléfono, la distancia y las paredes. El cierre se prueba por cable, desde la computadora del técnico, contra el 90 % del plan.</p></details><details><summary>¿Qué error evita escanear el serial en lugar de teclearlo?</summary><p>Sobre todo las transposiciones, como <code>EJMP0002E531</code> cargado como <code>EJMP0002E351</code> en la casa 231. El código de barras lleva un dígito de control que rechaza las lecturas equivocadas.</p></details><details><summary>¿En qué orden se activa el servicio y por qué?</summary><p>Primero la OLT autoriza la ONT, porque sin eso el equipo no puede hablar con nadie; después, a la vez, RADIUS crea la cuenta y el ACS configura el Wi-Fi; al final se verifica todo y se avisa al técnico.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son la macrocurvatura y la microcurvatura de una fibra, y por qué una curva cerrada en la acometida resta más luz a 1550 nm que a 1310 nm?<small>Pista: busca «pérdidas por curvatura fibra óptica G.657».</small></li><li>¿Cómo se calibra un medidor de potencia óptica y cada cuánto conviene hacerlo?<small>Pista: busca «calibración medidor de potencia óptica IEC 61315».</small></li><li>¿Cómo calcula una prueba de velocidad la latencia y la «fluctuación» (<i>jitter</i>), y por qué importan para una videollamada más que la velocidad?<small>Pista: busca «latencia jitter videollamada».</small></li><li>¿Cómo se calcula el dígito de control de un código de barras Code 128?<small>Pista: busca «Code 128 checksum módulo 103».</small></li><li>¿Qué diferencia hay entre los cables de red de categoría 5, 5e y 6, y por qué un cable viejo puede limitar una conexión a 100 Mbps?<small>Pista: busca «categorías de cable Ethernet Fast Ethernet Gigabit pares».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.itu.int/rec/T-REC-G.984.2" target="_blank" rel="noopener">UIT-T G.984.2: GPON, capa dependiente de los medios físicos (inglés) <small>norma</small></a><a class="vid" href="https://aaramirez.github.io/gpon/11-medir-la-potencia.html" target="_blank" rel="noopener">Medir la potencia, capítulo 11 de «GPON» <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/gestores-de-olt/08-descubrimiento-y-autorizacion.html" target="_blank" rel="noopener">Autodescubrimiento y autorización de ONT, capítulo 08 de «Gestores de OLT» <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/gestion-remota-de-equipos/07-aprovisionamiento-sin-tocar.html" target="_blank" rel="noopener">Aprovisionamiento sin tocar, capítulo 7 de «Gestión remota de equipos» <small>lectura</small></a><a class="vid" href="https://speed.cloudflare.com" target="_blank" rel="noopener">Prueba de velocidad de Cloudflare <small>herramienta</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const R=document.querySelector('[id="08-lab-1"]');
+  const f=(x,d)=>{const m=Math.pow(10,d);const r=Math.round(Math.abs(x)*m+1e-6)/m*(x<0?-1:1);return (r<0?'−':'')+Math.abs(r).toLocaleString('es',{minimumFractionDigits:d,maximumFractionDigits:d});};
+  let decision=null;
+  function calc(){
+    const d=+$('#f8a-d').value, s=+$('#f8a-s').value, e=+$('#f8a-e').value, c=+$('#f8a-c').value;
+    $('#f8a-dv').textContent=f(d,1)+' km';$('#f8a-sv').textContent=s;$('#f8a-ev').textContent=e;$('#f8a-cv').textContent=c?'sí':'no';
+    R.querySelectorAll('[data-casa]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(+b.dataset.casa-d)<0.01&&!s&&!e&&!c)));
+    const seg=[['fibra',d*0.25,'f8a-fib'],['splitters',21.0,'f8a-spl'],['conectores',1.6,'f8a-con'],['empalmes',0.8+e*0.1,'f8a-emp'],['suciedad',s*0.8,'f8a-suc'],['curva',c*1.5,'f8a-cur']];
+    const perd=seg.reduce((a,x)=>a+x[1],0), pot=3-perd, dis=3-(d*0.25+21+1.6+0.8);
+    const r1=pot>=-24-1e-9, r2=pot>=dis-2-1e-9, func=pot>=-27;
+    // dibujo: eje horizontal en dBm de +4 a -30
+    const X=v=>40+(4-v)/34*560;
+    let h='<line x1="40" y1="150" x2="600" y2="150" class="f8a-eje"/>';
+    [3,0,-5,-10,-15,-20,-25,-30].forEach(v=>{h+='<line x1="'+X(v)+'" y1="150" x2="'+X(v)+'" y2="156" class="f8a-eje"/><text x="'+X(v)+'" y="170" text-anchor="middle" class="f8a-tx">'+(v>0?'+':v<0?'−':'')+Math.abs(v)+'</text>';});
+    h+='<text x="600" y="188" text-anchor="end" class="f8a-tx">dBm (más a la derecha, menos luz)</text>';
+    let v=3;seg.forEach(x=>{if(x[1]<=0)return;h+='<rect x="'+X(v)+'" y="96" width="'+(X(v-x[1])-X(v))+'" height="40" class="'+x[2]+' f8a-seg"/>';v-=x[1];});
+    h+='<text x="'+X(3)+'" y="88" class="f8a-tx">OLT +3</text>';
+    // líneas
+    h+='<line x1="'+X(-24)+'" y1="40" x2="'+X(-24)+'" y2="150" class="f8a-um"/><text x="'+(X(-24)-4)+'" y="36" text-anchor="end" class="f8a-tx">umbral −24</text>';
+    h+='<line x1="'+X(-27)+'" y1="56" x2="'+X(-27)+'" y2="150" class="f8a-bp"/><text x="'+(X(-27)+4)+'" y="52" class="f8a-tx">B+ −27</text>';
+    h+='<line x1="'+X(dis)+'" y1="70" x2="'+X(dis)+'" y2="150" class="f8a-dis"/><text x="'+(X(dis)-4)+'" y="66" text-anchor="end" class="f8a-tx">diseño '+f(dis,1)+'</text>';
+    h+='<circle cx="'+X(pot)+'" cy="116" r="6" class="f8a-pt"/>';
+    h+='<text x="'+Math.min(X(pot),560)+'" y="220" text-anchor="middle" class="f8a-tb">roseta: '+f(pot,1)+' dBm</text>';
+    h+='<text x="40" y="240" class="'+(r1?'f8a-ok':'f8a-no')+'">regla 1 (−24 o más): '+(r1?'cumple':'no cumple')+'</text>';
+    h+='<text x="330" y="240" class="'+(r2?'f8a-ok':'f8a-no')+'">regla 2 (≤ 2 dB bajo el diseño): '+(r2?'cumple':'no cumple')+'</text>';
+    $('#f8a-svg').innerHTML=h;
+    const acepta=r1&&r2;
+    let o='<span class="big">Llegan '+f(pot,1)+' dBm a la roseta (pérdida total '+f(perd,2)+' dB)</span>';
+    o+='<span>Diseño para esta casa: '+f(dis,1)+' dBm. Diferencia: '+f(dis-pot,1)+' dB. Margen sobre el borde de la ONT (−27): '+f(pot+27,1)+' dB.</span>';
+    o+='<span>'+(func?'La ONT funciona con esta luz.':'La ONT no funciona bien: está por debajo de su rango.')+' '+(acepta?'Según las reglas de Fibra Ejemplo, la instalación se acepta.':'Según las reglas de Fibra Ejemplo, hay que corregir antes de cerrar.')+'</span>';
+    if(r1&&!r2)o+='<span class="warn">Este es el caso engañoso: pasa el umbral de −24, pero faltan '+f(dis-pot,1)+' dB respecto del diseño. Algo resta de más.</span>';
+    if(decision!==null){
+      const bien=(decision===acepta);
+      o+='<span class="'+(bien?'ok':'warn')+'">Tu decisión: '+(decision?'aceptar':'rechazar')+'. '+(bien?'Coincide con las reglas.':(decision?'Ojo: esta instalación no cumple '+(!r1?'el umbral de −24 dBm':'la regla del diseño')+'.':'Cumple las dos reglas: rechazarla manda una visita de más.'))+'</span>';
+    }
+    $('#f8a-out').innerHTML=o;
+  }
+  ['#f8a-d','#f8a-s','#f8a-e','#f8a-c'].forEach(s=>$(s).addEventListener('input',()=>{decision=null;calc();}));
+  R.querySelectorAll('[data-casa]').forEach(b=>b.addEventListener('click',()=>{$('#f8a-d').value=b.dataset.casa;$('#f8a-s').value=0;$('#f8a-e').value=0;$('#f8a-c').value=0;decision=null;calc();}));
+  $('#f8a-acep').addEventListener('click',()=>{decision=true;calc();});
+  $('#f8a-rech').addEventListener('click',()=>{decision=false;calc();});
+  calc();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const R=document.querySelector('[id="08-lab-2"]');
+  const P=['App','FSM','Órdenes (OSS)','Gestor OLT','OLT','ACS'];
+  const PX=[50,145,250,360,460,550];
+  const OK='EJMP0001A2B3';
+  let modo='esc', k=0, pasos=[];
+  // cada paso: [desde, hasta, texto, tiempo(s), clase, telefono:{m,c,s}]
+  function armar(){
+    const ser=$('#f8b-ser').value.trim().toUpperCase(), fa=$('#f8b-falla').value;
+    const L=[];
+    L.push([0,1,'listo para activar: '+ser+' · −21,3 dBm',1,'',{m:'Activación pedida',s:'Serial '+ser+'. Esperando a la red…'}]);
+    L.push([1,2,'resultado de la tarea de campo',1,'',{m:'Activación en curso',s:'El FSM entregó el resultado al gestor de órdenes.'}]);
+    L.push([2,3,'autorizar '+ser+' en 0/5/3',1,'',{m:'Activación en curso',s:'Autorizando la ONT en la OLT…'}]);
+    if(fa==='gestor'){
+      L.push([2,3,'reintento 1 (sin respuesta)',30,'x',{m:'Activación en espera, reintentando',c:'x',s:'El gestor de OLT no responde. No reinicies la ONT: el sistema reintenta solo.'}]);
+      L.push([2,3,'reintento 2 (sin respuesta)',60,'x',{m:'Activación en espera, reintentando',c:'x',s:'Segundo reintento sin respuesta.'}]);
+      L.push([2,1,'falla: gestor de OLT sin respuesta',600,'x',{m:'No se pudo activar',c:'x',s:'Pasaron 10 minutos. Botón «Soporte remoto» habilitado, con el serial y la potencia ya cargados.',fin:'soporte remoto (NOC)'}]);
+      return L;
+    }
+    if(fa==='luz'){
+      L.push([3,4,'¿ONT sin configurar en 0/5/3?',2,'',{m:'Activación en curso',s:'Buscando la ONT en el puerto…'}]);
+      L.push([4,3,'ninguna ONT nueva en 0/5/3',90,'x',{m:'La OLT no ve la ONT',c:'x',s:'Mide la potencia en la ONT y revisa el latiguillo. Si la luz LOS está roja, vuelve a la roseta.',fin:'el técnico (físico); si no hay luz en la caja, planta'}]);
+      return L;
+    }
+    L.push([3,4,'¿ONT sin configurar en 0/5/3?',2,'',{m:'Activación en curso',s:'Buscando la ONT en el puerto…'}]);
+    if(fa==='puerto'){
+      L.push([4,3,''+OK+' apareció en 0/5/4',2,'x',{m:'ONT en otro puerto',c:'x',s:'Apareció en 0/5/4; la orden la espera en 0/5/3. Revisa en qué puerto de la caja conectaste la acometida.',fin:'el técnico (caja NAP); si el error es del inventario, la oficina de altas'}]);
+      return L;
+    }
+    L.push([4,3,'sin configurar: '+OK,2,'',{m:'Activación en curso',s:'La OLT ve una ONT nueva en el puerto.'}]);
+    if(ser!==OK){
+      L.push([3,2,'no coincide: OLT ve '+OK+', orden dice '+ser,1,'x',{m:'El serial no coincide',c:'x',s:'La OLT ve '+OK+'; la orden dice '+ser+'. ¿Escanear de nuevo?',fin:'el técnico (volver a escanear); si la orden está mal, la oficina de altas'}]);
+      return L;
+    }
+    L.push([3,4,'autorizar ONT 1, perfil y servicios',4,'',{m:'Autorizando la ONT',s:'La OLT le asigna el número 1: 0/5/3/1.'}]);
+    L.push([4,3,'ONT en operación · recibe −21,6 dBm',20,'',{m:'ONT en línea',c:'ok',s:'La OLT informa −21,6 dBm (en la roseta mediste −21,3).'}]);
+    L.push([3,2,'autorizada en 0/5/3/1',1,'',{m:'ONT en línea',c:'ok',s:'Configurando el servicio…'}]);
+    L.push([2,5,'espera a la ONT: Wi-Fi de Elena (RADIUS, a la vez)',1,'',{m:'Configurando el Wi-Fi',s:'RADIUS crea la cuenta PLAN-200 al mismo tiempo.'}]);
+    if(fa==='acs'){
+      L.push([2,5,'la ONT no llamó al ACS',300,'x',{m:'ONT en línea, Wi-Fi pendiente',c:'x',s:'Hay internet por cable, pero el Wi-Fi tiene el nombre de fábrica. Puedes cerrar con la tarea pendiente; avísale a la clienta.',fin:'soporte remoto (ACS)'}]);
+      return L;
+    }
+    L.push([4,5,'la ONT llama: 0 BOOTSTRAP',30,'g',{m:'Configurando el Wi-Fi',s:'La ONT se presentó al ACS.'}]);
+    L.push([5,2,'Wi-Fi configurado',15,'',{m:'Configurando el Wi-Fi',s:'Verificando…'}]);
+    L.push([2,1,'servicio activo (verificado)',5,'',{m:'Servicio listo',c:'ok',s:'Ahora, la prueba de velocidad por cable.'}]);
+    L.push([1,0,'Servicio listo',1,'',{m:'Servicio listo',c:'ok',s:'ONT 0/5/3/1 en línea, Wi-Fi configurado. Mide la velocidad por cable.',fin:'nadie: no hizo falta escalar'}]);
+    return L;
+  }
+  function dibujar(){
+    let h='';
+    P.forEach((n,i)=>{const w=i===2?96:84;h+='<rect x="'+(PX[i]-w/2)+'" y="8" width="'+w+'" height="26" rx="6" class="f8b-p"/><text x="'+PX[i]+'" y="25" text-anchor="middle" class="f8b-pn">'+n+'</text><line x1="'+PX[i]+'" y1="34" x2="'+PX[i]+'" y2="372" class="f8b-v"/>';});
+    for(let i=0;i<k;i++){
+      const s=pasos[i], y=58+i*23, x1=PX[s[0]], x2=PX[s[1]], c=s[4], dir=x2>x1?1:-1;
+      h+='<line x1="'+x1+'" y1="'+y+'" x2="'+(x2-dir*6)+'" y2="'+y+'" class="f8b-m '+c+'"/>';
+      h+='<path d="M'+x2+' '+y+' l'+(-dir*8)+' -4 0 8z" class="f8b-ah '+(c==='x'?'x':'')+'"/>';
+      const xm=(x1+x2)/2;
+      h+='<text x="'+Math.max(4,Math.min(596,xm))+'" y="'+(y-4)+'" text-anchor="middle" class="f8b-mt '+(c==='x'?'x':'')+'">'+(i+1)+'. '+s[2]+'</text>';
+    }
+    $('#f8b-svg').innerHTML=h;
+  }
+  function pintar(){
+    dibujar();
+    const t=pasos.slice(0,k).reduce((a,s)=>a+s[3],0);
+    const ult=k?pasos[k-1][5]:{m:'Orden en sitio',s:'Potencia en la roseta: −21,3 dBm (pasa). Toca «Siguiente mensaje» para pedir la activación.'};
+    $('#f8b-tel').innerHTML='<div class="f8b-msg '+(ult.c||'')+'">'+ult.m+'</div><div class="f8b-sub">'+ult.s+'</div><div class="f8b-sub" style="margin-top:8px">Tiempo desde que tocaste «Activar»: '+(t<90?t+' s':(Math.round(t/6)/10).toLocaleString('es')+' min')+'</div>';
+    $('#f8b-paso').disabled=k>=pasos.length;$('#f8b-todo').disabled=k>=pasos.length;
+    let o='<span class="big">Mensaje '+k+' de '+pasos.length+'</span>';
+    if(k>=pasos.length){
+      const fin=pasos[pasos.length-1][5];
+      o+='<span class="'+(fin.c==='ok'?'ok':'warn')+'">Resultado: '+fin.m+'. A quién le toca: '+fin.fin+'.</span>';
+      if(fin.c==='ok')o+='<span>Nadie en la oficina tocó nada: la app pidió con un serial escaneado y una potencia en umbral, y los sistemas hicieron el resto.</span>';
+      else o+='<span>La app no dice solo «error»: dice qué paso falló, qué puede hacer el técnico y a quién le toca si él no puede.</span>';
+    } else o+='<span>Orden de la activación: primero la OLT; después, a la vez, RADIUS y el ACS; al final, la verificación.</span>';
+    $('#f8b-out').innerHTML=o;
+  }
+  function reset(){pasos=armar();k=0;pintar();}
+  R.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{
+    modo=b.dataset.modo;R.querySelectorAll('[data-modo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    const inp=$('#f8b-ser');
+    if(modo==='esc'){inp.value=OK;inp.readOnly=true;}else{inp.value='EJMP0001A283';inp.readOnly=false;}
+    reset();
+  }));
+  $('#f8b-ser').addEventListener('input',reset);
+  $('#f8b-falla').addEventListener('change',reset);
+  $('#f8b-paso').addEventListener('click',()=>{if(k<pasos.length){k++;pintar();}});
+  $('#f8b-todo').addEventListener('click',()=>{k=pasos.length;pintar();});
+  $('#f8b-rei').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

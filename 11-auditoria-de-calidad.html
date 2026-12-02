@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auditoría de calidad · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="auditoria-de-calidad">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 18</span><h1>Auditoría de calidad: fotos revisadas, visitas de control y encuestas</h1><p class="lede">Nadie puede volver a cada casa a revisar el trabajo. Este capítulo muestra cómo un FSM decide qué revisar, cómo se revisan las fotos de cierre, cuándo hace falta ir en persona, qué hacer con la nota del cliente y cómo se arma el puntaje de calidad de cada técnico y de cada contratista.</p></header>
+<section><div class="prose"><p>Viernes, cuatro de la tarde. Leonor, la supervisora de campo de la central Norte, tiene dos horas reservadas para la calidad de la semana. En Las Acacias se cerraron 54 órdenes: instalaciones, reparaciones, retiros. Cada una trae entre cuatro y ocho fotos. Revisarlas todas son más de trescientas fotos, y Leonor sabe que después de la foto número cien ya no mira con la misma atención.</p><p>Así que no las revisa todas. El FSM le propone quince órdenes: cinco de Hugo, de Cuadrillas del Valle, que la semana pasada tuvo dos rechazos; cuatro de Ramón, la otra cuadrilla del contratista; y seis repartidas entre los técnicos propios. En la tercera orden de Hugo, la foto de la acometida muestra el cable tenso de poste a fachada, sin grapas y sin la curva de reserva. Leonor la rechaza, elige el motivo «acometida sin grapas» y el FSM crea una orden de corrección para Cuadrillas del Valle con plazo de 72 horas.</p><p>Este capítulo cuenta cómo se audita el trabajo de campo sin volver a cada casa: qué se audita, cómo se revisan las fotos, cuántas órdenes hay que mirar y de quién, cuándo hace falta una visita en persona, qué hacer con la nota del cliente y cómo todo eso termina en un puntaje de calidad.</p></div></section>
+<section><h2>El inspector de obra</h2><div class="analogia"><b>Imagínalo así</b><p>En la construcción de un edificio, el inspector de obra no revisa cada ladrillo. Pasa por la obra unas horas por semana y mira donde más importa: los encofrados antes de llenar con hormigón, las uniones de las vigas, los pisos que hizo la cuadrilla nueva. Si encuentra un problema, no lo arregla él: lo anota en el libro de obra, pide la corrección y vuelve a mirar ese mismo punto la semana siguiente. Y con el tiempo sabe qué cuadrilla necesita más visitas y cuál casi ninguna.</p></div><div class="prose"><p>La <b>auditoría de calidad</b> (<i>quality audit</i>) en campo funciona igual. No se revisa todo: se revisa una <b>muestra</b> (<i>sample</i>) elegida con criterio, se mira lo que más importa con una lista fija, y cada hallazgo vuelve como una corrección y como un aprendizaje. Lo que el FSM agrega es memoria y aritmética: recuerda qué encontró en cada técnico y calcula dónde conviene mirar la semana siguiente.</p></div></section>
+<section><h2>Qué se audita</h2><div class="prose"><p>Una orden cerrada se puede auditar en cinco dimensiones. Cada una tiene su evidencia y su forma de revisarla:</p><div class="tbl"><table><thead><tr><th>Dimensión</th><th>Qué se revisa</th><th>Evidencia</th><th>Cómo se revisa</th></tr></thead><tbody><tr><td>Instalación prolija</td><td>Acometida fijada con grapas, curva de reserva, roseta firme, caja NAP ordenada y etiquetada</td><td>Fotos de la acometida, la roseta y la caja</td><td>Revisión de fotos; visita si hay duda</td></tr><tr><td>Mediciones</td><td>Potencia en la roseta dentro del umbral de −24 dBm, prueba de velocidad por cable</td><td>La foto del medidor y los valores en la orden</td><td>Automática: el FSM compara con el umbral</td></tr><tr><td>Fotos</td><td>Que estén todas, nítidas y del lugar correcto</td><td>Las fotos y sus metadatos (hora y ubicación)</td><td>Revisión de fotos</td></tr><tr><td>Materiales</td><td>Que lo consumido coincida con lo que se ve</td><td>El consumo de la orden contra las fotos</td><td>Revisión cruzada con el inventario</td></tr><tr><td>Trato al cliente</td><td>Puntualidad, explicación, limpieza, respeto</td><td>La encuesta y los reclamos</td><td>La voz del cliente</td></tr></tbody></table></div><p>Dos de las cinco no necesitan a una persona. Las <b>mediciones</b> las revisa el FSM solo, porque son números: si la potencia guardada con la orden está fuera del umbral, la orden se marca sin que nadie mire (capítulo <a href="08-medir-y-activar.html">Medir y activar</a>). Los <b>materiales</b> también se cruzan solos con el inventario de la camioneta (capítulo <a href="09-inventario-en-campo.html">Inventario en campo</a>). Las otras tres, la instalación prolija, las fotos y el trato, necesitan ojos humanos o, cada vez más, ayuda de una máquina.</p></div><figure class="fig fig-esquema" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:760px" role="img" aria-label="Cinco dimensiones de la auditoría y tres maneras de revisarlas. A la izquierda, una orden cerrada con fotos, mediciones, consumo de materiales y encuesta. En el centro, las cinco dimensiones: instalación prolija, mediciones, fotos, materiales y trato al cliente. A la derecha, tres carriles: revisión automática del FSM sobre el cien por ciento de las órdenes, para mediciones y materiales; revisión de fotos por una persona sobre una muestra, para instalación prolija y fotos; y visita en campo sobre una muestra más chica, para la instalación prolija y el trato. El trato también llega por la encuesta del cliente. Abajo, el costo por orden: casi cero, unos minutos y una hora de supervisor.">
+  <defs>
+    <marker id="f111-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="20" y="60" width="200" height="260" rx="12" class="c-apl"/>
+  <text x="40" y="88" class="t t-b">Orden cerrada</text>
+  <text x="40" y="112" class="t" style="font-size:12px">OT de la casa 433</text>
+  <g class="t" style="font-size:12px">
+    <text x="40" y="150">· 6 fotos con hora</text><text x="52" y="168">y ubicación</text>
+    <text x="40" y="196">· potencia y velocidad</text>
+    <text x="40" y="224">· consumo de materiales</text>
+    <text x="40" y="252">· encuesta del cliente</text>
+    <text x="52" y="270">(llega por el CRM)</text>
+  </g>
+  <g>
+    <rect x="300" y="50" width="220" height="40" rx="8" class="caja"/><text x="410" y="75" text-anchor="middle" class="t t-b">Instalación prolija</text>
+    <rect x="300" y="110" width="220" height="40" rx="8" class="caja"/><text x="410" y="135" text-anchor="middle" class="t t-b">Mediciones</text>
+    <rect x="300" y="170" width="220" height="40" rx="8" class="caja"/><text x="410" y="195" text-anchor="middle" class="t t-b">Fotos</text>
+    <rect x="300" y="230" width="220" height="40" rx="8" class="caja"/><text x="410" y="255" text-anchor="middle" class="t t-b">Materiales</text>
+    <rect x="300" y="290" width="220" height="40" rx="8" class="caja"/><text x="410" y="315" text-anchor="middle" class="t t-b">Trato al cliente</text>
+  </g>
+  <path d="M220 190 H260" class="ln" style="stroke-width:2"/><path d="M260 70 V310 M260 70 H298 M260 130 H298 M260 190 H298 M260 250 H298 M260 310 H298" class="ln"/>
+
+  <rect x="620" y="40" width="320" height="80" rx="10" class="c-enl"/>
+  <text x="636" y="64" class="t t-b">Automática (FSM)</text>
+  <text x="636" y="84" class="t" style="font-size:12px">reglas contra el umbral y el inventario</text>
+  <text x="636" y="104" class="t t-b" style="font-size:12px">100 % de las órdenes</text>
+  <rect x="620" y="160" width="320" height="80" rx="10" class="c-red"/>
+  <text x="636" y="184" class="t t-b">Revisión de fotos (persona)</text>
+  <text x="636" y="204" class="t" style="font-size:12px">lista de chequeo, con ayuda de visión</text>
+  <text x="636" y="224" class="t t-b" style="font-size:12px">una muestra, unos minutos por orden</text>
+  <rect x="620" y="280" width="320" height="80" rx="10" class="c-fis"/>
+  <text x="636" y="304" class="t t-b">Visita en campo</text>
+  <text x="636" y="324" class="t" style="font-size:12px">supervisor en la casa, con permiso</text>
+  <text x="636" y="344" class="t t-b" style="font-size:12px">muestra chica, una hora por orden</text>
+
+  <g style="stroke-width:1.6">
+    <path d="M520 130 C570 130 570 80 618 80" class="ln" marker-end="url(#f111-fl)"/>
+    <path d="M520 250 C570 250 570 90 618 92" class="ln" marker-end="url(#f111-fl)"/>
+    <path d="M520 70 C570 70 570 190 618 192" class="ln" marker-end="url(#f111-fl)"/>
+    <path d="M520 190 C560 190 570 205 618 205" class="ln" marker-end="url(#f111-fl)"/>
+    <path d="M520 74 C590 120 580 300 618 306" class="ln ln-d" marker-end="url(#f111-fl)"/>
+    <path d="M520 310 C570 310 580 320 618 320" class="ln" marker-end="url(#f111-fl)"/>
+  </g>
+  <text x="480" y="398" text-anchor="middle" class="t t-m" style="font-size:12px">El trato al cliente también llega por la encuesta, que envía el CRM. Lo automático se revisa siempre; lo humano, por muestra.</text>
+</svg></div><figcaption><b>Cinco dimensiones, tres maneras de revisarlas.</b> A la izquierda, una orden cerrada con su evidencia: fotos, mediciones, consumo de materiales y la encuesta del cliente. En el centro, las cinco dimensiones de la tabla. A la derecha, tres carriles de revisión: automática (el FSM compara mediciones y materiales con reglas, sobre el cien por ciento de las órdenes), revisión de fotos (una persona, sobre una muestra) y visita en campo (sobre una muestra mucho más chica). Las flechas muestran qué dimensión va a qué carril; la punteada, que la instalación prolija también se mira en la visita. En cada carril, su alcance y su costo por orden, de casi cero a una hora de supervisor.</figcaption></figure></section>
+<section><h2>Revisión de fotos</h2><div class="prose"><p>La foto es la evidencia más barata del trabajo de campo: el técnico la toma en segundos y una persona la revisa en otros pocos, desde una oficina, sin manejar hasta Las Acacias. Para que sirva, la revisión necesita tres cosas.</p><p><b>Una lista de chequeo por tipo de foto.</b> El auditor no mira «si está bien»: responde preguntas cerradas. En Fibra Ejemplo, la lista de la acometida pregunta si el cable está fijado con grapas cada pocos metros y si deja una curva de reserva antes de entrar a la casa; la de la caja NAP, si está ordenada y si el puerto lleva la etiqueta del cliente; la de la roseta, si la foto es nítida y se ve el conector; la de la medición, si se lee el valor del medidor. Cada «no» es un <b>motivo de rechazo</b> (<i>rejection reason</i>) de una lista fija, con la misma lógica que el catálogo de códigos del capítulo <a href="10-cierre-y-codigos.html">Cierre y códigos</a>: «foto de la roseta borrosa», «acometida sin grapas», «sin foto de la medición», «caja NAP desordenada», «falta la etiqueta del cliente en la caja NAP», «cable sin curva de reserva».</p><p><b>Metadatos que se revisan solos.</b> Cada foto que toma la app lleva la hora, la ubicación del teléfono y el identificador de la orden (capítulo <a href="07-app-del-tecnico.html">La app del técnico</a>). El FSM comprueba sin ayuda que la foto se tomó durante la visita y a pocos metros de la casa, y que no es la misma foto subida en dos órdenes. Ese control evita la trampa más vieja de todas: la foto bonita de una instalación ajena.</p><p><b>Auditores que coinciden.</b> Dos personas que miran la misma foto con la misma lista deberían decidir lo mismo. Si no lo hacen, el técnico recibe rechazos según quién le tocó, y deja de confiar en la auditoría. Por eso los auditores se <b>calibran</b> (<i>calibration</i>): cada cierto tiempo revisan juntos el mismo lote de fotos, comparan sus decisiones y discuten las diferencias hasta que la lista quede clara. La coincidencia se mide con un porcentaje simple o con un índice que descuenta lo que coincidirían por azar.</p><p>Pruébalo con veinte fotos de cierre de Las Acacias.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Revisor de fotos</h3></div><p class="hint">Revisa veinte fotos de cierre de Las Acacias con la lista de chequeo de cada tipo (roseta, acometida, caja NAP y medición). Aprueba o rechaza cada una. Al terminar, compara tus decisiones con las de Leonor y mira en cuáles no coinciden y por qué.</p><style>
+[id="11-lab-1"] .f11a-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 14px;font-size:.84rem}
+[id="11-lab-1"] .f11a-lista b{font-family:var(--f-display)}
+[id="11-lab-1"] .f11a-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+[id="11-lab-1"] .f11a-c{border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--card);display:grid;gap:4px}
+[id="11-lab-1"] .f11a-c.ap{border-color:var(--good)}
+[id="11-lab-1"] .f11a-c.re{border-color:var(--warm)}
+[id="11-lab-1"] .f11a-c.dif{box-shadow:0 0 0 3px var(--accent-soft)}
+[id="11-lab-1"] .f11a-c svg{width:100%;height:auto;display:block;border-radius:5px;background:var(--paper)}
+[id="11-lab-1"] .f11a-c small{font:600 .74rem var(--f-display);color:var(--muted)}
+[id="11-lab-1"] .f11a-c .btns button{padding:4px 8px;font-size:.78rem;flex:1}
+[id="11-lab-1"] .f11a-c .f11a-l{font-size:.76rem;line-height:1.25;color:var(--ink)}
+</style>
+<div class="f11a-lista">
+  <div><b>Roseta:</b> la foto es nítida y se ve el conector.</div>
+  <div><b>Acometida:</b> fijada con grapas cada pocos metros y con curva de reserva antes de entrar.</div>
+  <div><b>Caja NAP:</b> ordenada, y el puerto lleva la etiqueta del cliente.</div>
+  <div><b>Medición:</b> el valor del medidor se lee y está en −24 dBm o mejor.</div>
+</div>
+<div class="f11a-grid" id="f11a-grid"></div>
+<div class="btns"><button type="button" class="primary" id="f11a-comp">Comparar con Leonor</button><button type="button" id="f11a-reset">Empezar de nuevo</button></div>
+<div class="readout texto" id="f11a-out" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="f11a-bl3"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="f11a-bl1"><feGaussianBlur stdDeviation="0.9"/></filter>
+</defs></svg></div><div class="prose"><h3>La ayuda de la visión por computador</h3><p>Revisar fotos a mano no escala: con cientos de órdenes por día, una persona solo puede mirar una parte. La <b>visión por computador</b> (<i>computer vision</i>), la rama de la inteligencia artificial que enseña a las computadoras a interpretar imágenes, puede revisar el cien por ciento de las fotos en busca de lo evidente: una foto borrosa, una foto oscura, una caja NAP sin etiqueta, un medidor cuyo valor se puede leer y comparar con el que cargó el técnico. Lo que la máquina marca como dudoso pasa a una persona.</p><p>El reparto que funciona es ese: la máquina filtra todo y la persona decide lo difícil. Un modelo que aprueba solo sin que nadie lo revise termina aprendiendo los errores de las fotos con que se entrenó. Cómo se entrenan y se evalúan esos modelos está en el curso <a href="https://aaramirez.github.io/vision-por-computador/temario.html" target="_blank" rel="noopener">Visión por computador</a>.</p></div></section>
+<section><h2>Muestreo: cuántas órdenes revisar y de quién</h2><div class="prose"><p>Si no se revisa todo, hay que decidir cuántas órdenes y cuáles. La pregunta de fondo es estadística: <b>¿con qué probabilidad encuentro un problema que existe?</b></p><p>Supón que Hugo deja un error de instalación en una de cada cuatro órdenes (25 %) y que Leonor revisa cinco de sus órdenes por semana, elegidas al azar. La probabilidad de que ninguna de las cinco tenga error es 0,75 × 0,75 × 0,75 × 0,75 × 0,75, más o menos 0,24. Es decir, Leonor encuentra al menos un error de Hugo tres semanas de cada cuatro. Si en cambio el técnico se equivoca en una de cada cincuenta órdenes (2 %), con cinco órdenes por semana lo detecta menos de una semana de cada diez: la mayoría de las semanas, su muestra sale limpia aunque el problema exista.</p><p>La fórmula general es una sola línea:</p><blockquote><p>probabilidad de encontrar al menos un error = 1 − (1 − tasa de error) elevado al número de órdenes revisadas</p></blockquote><p>De ahí salen dos reglas prácticas. La primera: <b>una muestra chica encuentra los problemas grandes y casi nunca los chicos.</b> Para ver una tasa del 2 % con un 90 % de probabilidad hacen falta unas 115 órdenes, más de las que un técnico cierra en un mes. La segunda: <b>la muestra se tiene que mover hacia donde están los problemas.</b> Revisar lo mismo a todos gasta la mayor parte del esfuerzo en técnicos que casi no fallan.</p></div><figure class="fig fig-comparacion" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:700px" role="img" aria-label="Probabilidad de encontrar al menos un error según cuántas órdenes se revisan, de 0 a 50, para cuatro tasas de error: 25, 10, 5 y 2 por ciento. La de 25 por ciento pasa el 90 por ciento con 8 órdenes; la de 10, con 22; la de 5, con 45; la de 2 no llega al 70 por ciento con 50 órdenes. Una línea punteada marca el 90 por ciento.">
+<line x1="80" y1="330" x2="700" y2="330" class="ln"/><line x1="80" y1="60" x2="80" y2="330" class="ln"/>
+<line x1="80" y1="330" x2="700" y2="330" class="ln" style="stroke:var(--grid)"/><text x="72" y="334" text-anchor="end" class="t t-m" style="font-size:12px">0 %</text>
+<line x1="80" y1="262" x2="700" y2="262" class="ln" style="stroke:var(--grid)"/><text x="72" y="266" text-anchor="end" class="t t-m" style="font-size:12px">25 %</text>
+<line x1="80" y1="195" x2="700" y2="195" class="ln" style="stroke:var(--grid)"/><text x="72" y="199" text-anchor="end" class="t t-m" style="font-size:12px">50 %</text>
+<line x1="80" y1="128" x2="700" y2="128" class="ln" style="stroke:var(--grid)"/><text x="72" y="132" text-anchor="end" class="t t-m" style="font-size:12px">75 %</text>
+<line x1="80" y1="60" x2="700" y2="60" class="ln" style="stroke:var(--grid)"/><text x="72" y="64" text-anchor="end" class="t t-m" style="font-size:12px">100 %</text>
+<text x="80" y="350" text-anchor="middle" class="t t-m" style="font-size:12px">0</text>
+<text x="204" y="350" text-anchor="middle" class="t t-m" style="font-size:12px">10</text>
+<text x="328" y="350" text-anchor="middle" class="t t-m" style="font-size:12px">20</text>
+<text x="452" y="350" text-anchor="middle" class="t t-m" style="font-size:12px">30</text>
+<text x="576" y="350" text-anchor="middle" class="t t-m" style="font-size:12px">40</text>
+<text x="700" y="350" text-anchor="middle" class="t t-m" style="font-size:12px">50</text>
+<text x="390" y="374" text-anchor="middle" class="t t-m" style="font-size:12px">órdenes revisadas</text><text x="20" y="44" class="t t-m" style="font-size:12px">probabilidad de encontrar al menos un error</text>
+<line x1="80" y1="87" x2="700" y2="87" class="ln ln-d" style="stroke-width:1.6"/><text x="84" y="81" class="t t-b" style="font-size:12px">90 %</text>
+<path d="M80.0 330.0 L92.4 262.5 L104.8 211.9 L117.2 173.9 L129.6 145.4 L142.0 124.1 L154.4 108.1 L166.8 96.0 L179.2 87.0 L191.6 80.3 L204.0 75.2 L216.4 71.4 L228.8 68.6 L241.2 66.4 L253.6 64.8 L266.0 63.6 L278.4 62.7 L290.8 62.0 L303.2 61.5 L315.6 61.1 L328.0 60.9 L340.4 60.6 L352.8 60.5 L365.2 60.4 L377.6 60.3 L390.0 60.2 L402.4 60.2 L414.8 60.1 L427.2 60.1 L439.6 60.1 L452.0 60.0 L464.4 60.0 L476.8 60.0 L489.2 60.0 L501.6 60.0 L514.0 60.0 L526.4 60.0 L538.8 60.0 L551.2 60.0 L563.6 60.0 L576.0 60.0 L588.4 60.0 L600.8 60.0 L613.2 60.0 L625.6 60.0 L638.0 60.0 L650.4 60.0 L662.8 60.0 L675.2 60.0 L687.6 60.0 L700.0 60.0" style="fill:none;stroke:var(--warm);stroke-width:3"/>
+<circle cx="179.2" cy="87.0" r="5" style="fill:var(--warm)"/>
+<text x="185.2" y="105.0" class="t" style="font-size:12px">8</text>
+<path d="M80.0 330.0 L92.4 303.0 L104.8 278.7 L117.2 256.8 L129.6 237.1 L142.0 219.4 L154.4 203.5 L166.8 189.1 L179.2 176.2 L191.6 164.6 L204.0 154.1 L216.4 144.7 L228.8 136.3 L241.2 128.6 L253.6 121.8 L266.0 115.6 L278.4 110.0 L290.8 105.0 L303.2 100.5 L315.6 96.5 L328.0 92.8 L340.4 89.5 L352.8 86.6 L365.2 83.9 L377.6 81.5 L390.0 79.4 L402.4 77.4 L414.8 75.7 L427.2 74.1 L439.6 72.7 L452.0 71.4 L464.4 70.3 L476.8 69.3 L489.2 68.3 L501.6 67.5 L514.0 66.8 L526.4 66.1 L538.8 65.5 L551.2 64.9 L563.6 64.4 L576.0 64.0 L588.4 63.6 L600.8 63.2 L613.2 62.9 L625.6 62.6 L638.0 62.4 L650.4 62.1 L662.8 61.9 L675.2 61.7 L687.6 61.5 L700.0 61.4" style="fill:none;stroke:var(--c-apl);stroke-width:3"/>
+<circle cx="352.8" cy="86.6" r="5" style="fill:var(--c-apl)"/>
+<text x="358.8" y="104.6" class="t" style="font-size:12px">22</text>
+<path d="M80.0 330.0 L92.4 316.5 L104.8 303.7 L117.2 291.5 L129.6 279.9 L142.0 268.9 L154.4 258.5 L166.8 248.6 L179.2 239.1 L191.6 230.2 L204.0 221.7 L216.4 213.6 L228.8 205.9 L241.2 198.6 L253.6 191.7 L266.0 185.1 L278.4 178.8 L290.8 172.9 L303.2 167.2 L315.6 161.9 L328.0 156.8 L340.4 152.0 L352.8 147.4 L365.2 143.0 L377.6 138.8 L390.0 134.9 L402.4 131.2 L414.8 127.6 L427.2 124.2 L439.6 121.0 L452.0 118.0 L464.4 115.1 L476.8 112.3 L489.2 109.7 L501.6 107.2 L514.0 104.8 L526.4 102.6 L538.8 100.5 L551.2 98.4 L563.6 96.5 L576.0 94.7 L588.4 93.0 L600.8 91.3 L613.2 89.7 L625.6 88.3 L638.0 86.8 L650.4 85.5 L662.8 84.2 L675.2 83.0 L687.6 81.9 L700.0 80.8" style="fill:none;stroke:var(--c-red);stroke-width:3"/>
+<circle cx="638.0" cy="86.8" r="5" style="fill:var(--c-red)"/>
+<text x="644.0" y="104.8" class="t" style="font-size:12px">45</text>
+<path d="M80.0 330.0 L92.4 324.6 L104.8 319.3 L117.2 314.1 L129.6 309.0 L142.0 304.1 L154.4 299.2 L166.8 294.4 L179.2 289.7 L191.6 285.1 L204.0 280.6 L216.4 276.2 L228.8 271.9 L241.2 267.6 L253.6 263.5 L266.0 259.4 L278.4 255.4 L290.8 251.5 L303.2 247.7 L315.6 243.9 L328.0 240.3 L340.4 236.6 L352.8 233.1 L365.2 229.7 L377.6 226.3 L390.0 222.9 L402.4 219.7 L414.8 216.5 L427.2 213.4 L439.6 210.3 L452.0 207.3 L464.4 204.3 L476.8 201.4 L489.2 198.6 L501.6 195.8 L514.0 193.1 L526.4 190.5 L538.8 187.9 L551.2 185.3 L563.6 182.8 L576.0 180.3 L588.4 177.9 L600.8 175.6 L613.2 173.3 L625.6 171.0 L638.0 168.8 L650.4 166.6 L662.8 164.5 L675.2 162.4 L687.6 160.3 L700.0 158.3" style="fill:none;stroke:var(--muted);stroke-width:3"/>
+<rect x="478" y="250" width="216" height="70" rx="6" class="caja"/>
+<line x1="490" y1="268" x2="506" y2="268" style="stroke:var(--warm);stroke-width:3"/><text x="510" y="272" class="t" style="font-size:12px">25 % (Hugo)</text>
+<line x1="600" y1="268" x2="616" y2="268" style="stroke:var(--c-apl);stroke-width:3"/><text x="620" y="272" class="t" style="font-size:12px">10 %</text>
+<line x1="490" y1="296" x2="506" y2="296" style="stroke:var(--c-red);stroke-width:3"/><text x="510" y="300" class="t" style="font-size:12px">5 %</text>
+<line x1="600" y1="296" x2="616" y2="296" style="stroke:var(--muted);stroke-width:3"/><text x="620" y="300" class="t" style="font-size:12px">2 %</text>
+</svg></div><figcaption><b>La probabilidad de encontrar al menos un error, según cuántas órdenes se revisan.</b> El eje horizontal va de 0 a 50 órdenes revisadas; el vertical, de 0 a 100 % de probabilidad. Cuatro curvas, una por tasa de error real: 25 % (la de Hugo), 10 %, 5 % y 2 %. La curva de 25 % pasa el 90 % con 8 órdenes; la de 10 %, con 22; la de 5 %, con 45; la de 2 % no llega al 70 % ni con 50 órdenes. Una línea horizontal punteada marca el 90 %. Abajo, la lectura: los problemas grandes se ven con muestras chicas; los chicos necesitan muestras que casi nunca se pagan.</figcaption></figure><div class="prose"><p>Esa es la idea del <b>muestreo dirigido</b> (<i>risk-based sampling</i>): cada semana, el peso de cada técnico en el sorteo depende de lo que se encontró antes. Quien tuvo rechazos recientes pesa más; quien lleva semanas limpio pesa menos, pero nunca cero, porque un técnico que sabe que nunca lo van a revisar deja de cuidar las fotos. Se suma también el peso de lo nuevo: un técnico recién llegado, un contratista que acaba de entrar a la zona o un tipo de orden que cambió de procedimiento.</p><p>Las bases del muestreo (aleatorio, estratificado, por conglomerados) y el control estadístico de calidad están a fondo en el curso <a href="https://aaramirez.github.io/mate-muestreo/temario.html" target="_blank" rel="noopener">Muestreo y control de calidad</a>. Aquí basta con mover los números y ver qué pasa.</p></div><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Cuántas audito?</h3></div><p class="hint">Mueve el tamaño de la muestra semanal y la tasa de errores real de un contratista, y mira con qué probabilidad lo detectas en una semana, cuántos errores esperas encontrar y cuántas semanas pasan, en promedio, antes de verlo. Compara con un contratista que se equivoca poco.</p><style>
+[id="11-lab-2"] svg{min-width:520px;width:100%;height:auto;display:block;font-family:var(--f-display)}
+[id="11-lab-2"] .f11b-tx{fill:var(--muted);font-size:12px}
+[id="11-lab-2"] .f11b-tb{fill:var(--ink);font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+</style>
+<div class="ctls">
+  <label class="ctl">Órdenes revisadas por semana <output id="f11b-nv">5</output><input type="range" id="f11b-n" min="1" max="50" step="1" value="5" aria-label="Órdenes revisadas por semana"></label>
+  <label class="ctl">Tasa de errores real del contratista <output id="f11b-pv">25 %</output><input type="range" id="f11b-p" min="1" max="40" step="1" value="25" aria-label="Tasa de errores real del contratista"></label>
+  <label class="ctl">Tasa de un técnico cuidadoso, para comparar <output id="f11b-qv">3 %</output><input type="range" id="f11b-q" min="1" max="20" step="1" value="3" aria-label="Tasa de errores de un técnico cuidadoso"></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f11b-svg" viewBox="0 0 600 260" role="img" aria-label="Probabilidad de encontrar al menos un error según el número de órdenes revisadas, para las dos tasas de error"></svg></div>
+<div class="readout texto" id="f11b-out" aria-live="polite"></div>
+<p class="hint">Se supone que las órdenes se eligen al azar y que cada una tiene error con la misma probabilidad. Probabilidad de ver al menos uno = 1 − (1 − tasa) elevado a n.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Sortea la muestra semanal con más peso a quien tuvo rechazos</h3></div><p>Con el código de ejemplo del curso, vas a sortear la muestra de auditoría de una semana de dos maneras, pareja (todas las órdenes pesan igual) y con peso (cada cuadrilla pesa según sus rechazos de las semanas anteriores), y a comparar cuántos errores encuentra cada una con el mismo esfuerzo. El archivo <code>datos/auditorias.csv</code> trae la revisión de fotos de todas las órdenes completadas, como si se pudiera saber de antemano qué encontraría cada revisión: así se puede medir cada forma de sortear. Necesitas Python 3.11 o más nuevo y el proyecto <code>fsm-ejemplo</code> instalado como dice su <code>README.md</code>. Los comandos van desde la carpeta <code>fsm-ejemplo</code>, con el entorno virtual activado.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap11.muestreo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap11.muestreo --semana 2026-11-23 --muestra 15</code><button type="button" class="copiar">Copiar</button></div></div></div><p>El corazón de la solución (<code>cap11/muestreo.py</code>) es el peso de cada cuadrilla, que nunca llega a cero aunque no haya tenido rechazos, y un sorteo sin repetir con esas probabilidades:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def pesos_por_cuadrilla(historia):</span>
+<span class="ln">    g = historia.groupby("tecnico").agg(revisadas=("orden", "count"),</span>
+<span class="ln">                                         rechazos=("resultado", lambda s: (s == "rechazada").sum()))</span>
+<span class="ln">    g["peso"] = (g.rechazos + 1) / (g.revisadas + 2)</span>
+<span class="ln">    return g</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def sortear(semana, n, pesos, rng):</span>
+<span class="ln">    p = None if pesos is None else semana.tecnico.map(pesos).fillna(pesos.mean()).to_numpy()</span>
+<span class="ln">    if p is not None:</span>
+<span class="ln">        p = p / p.sum()</span>
+<span class="ln">    elegidas = rng.choice(len(semana), size=min(n, len(semana)), replace=False, p=p)</span>
+<span class="ln">    return semana.iloc[elegidas]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Corre el primer comando y compara, para la semana del 16 de noviembre, cuántos errores encuentra en promedio cada forma de sortear.</span></li><li><span>Mira la tabla por técnico: cuántas órdenes de cada uno revisa cada sorteo.</span></li><li><span>Corre el segundo comando, con otra semana y una muestra de 15, y mira si la ventaja del sorteo con peso se mantiene.</span></li></ol><p><b>Qué observar:</b> en la semana del 16 de noviembre, 5 de las órdenes completadas tienen error. Revisando 20, el sorteo parejo encuentra en promedio 1,9 errores y el sorteo con peso, 3,2, con el mismo esfuerzo; con el sorteo parejo, casi una semana de cada diez no se encuentra ninguno. El sorteo con peso revisa casi el doble de órdenes de Hugo, que tiene una tasa de rechazo de más del 20 %, y algo más de Ramón, la otra cuadrilla de Cuadrillas del Valle; los técnicos propios siguen apareciendo, con menos órdenes cada uno: nadie queda fuera del sorteo.</p></div></section>
+<section><h2>Visitas de auditoría y la orden de corrección</h2><div class="prose"><p>Hay cosas que una foto no muestra: si la acometida roza contra una canaleta metálica, si la roseta está en el lugar que se acordó con el cliente, si el técnico dejó restos de cable en el jardín. Para eso existe la <b>visita de auditoría</b> (<i>field audit</i>): un supervisor, o un auditor del área de calidad, va a la casa después de la instalación, con permiso del cliente, y revisa con la misma lista que las fotos y unas preguntas más.</p><p>La visita es cara, una hora o más de una persona más el traslado, así que se reserva para tres casos: las órdenes cuya foto dejó dudas, una muestra chica de cada contratista nuevo y las casas que reclamaron pocos días después de la instalación. En Fibra Ejemplo, Leonor hace unas cinco visitas por semana en Las Acacias.</p><p>Cuando la foto o la visita encuentran algo mal, el hallazgo no termina en una anotación. El FSM crea una <b>orden de corrección</b> (<i>rework order</i>): una orden nueva, vinculada a la original, asignada a quien hizo el trabajo, con un plazo (en Fibra Ejemplo, 72 horas) y sin costo para el cliente. Si el que corrige es el contratista, la visita no se le paga; si no corrige en el plazo, la hace otra cuadrilla y el costo se le descuenta. La corrección se cierra con fotos nuevas que se revisan siempre, no por muestra.</p></div><figure class="fig fig-flujo" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 560" style="min-width:780px" role="img" aria-label="Flujo de un hallazgo a una corrección y a una capacitación. Uno: Leonor rechaza la foto de la acometida con el motivo acometida sin grapas. Dos: el FSM crea una orden de corrección vinculada, con plazo de 72 horas y costo cero para el cliente, para Cuadrillas del Valle. Tres: el contratista se la despacha a Hugo. Cuatro: Hugo corrige y cierra con fotos nuevas. Cinco: el FSM pide revisión obligatoria y Leonor aprueba. Seis: al cerrar el mes, el FSM suma rechazos por motivo y técnico y el área de capacitación cita a Hugo a un módulo de fijación de acometidas. Siete: el muestreo de la semana siguiente le da más peso a Hugo.">
+  <defs>
+    <marker id="f113-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="f113-fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--warm)"/></marker>
+  </defs>
+  <g>
+    <rect x="20" y="14" width="130" height="50" rx="10" class="caja"/><text x="85" y="36" text-anchor="middle" class="t t-b">Leonor</text><text x="85" y="54" text-anchor="middle" class="t t-m" style="font-size:12px">auditora</text>
+    <rect x="190" y="14" width="130" height="50" rx="10" class="c-apl"/><text x="255" y="44" text-anchor="middle" class="t t-b">FSM</text>
+    <rect x="360" y="14" width="150" height="50" rx="10" class="caja"/><text x="435" y="36" text-anchor="middle" class="t t-b">Contratista</text><text x="435" y="54" text-anchor="middle" class="t t-m" style="font-size:12px">Cuadrillas del Valle</text>
+    <rect x="550" y="14" width="120" height="50" rx="10" class="d-casa"/><text x="610" y="36" text-anchor="middle" class="t t-b">Hugo</text><text x="610" y="54" text-anchor="middle" class="t t-m" style="font-size:12px">técnico</text>
+    <rect x="700" y="14" width="120" height="50" rx="10" class="d-sis"/><text x="760" y="44" text-anchor="middle" class="t t-b">Capacitación</text>
+  </g>
+  <line x1="85" y1="64" x2="85" y2="530" class="vida"/><line x1="255" y1="64" x2="255" y2="530" class="vida"/><line x1="435" y1="64" x2="435" y2="530" class="vida"/><line x1="610" y1="64" x2="610" y2="530" class="vida"/><line x1="760" y1="64" x2="760" y2="530" class="vida"/>
+
+  <line x1="85" y1="104" x2="253" y2="104" class="ln" style="stroke:var(--warm);stroke-width:2.4" marker-end="url(#f113-fw)"/>
+  <text x="93" y="96" class="t" style="font-size:12px">① rechazo: «acometida sin grapas»</text>
+  <rect x="240" y="118" width="30" height="44" rx="4" class="c-apl"/>
+  <text x="278" y="136" class="t t-b" style="font-size:12px">② orden de corrección</text>
+  <text x="278" y="154" class="t" style="font-size:12px">vinculada · 72 h · costo cero</text>
+  <line x1="255" y1="190" x2="433" y2="190" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f113-fa)"/>
+  <line x1="435" y1="230" x2="608" y2="230" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f113-fa)"/>
+  <text x="443" y="222" class="t" style="font-size:12px">③ despacho</text>
+  <line x1="610" y1="276" x2="257" y2="276" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f113-fa)"/>
+  <text x="300" y="268" class="t" style="font-size:12px">④ corregida, con fotos nuevas</text>
+  <line x1="255" y1="320" x2="87" y2="320" class="ln s-apl ln-d" style="stroke-width:2" marker-end="url(#f113-fa)"/>
+  <text x="95" y="312" class="t" style="font-size:12px">⑤ revisión obligatoria</text>
+  <text x="95" y="340" class="t t-m" style="font-size:12px">Leonor aprueba</text>
+  <line x1="255" y1="400" x2="758" y2="400" class="ln s-apl" style="stroke-width:2.2" marker-end="url(#f113-fa)"/>
+  <text x="263" y="380" class="t" style="font-size:12px">⑥ fin de mes: Hugo suma 3 rechazos «acometida sin grapas»</text>
+  <text x="560" y="420" class="t t-m" style="font-size:12px">módulo de fijación de acometidas</text>
+  <rect x="240" y="444" width="30" height="44" rx="4" class="c-apl"/>
+  <text x="278" y="462" class="t t-b" style="font-size:12px">⑦ muestreo de la semana siguiente:</text>
+  <text x="278" y="480" class="t" style="font-size:12px">más peso a las órdenes de Hugo</text>
+
+  <g>
+    <path d="M850 90 v80" class="ln" style="stroke:var(--warm);stroke-width:3"/><text x="862" y="126" class="t t-b" style="font-size:12px;fill:var(--warm)">HALLAZGO</text>
+    <path d="M850 180 v170" class="ln s-apl" style="stroke-width:3"/><text x="862" y="262" class="t t-b k-apl" style="font-size:12px">CORRECCIÓN</text>
+    <path d="M850 366 v130" class="ln" style="stroke:var(--d-sis);stroke-width:3"/><text x="862" y="430" class="t t-b k-sis" style="font-size:12px">APRENDIZAJE</text>
+  </g>
+</svg></div><figcaption><b>De un hallazgo a una corrección y a una capacitación.</b> Cinco participantes: Leonor (auditora), el FSM, el contratista, Hugo (técnico) y el área de capacitación; el tiempo corre hacia abajo. ① Leonor rechaza la foto de la acometida con el motivo «acometida sin grapas». ② El FSM crea una orden de corrección vinculada a la instalación, con plazo de 72 horas y costo cero para el cliente, y la asigna a Cuadrillas del Valle. ③ El contratista se la despacha a Hugo. ④ Hugo corrige y cierra con fotos nuevas. ⑤ El FSM pide revisión obligatoria de esas fotos y Leonor las aprueba. ⑥ Al cerrar el mes, el FSM suma los rechazos por motivo y técnico: Hugo acumula tres «acometida sin grapas», y el área de capacitación lo cita a un módulo práctico de fijación de acometidas. ⑦ La semana siguiente, el muestreo dirigido le da más peso a Hugo. A la derecha, las fases: hallazgo, corrección y aprendizaje.</figcaption></figure></section>
+<section><h2>La voz del cliente: encuestas después de la visita</h2><div class="prose"><p>El cliente ve cosas que ni la foto ni la visita de auditoría ven: si el técnico llegó a la hora, si le explicó cómo funciona el Wi-Fi, si dejó la casa limpia, si lo trató con respeto. Por eso, después de cada visita, muchos operadores le preguntan.</p><p><b>Cuándo preguntar.</b> Lo bastante cerca para que el cliente se acuerde y lo bastante lejos para que haya usado el servicio: Fibra Ejemplo manda la encuesta unas horas después del cierre, el mismo día. Se pregunta poco: una nota de satisfacción del 1 al 5 (lo que se suele llamar <b>CSAT</b>, <i>Customer Satisfaction Score</i>, puntaje de satisfacción del cliente), y una pregunta abierta, «¿qué podríamos haber hecho mejor?». A veces se agrega la pregunta de si recomendaría el servicio, que da el <b>NPS</b> (<i>Net Promoter Score</i>, índice neto de recomendación), aunque esa mide más la relación con la empresa que la visita.</p><p><b>Quién la envía.</b> No el FSM. El FSM publica el cierre de la orden (capítulo <a href="10-cierre-y-codigos.html">Cierre y códigos</a>) y el <b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente), que sabe cómo y cuándo se le puede escribir a cada cliente, manda la encuesta por el canal que corresponda. La nota vuelve al FSM pegada a la orden. El envío, los canales y las reglas de contacto son del curso <a href="https://aaramirez.github.io/sistemas-crm/temario.html" target="_blank" rel="noopener">Sistemas CRM</a>.</p><p><b>Qué hacer con la nota.</b> Una nota baja (1 o 2) no se archiva: dispara una revisión de esa orden, con prioridad sobre el muestreo, y muchas veces una llamada al cliente. Si la nota baja habla del trabajo técnico, la orden pasa a la revisión de fotos o a una visita; si habla del trato o de la puntualidad, va a la conversación con el técnico o con el despacho, porque una llegada tarde suele ser culpa de la ruta y no de quien maneja (capítulo <a href="06-rutas.html">Rutas</a>).</p><p>Hay que leer las encuestas con dos cuidados. Responde una minoría de los clientes, y no al azar: contestan más los muy contentos y los muy enojados. Y la nota mezcla cosas que el técnico no controla, como el tiempo que esperó la cita o un problema con la factura. Por eso la encuesta pesa en el puntaje, pero nunca decide sola.</p></div></section>
+<section><h2>El puntaje de calidad por técnico y por contratista</h2><div class="prose"><p>Todo lo anterior termina en un número por persona y por empresa: el <b>puntaje de calidad</b> (<i>quality score</i>). Sirve para tres cosas: para que cada técnico sepa cómo está, para que el muestreo sepa a quién mirar más y para el bono por calidad de los contratistas (capítulo <a href="14-causa-raiz-y-contratistas.html">Causa raíz y contratistas</a>).</p><p>Fibra Ejemplo lo arma con cuatro componentes, cada uno en una escala de 0 a 100:</p><ul><li><b>Fotos aprobadas</b> (40 %): la parte de las órdenes revisadas que pasó la revisión de fotos.</li><li><b>Sin reincidencia</b> (30 %): la parte de sus órdenes que no volvió en 30 días, con las exclusiones del capítulo <a href="13-reincidencias.html">Reincidencias</a>.</li><li><b>Satisfacción del cliente</b> (20 %): el promedio de las encuestas, llevado a la escala de 0 a 100.</li><li><b>Visitas de auditoría aprobadas</b> (10 %): pesa poco porque son pocas.</li></ul><p>Tres reglas hacen que el puntaje sea justo. <b>Se calcula con suficientes órdenes</b>: un técnico con cuatro órdenes revisadas no tiene puntaje, tiene «datos insuficientes», porque una sola foto mala lo hundiría. <b>Se compara con el propio pasado, no solo con los demás</b>: el técnico que sube de 72 a 85 merece saberlo, aunque otro tenga 90. <b>Se publica con su detalle</b>: el técnico ve qué fotos le rechazaron y por qué motivo, para poder corregir.</p></div><figure class="fig fig-comparacion" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 420" style="min-width:760px" role="img" aria-label="Puntaje de calidad por técnico de Las Acacias en barras apiladas de 0 a 100 con cuatro componentes: fotos aprobadas 40 por ciento, sin reincidencia 30, satisfacción 20 y visitas de auditoría 10. Técnicos propios entre 84 y 92 puntos; Ramón, de Cuadrillas del Valle, 80; Hugo, 66, con el tramo de fotos mucho más corto. Lorena sin dato de visitas de auditoría. Puntaje por empresa: Fibra Ejemplo 88, Cuadrillas del Valle 73.">
+<rect x="110" y="14" width="14" height="14" rx="3" style="fill:var(--c-enl);opacity:.85"/><text x="130" y="26" class="t" style="font-size:12px">fotos aprobadas (40)</text>
+<rect x="300" y="14" width="14" height="14" rx="3" style="fill:var(--c-red);opacity:.85"/><text x="320" y="26" class="t" style="font-size:12px">sin reincidencia (30)</text>
+<rect x="490" y="14" width="14" height="14" rx="3" style="fill:var(--c-apl);opacity:.85"/><text x="510" y="26" class="t" style="font-size:12px">satisfacción (20)</text>
+<rect x="680" y="14" width="14" height="14" rx="3" style="fill:var(--c-fis);opacity:.85"/><text x="700" y="26" class="t" style="font-size:12px">visitas de auditoría (10)</text>
+<text x="100" y="70" text-anchor="end" class="t t-b" style="font-size:12px">Jorge</text>
+<rect x="110" y="54" width="190" height="24" style="fill:var(--c-enl);opacity:.85"/>
+<rect x="300" y="54" width="140" height="24" style="fill:var(--c-red);opacity:.85"/>
+<rect x="440" y="54" width="90" height="24" style="fill:var(--c-apl);opacity:.85"/>
+<rect x="530" y="54" width="40" height="24" style="fill:var(--c-fis);opacity:.85"/>
+<text x="578" y="71" class="t t-b" style="font-size:13px">92</text>
+<text x="100" y="110" text-anchor="end" class="t t-b" style="font-size:12px">Marta</text>
+<rect x="110" y="94" width="185" height="24" style="fill:var(--c-enl);opacity:.85"/>
+<rect x="295" y="94" width="135" height="24" style="fill:var(--c-red);opacity:.85"/>
+<rect x="430" y="94" width="85" height="24" style="fill:var(--c-apl);opacity:.85"/>
+<rect x="515" y="94" width="45" height="24" style="fill:var(--c-fis);opacity:.85"/>
+<text x="568" y="111" class="t t-b" style="font-size:13px">90</text>
+<text x="100" y="150" text-anchor="end" class="t t-b" style="font-size:12px">Raúl</text>
+<rect x="110" y="134" width="190" height="24" style="fill:var(--c-enl);opacity:.85"/>
+<rect x="300" y="134" width="140" height="24" style="fill:var(--c-red);opacity:.85"/>
+<rect x="440" y="134" width="85" height="24" style="fill:var(--c-apl);opacity:.85"/>
+<rect x="525" y="134" width="45" height="24" style="fill:var(--c-fis);opacity:.85"/>
+<text x="578" y="151" class="t t-b" style="font-size:13px">92</text>
+<text x="100" y="190" text-anchor="end" class="t t-b" style="font-size:12px">Camila</text>
+<rect x="110" y="174" width="180" height="24" style="fill:var(--c-enl);opacity:.85"/>
+<rect x="290" y="174" width="135" height="24" style="fill:var(--c-red);opacity:.85"/>
+<rect x="425" y="174" width="90" height="24" style="fill:var(--c-apl);opacity:.85"/>
+<rect x="515" y="174" width="40" height="24" style="fill:var(--c-fis);opacity:.85"/>
+<text x="563" y="191" class="t t-b" style="font-size:13px">89</text>
+<text x="100" y="230" text-anchor="end" class="t t-b" style="font-size:12px">Ernesto</text>
+<rect x="110" y="214" width="190" height="24" style="fill:var(--c-enl);opacity:.85"/>
+<rect x="300" y="214" width="130" height="24" style="fill:var(--c-red);opacity:.85"/>
+<rect x="430" y="214" width="85" height="24" style="fill:var(--c-apl);opacity:.85"/>
+<rect x="515" y="214" width="45" height="24" style="fill:var(--c-fis);opacity:.85"/>
+<text x="568" y="231" class="t t-b" style="font-size:13px">90</text>
+<text x="100" y="270" text-anchor="end" class="t t-b" style="font-size:12px">Lorena</text>
+<rect x="110" y="254" width="175" height="24" style="fill:var(--c-enl);opacity:.85"/>
+<rect x="285" y="254" width="120" height="24" style="fill:var(--c-red);opacity:.85"/>
+<rect x="405" y="254" width="85" height="24" style="fill:var(--c-apl);opacity:.85"/>
+<rect x="490" y="254" width="50" height="24" rx="2" class="caja" style="stroke-dasharray:3 3"/><text x="546" y="271" class="t t-m" style="font-size:12px">datos insuficientes</text>
+<text x="740" y="271" class="t t-b" style="font-size:13px">84*</text>
+<text x="100" y="310" text-anchor="end" class="t t-b" style="font-size:12px">Ramón</text>
+<rect x="110" y="294" width="160" height="24" style="fill:var(--c-enl);opacity:.85"/>
+<rect x="270" y="294" width="125" height="24" style="fill:var(--c-red);opacity:.85"/>
+<rect x="395" y="294" width="80" height="24" style="fill:var(--c-apl);opacity:.85"/>
+<rect x="475" y="294" width="35" height="24" style="fill:var(--c-fis);opacity:.85"/>
+<text x="518" y="311" class="t t-b" style="font-size:13px">80</text>
+<text x="780" y="311" class="t t-m" style="font-size:12px">Cuadrillas del Valle</text>
+<text x="100" y="350" text-anchor="end" class="t t-b" style="font-size:12px">Hugo</text>
+<rect x="110" y="334" width="110" height="24" style="fill:var(--c-enl);opacity:.85"/>
+<rect x="220" y="334" width="110" height="24" style="fill:var(--c-red);opacity:.85"/>
+<rect x="330" y="334" width="75" height="24" style="fill:var(--c-apl);opacity:.85"/>
+<rect x="405" y="334" width="35" height="24" style="fill:var(--c-fis);opacity:.85"/>
+<text x="448" y="351" class="t t-b" style="font-size:13px">66</text>
+<text x="780" y="351" class="t t-m" style="font-size:12px">Cuadrillas del Valle</text>
+<line x1="110" y1="370" x2="610.0" y2="370" class="ln"/>
+<text x="110.0" y="388" text-anchor="middle" class="t t-m" style="font-size:12px">0</text>
+<text x="210.0" y="388" text-anchor="middle" class="t t-m" style="font-size:12px">20</text>
+<text x="310.0" y="388" text-anchor="middle" class="t t-m" style="font-size:12px">40</text>
+<text x="410.0" y="388" text-anchor="middle" class="t t-m" style="font-size:12px">60</text>
+<text x="510.0" y="388" text-anchor="middle" class="t t-m" style="font-size:12px">80</text>
+<text x="610.0" y="388" text-anchor="middle" class="t t-m" style="font-size:12px">100</text>
+<rect x="760" y="60" width="180" height="120" rx="10" class="caja"/><text x="776" y="84" class="t t-b" style="font-size:12px">Por empresa</text><text x="776" y="106" class="t" style="font-size:12px">ponderado por órdenes</text><text x="776" y="136" class="t" style="font-size:12px">Fibra Ejemplo: <tspan class="t-b">88</tspan></text><text x="776" y="160" class="t" style="font-size:12px">Cuadrillas del Valle: <tspan class="t-b">73</tspan></text>
+<text x="110" y="410" class="t t-m" style="font-size:12px">* Lorena: 76 de los 90 puntos que tienen dato, llevado a 100.</text>
+</svg></div><figcaption><b>El puntaje de calidad, componente por componente.</b> Una barra horizontal apilada por técnico de Las Acacias, de 0 a 100 puntos, con los cuatro componentes en sus colores: fotos aprobadas (40 %), sin reincidencia (30 %), satisfacción (20 %) y visitas de auditoría (10 %). Los técnicos propios quedan entre 84 y 92 puntos; Ramón, de Cuadrillas del Valle, en 80; Hugo, en 66, con el tramo de fotos aprobadas mucho más corto que el resto. A la derecha, el puntaje de cada contratista como promedio ponderado por órdenes de sus técnicos: Fibra Ejemplo (técnicos propios) 88 y Cuadrillas del Valle 73. Lorena aparece en gris con «datos insuficientes» en la visita de auditoría.</figcaption></figure><div class="prose"><p>El puntaje del contratista no es el promedio simple de sus técnicos, sino el promedio ponderado por las órdenes que hizo cada uno: si Hugo hace más órdenes que Ramón, su puntaje pesa más. Y conviene mirarlo junto a los indicadores de velocidad del capítulo <a href="15-indicadores.html">Indicadores</a>: un contratista que mejora su productividad mientras su puntaje de calidad cae está ganando tiempo a costa de las casas.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región revisaba las fotos de un porcentaje fijo de las órdenes de cada contratista, el mismo para todos, y aun así seguía encontrando acometidas mal fijadas en las reparaciones de los meses siguientes. Al mirar los datos de un año, notó que casi todos los rechazos venían de pocos técnicos, y que a esos técnicos se les revisaban tan pocas órdenes como a los demás. Pasó a un muestreo dirigido por historial de rechazos, con un mínimo para todos, y agregó una regla: cada rechazo genera una orden de corrección a cargo del contratista. Con el mismo equipo de auditores encontró casi el doble de problemas en el primer trimestre, y en el segundo la tasa de rechazos de los técnicos más observados bajó a la mitad: la corrección a su costo les enseñó más rápido que cualquier charla.</p></div><div class="ml"><b>En la práctica</b><p>Si te toca auditar, empieza por la lista de chequeo y por la calibración, no por el muestreo: una muestra perfecta revisada con criterios distintos no sirve. Revisa en grupo veinte fotos una vez al mes, discute las diferencias y ajusta la lista. Si eres técnico, la mejor forma de que te revisen menos es que tus fotos sean fáciles de aprobar: nítidas, del lugar correcto, una por cada punto de la lista. Y si trabajas con contratistas, publica el método de muestreo: saber que la muestra se mueve hacia los rechazos es en sí mismo un incentivo para no tenerlos.</p></div><div class="prose"><p>La regla con la que termina este capítulo es la del inspector de obra: <b>la calidad se audita con una muestra que se mueve hacia donde están los problemas, y cada hallazgo vuelve como corrección y como capacitación.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué dos dimensiones de la auditoría puede revisar el FSM sin una persona?</summary><p>Las mediciones, comparándolas con el umbral de aceptación, y los materiales, cruzando el consumo de la orden con el inventario.</p></details><details><summary>¿Para qué sirven los metadatos de una foto de cierre?</summary><p>Para comprobar sin una persona que la foto se tomó durante la visita, cerca de la casa y para esa orden, y que no es una foto repetida de otra orden.</p></details><details><summary>Un técnico se equivoca en el 10 % de sus órdenes y se le revisan 10 por semana al azar. ¿Con qué probabilidad se encuentra al menos un error en una semana?</summary><p>1 − 0,9¹⁰ ≈ 0,65, es decir, unas dos semanas de cada tres.</p></details><details><summary>¿Por qué el muestreo dirigido nunca le pone peso cero a un técnico sin rechazos?</summary><p>Porque un técnico que sabe que nunca lo van a revisar deja de cuidar el trabajo, y porque una racha limpia con pocas órdenes revisadas no prueba que no haya errores.</p></details><details><summary>¿Qué es una orden de corrección y a quién se le asigna?</summary><p>Una orden nueva, vinculada a la original, para corregir un hallazgo de auditoría; se asigna a quien hizo el trabajo, con plazo y sin costo para el cliente.</p></details><details><summary>¿Por qué una nota baja en la encuesta no se usa sola para castigar al técnico?</summary><p>Porque responde una minoría que no es al azar y porque la nota mezcla cosas que el técnico no controla, como la espera de la cita o la factura.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el índice kappa de Fleiss y en qué se diferencia del de Cohen cuando hay más de dos auditores?<small>Pista: busca «kappa de Fleiss varios evaluadores».</small></li><li>¿Qué es el muestreo de aceptación por atributos y qué dice la norma ISO 2859-1?<small>Pista: busca «ISO 2859-1 AQL muestreo».</small></li><li>¿Cómo se calcula el NPS y por qué se restan los detractores de los promotores?<small>Pista: busca «Net Promoter Score cálculo».</small></li><li>¿Qué es el sesgo de no respuesta en una encuesta y cómo se corrige con ponderación?<small>Pista: busca «sesgo de no respuesta ponderación encuestas».</small></li><li>¿Qué metadatos guarda una foto en formato EXIF y cuáles se pueden falsificar?<small>Pista: busca «metadatos EXIF GPS fecha manipulación».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">OSS, cap. 9: «La fuerza de trabajo en campo» <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/telco/36-oss.html" target="_blank" rel="noopener">OSS y BSS, capítulo 36 de Cómo funciona un telco <small>lectura</small></a><a class="vid" href="https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.choice.html" target="_blank" rel="noopener">Generator.choice de NumPy: sorteo con probabilidades (inglés) <small>referencia</small></a><a class="vid" href="https://pandas.pydata.org/docs/user_guide/groupby.html" target="_blank" rel="noopener">Documentación de pandas: agrupar y resumir (inglés) <small>referencia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="11-lab-1"]');const q=s=>R.querySelector(s);
+  // tipo, defecto, veredicto de Leonor, explicación
+  const F=[
+    ['roseta','',1],['acometida','',1],['nap','',1],['medicion','-21,4',1],
+    ['roseta','borrosa',0,'Foto de la roseta borrosa: no se ve el conector.'],['acometida','singrapas',0,'Acometida sin grapas: el cable cuelga de la fachada.'],['nap','sinetiqueta',0,'Falta la etiqueta del cliente en el puerto de la caja.'],['medicion','-21,6',1],
+    ['acometida','sincurva',0,'Cable sin curva de reserva antes de entrar a la casa.'],['roseta','',1],['nap','desordenada',0,'Caja NAP desordenada: cables cruzados sobre los puertos.'],['medicion','ilegible',0,'Sin foto legible de la medición: el valor no se lee.'],
+    ['roseta','leve',1,'Caso límite: la foto está un poco movida, pero el conector se distingue. Leonor la aprueba; la lista dice «nítida» y otro auditor podría rechazarla.'],['acometida','pocas',0,'Caso límite: hay una sola grapa en toda la fachada. Leonor la rechaza porque la lista pide grapas «cada pocos metros».'],['nap','',1],['medicion','-24,8',0,'La medición se lee, pero −24,8 dBm está fuera del umbral de −24 dBm.'],
+    ['acometida','',1],['roseta','',1],['nap','',1],['medicion','-21,2',1]
+  ];
+  const TIT={roseta:'Roseta',acometida:'Acometida',nap:'Caja NAP',medicion:'Medición'};
+  let dec=F.map(()=>null),comparado=false;
+  function dibujo(t,d){
+    let s='';
+    if(t==='roseta'){
+      s='<rect x="0" y="0" width="160" height="110" style="fill:var(--d-casa-s)"/><rect x="58" y="28" width="44" height="54" rx="6" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/><circle cx="80" cy="55" r="8" style="fill:var(--c-enl)"/><path d="M80 63 V110" style="stroke:var(--c-fis);stroke-width:4"/><text x="80" y="22" text-anchor="middle" style="fill:var(--muted);font:600 10px var(--f-display)">roseta</text>';
+      if(d==='borrosa')s='<g filter="url(#f11a-bl3)">'+s+'</g>';if(d==='leve')s='<g filter="url(#f11a-bl1)">'+s+'</g>';
+    }else if(t==='acometida'){
+      s='<rect x="0" y="0" width="160" height="110" style="fill:var(--d-oper-s)"/><rect x="8" y="10" width="8" height="100" style="fill:var(--muted)"/><rect x="110" y="20" width="50" height="90" style="fill:var(--card);stroke:var(--line)"/>';
+      const curva=d!=='sincurva';
+      s+='<path d="M16 22 Q60 40 110 34 L112 34 V'+(curva?'60 a8 8 0 1 0 0 1 V80':'80')+'" style="fill:none;stroke:var(--c-fis);stroke-width:3"/>';
+      const gr=d==='singrapas'?[]:d==='pocas'?[46]:[40,52,64,76];
+      gr.forEach(y=>{s+='<rect x="108" y="'+y+'" width="9" height="4" style="fill:var(--ink)"/>';});
+      if(d==='singrapas')s=s.replace('V80"','V80" ').replace('L112 34','L104 40');
+      s+='<text x="135" y="104" text-anchor="middle" style="fill:var(--muted);font:600 10px var(--f-display)">fachada</text>';
+    }else if(t==='nap'){
+      s='<rect x="0" y="0" width="160" height="110" style="fill:var(--paper)"/><rect x="30" y="12" width="100" height="86" rx="6" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>';
+      for(let i=0;i<8;i++){const x=40+(i%4)*22,y=i<4?30:62;s+='<rect x="'+x+'" y="'+y+'" width="14" height="12" rx="2" style="fill:var(--grid);stroke:var(--line)"/>';}
+      s+='<path d="M47 42 V100 M69 42 V100 M91 74 V100" style="stroke:var(--c-fis);stroke-width:2.5"/>';
+      if(d==='desordenada')s+='<path d="M35 50 C80 20 120 90 60 70 S40 30 125 60 M40 85 C90 40 110 100 125 30" style="fill:none;stroke:var(--c-fis);stroke-width:2.5"/>';
+      if(d!=='sinetiqueta')s+='<rect x="62" y="20" width="16" height="8" style="fill:var(--warm)"/><text x="70" y="27" text-anchor="middle" style="fill:var(--card);font:700 6px var(--f-mono)">214</text>';
+      s+='<text x="80" y="108" text-anchor="middle" style="fill:var(--muted);font:600 9px var(--f-display)">NAP-ACA</text>';
+    }else{
+      s='<rect x="0" y="0" width="160" height="110" style="fill:var(--paper)"/><rect x="40" y="10" width="80" height="92" rx="10" style="fill:var(--ink)"/><rect x="48" y="20" width="64" height="34" rx="3" style="fill:var(--good-soft)"/>';
+      const txt=d==='ilegible'?'':d+' dBm';
+      let tx='<text x="80" y="42" text-anchor="middle" style="fill:var(--ink);font:700 10px var(--f-mono)">'+txt+'</text>';
+      if(d==='ilegible')tx='<g filter="url(#f11a-bl3)"><text x="80" y="42" text-anchor="middle" style="fill:var(--ink);font:700 10px var(--f-mono)">-2?,? dBm</text></g>';
+      s+=tx+'<circle cx="64" cy="74" r="7" style="fill:var(--muted)"/><circle cx="96" cy="74" r="7" style="fill:var(--muted)"/><text x="80" y="96" text-anchor="middle" style="fill:var(--card);font:600 8px var(--f-display)">1490 nm</text>';
+    }
+    return '<svg viewBox="0 0 160 110" role="img" aria-label="Foto de '+TIT[t].toLowerCase()+'">'+s+'</svg>';
+  }
+  function pintar(){
+    q('#f11a-grid').innerHTML=F.map((f,i)=>{
+      const d=dec[i],dif=comparado&&d!==null&&d!==f[2];
+      return '<div class="f11a-c'+(d===1?' ap':d===0?' re':'')+(dif?' dif':'')+'"><small>Foto '+(i+1)+' · '+TIT[f[0]]+'</small>'+dibujo(f[0],f[1])+
+      '<div class="btns"><button type="button" data-i="'+i+'" data-v="1" aria-pressed="'+(d===1)+'">Aprobar</button><button type="button" data-i="'+i+'" data-v="0" aria-pressed="'+(d===0)+'">Rechazar</button></div>'+
+      (comparado?'<div class="f11a-l">Leonor: '+(f[2]?'aprueba':'rechaza')+(dif&&f[3]?' · '+f[3]:'')+'</div>':'')+'</div>';}).join('');
+    q('#f11a-grid').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{dec[+b.dataset.i]=+b.dataset.v;pintar();resumen();}));
+  }
+  function resumen(){
+    const n=dec.filter(x=>x!==null).length;
+    if(!comparado){q('#f11a-out').innerHTML='<span>'+n+' de 20 fotos revisadas · '+dec.filter(x=>x===0).length+' rechazadas.</span><span>Cuando termines, compara con Leonor.</span>';return;}
+    const idx=F.map((_,i)=>i).filter(i=>dec[i]!==null);
+    if(!idx.length){q('#f11a-out').innerHTML='<span class="warn">Revisa al menos algunas fotos antes de comparar.</span>';return;}
+    const coinc=idx.filter(i=>dec[i]===F[i][2]).length, po=coinc/idx.length;
+    const a1=idx.filter(i=>dec[i]===1).length/idx.length, b1=idx.filter(i=>F[i][2]===1).length/idx.length;
+    const pe=a1*b1+(1-a1)*(1-b1), k=pe<1?(po-pe)/(1-pe):1;
+    const difs=idx.filter(i=>dec[i]!==F[i][2]);
+    let o='<span class="'+(difs.length?'warn':'ok')+'">Coincides con Leonor en '+coinc+' de '+idx.length+' fotos ('+Math.round(po*100)+' %) · kappa '+k.toFixed(2).replace('.',',')+'</span>';
+    o+='<span>El kappa descuenta las coincidencias que saldrían por azar: cerca de 1 es acuerdo fuerte; debajo de 0,6, la lista necesita calibración.</span>';
+    const lim=difs.filter(i=>F[i][1]==='leve'||F[i][1]==='pocas');
+    if(lim.length)o+='<span>'+lim.length+' de las diferencias son casos límite: ahí no falla el auditor, falla la lista, que no dice cuán nítida ni cada cuántos metros.</span>';
+    if(difs.length-lim.length>0)o+='<span>Las otras '+(difs.length-lim.length)+' son defectos de la lista que se escaparon: mira las fotos resaltadas.</span>';
+    if(n<20)o+='<span>Revisaste '+n+' de 20.</span>';
+    q('#f11a-out').innerHTML=o;
+  }
+  q('#f11a-comp').addEventListener('click',()=>{comparado=true;pintar();resumen();});
+  q('#f11a-reset').addEventListener('click',()=>{dec=F.map(()=>null);comparado=false;pintar();resumen();});
+  pintar();resumen();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;const R=$('[id="11-lab-2"]');const q=s=>R.querySelector(s);
+  const f=(x,d)=>(+x).toFixed(d||0).replace('.',',');
+  function calc(){
+    const n=+q('#f11b-n').value,p=+q('#f11b-p').value/100,c=+q('#f11b-q').value/100;
+    q('#f11b-nv').textContent=n;q('#f11b-pv').textContent=f(p*100)+' %';q('#f11b-qv').textContent=f(c*100)+' %';
+    const X=k=>50+k/50*530,Y=v=>220-v*190;
+    let h='<line x1="50" y1="220" x2="580" y2="220" style="stroke:var(--line)"/><line x1="50" y1="30" x2="50" y2="220" style="stroke:var(--line)"/>';
+    [0,0.25,0.5,0.75,1].forEach(v=>{h+='<text x="44" y="'+(Y(v)+4)+'" text-anchor="end" class="f11b-tx">'+(v*100)+' %</text><line x1="50" y1="'+Y(v)+'" x2="580" y2="'+Y(v)+'" style="stroke:var(--grid)"/>';});
+    [0,10,20,30,40,50].forEach(k=>{h+='<text x="'+X(k)+'" y="238" text-anchor="middle" class="f11b-tx">'+k+'</text>';});
+    h+='<text x="315" y="256" text-anchor="middle" class="f11b-tx">órdenes revisadas</text>';
+    h+='<line x1="50" y1="'+Y(0.9)+'" x2="580" y2="'+Y(0.9)+'" style="stroke:var(--muted);stroke-dasharray:4 4"/><text x="576" y="'+(Y(0.9)-5)+'" text-anchor="end" class="f11b-tx">90 %</text>';
+    const curva=(t,col)=>{let d='';for(let k=0;k<=50;k++)d+=(k?'L':'M')+X(k).toFixed(1)+' '+Y(1-Math.pow(1-t,k)).toFixed(1);return '<path d="'+d+'" style="fill:none;stroke:'+col+';stroke-width:3"/>';};
+    h+=curva(c,'var(--muted)')+curva(p,'var(--warm)');
+    const P=1-Math.pow(1-p,n),C=1-Math.pow(1-c,n);
+    h+='<line x1="'+X(n)+'" y1="30" x2="'+X(n)+'" y2="220" style="stroke:var(--accent);stroke-width:1.5"/>';
+    h+='<circle cx="'+X(n)+'" cy="'+Y(P)+'" r="6" style="fill:var(--warm)"/><circle cx="'+X(n)+'" cy="'+Y(C)+'" r="6" style="fill:var(--muted)"/>';
+    const lx=X(n)>430?X(n)-10:X(n)+10, an=X(n)>430?'end':'start';
+    h+='<text x="'+lx+'" y="'+(Y(P)-8)+'" text-anchor="'+an+'" class="f11b-tb" style="fill:var(--warm)">contratista '+f(P*100)+' %</text>';
+    h+='<text x="'+lx+'" y="'+(Y(C)+(Math.abs(Y(C)-Y(P))<20?22:-8))+'" text-anchor="'+an+'" class="f11b-tb">cuidadoso '+f(C*100)+' %</text>';
+    q('#f11b-svg').innerHTML=h;
+    const n90=Math.ceil(Math.log(0.1)/Math.log(1-p)), sem=P>0?1/P:Infinity;
+    let o='<span class="big">Con '+n+' órdenes por semana, encuentras al menos un error del contratista con '+f(P*100)+' % de probabilidad</span>';
+    o+='<span>Errores que esperas ver por semana: '+f(n*p,1)+'. En promedio pasan '+f(sem,1)+' semanas hasta la primera detección.</span>';
+    o+='<span>Para llegar al 90 % en una sola semana hacen falta '+n90+' órdenes revisadas.</span>';
+    o+='<span>Al técnico cuidadoso ('+f(c*100)+' %) le encuentras algo con '+f(C*100)+' % de probabilidad: la mayoría de las semanas su muestra sale limpia, y eso es lo esperable.</span>';
+    if(n>=20&&p>=0.2)o+='<span>Con una tasa tan alta, revisar tanto ya no agrega información: conviene pasar parte de esas órdenes a otros técnicos.</span>';
+    q('#f11b-out').innerHTML=o;
+  }
+  ['#f11b-n','#f11b-p','#f11b-q'].forEach(s=>q(s).addEventListener('input',calc));
+  calc();
+})();
+</script>
+</body>
+</html>

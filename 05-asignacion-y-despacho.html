@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asignación y despacho · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="asignacion-y-despacho">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 18</span><h1>Asignación y despacho: la persona correcta para cada orden</h1><p class="lede">Treinta órdenes, ocho técnicos y una mañana que nunca sale como se planeó. Este capítulo muestra cómo decide un FSM quién hace cada orden: primero quién puede, después quién conviene, y qué pasa cuando a las once entra una urgencia que desarma el plan.</p></header>
+<section><div class="prose"><p>Es el martes 10 de noviembre, a las 7:15, en la central Norte de Fibra Ejemplo. Ismael, el despachador, tiene en la pantalla las treinta órdenes del día en Las Acacias: veinte instalaciones, ocho reparaciones y dos retiros, todas con su cita ya agendada (<a href="04-agenda-y-capacidad.html">capítulo 4</a>). Tiene también a ocho personas para hacerlas: seis técnicos propios (Jorge, Marta, Raúl, Camila, Ernesto y Lorena) y las dos cuadrillas de Cuadrillas del Valle, la empresa contratista, que hoy salen con Hugo y con Ramón.</p><p>La agenda prometió las citas. Ahora hay que decidir <b>quién</b> va a cada una. No es una decisión trivial: Raúl no instala, Ernesto es el único con equipo de empalme, Lorena y Marta trabajan en la zona sur, y las cuadrillas contratistas cobran por orden. Si Ismael se equivoca, una cita se cae porque el técnico no sabe hacer el trabajo, o porque está en la otra punta del barrio, o porque le tocaron tres instalaciones en la misma franja. Y a las once, cuando el plan esté en marcha, va a entrar una urgencia que lo desarma.</p><p>Este capítulo cuenta cómo un FSM ayuda a tomar esa decisión: las reglas, la diferencia entre técnicos propios y contratistas, cuánto decide la máquina y cuánto el despachador, cómo se rehace el plan durante el día, cómo se ve la consola de Ismael y por qué repartir bien no es lo mismo que repartir rápido. El orden en que cada técnico visita sus casas es tema del <a href="06-rutas.html">capítulo 6</a>.</p></div></section>
+<section><h2>El jefe de cocina</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en la cocina de un restaurante a la hora del almuerzo. Las comandas llegan una tras otra y el jefe de cocina las reparte. No le da el pescado al pastelero, aunque esté libre: se lo da a quien sabe hacerlo. Entre los que saben, elige al que tiene el fogón desocupado, no al que ya tiene cuatro platos en marcha. La mesa del cumpleaños, que pidió hace cuarenta minutos, pasa antes que la que acaba de sentarse. Y si un cliente habitual siempre pide que su carne la haga el mismo cocinero, el jefe lo tiene en cuenta. Cuando a mitad del servicio se quema una olla, el jefe no tira el plan entero: mueve dos o tres comandas y sigue.</p></div><div class="prose"><p>En un operador, las comandas son las <b>órdenes de trabajo</b> (<i>work orders</i>), los cocineros son los técnicos y el jefe de cocina es el <b>despachador</b> (<i>dispatcher</i>), con el FSM como ayudante. La acción de repartir se llama <b>asignación</b> (<i>assignment</i>): decidir qué técnico hace cada orden. Y el <b>despacho</b> (<i>dispatch</i>) es la asignación más todo lo que viene después durante el día: mandarle la orden al técnico, seguirla y rehacer el plan cuando algo cambia. En el <a href="03-ciclo-de-vida-de-la-orden.html">capítulo 3</a> esto se ve como un cambio de estado: la orden pasa de «agendada» a «asignada» cuando tiene técnico.</p></div></section>
+<section><h2>Reglas de asignación: quién puede y quién conviene</h2><div class="prose"><p>Toda asignación, manual o automática, sigue el mismo razonamiento en dos pasos. <b>Primero se filtra quién puede</b> hacer la orden: las reglas duras, las que no se negocian. <b>Después se elige quién conviene</b> entre los que quedan: las reglas blandas, las que se ponderan.</p></div><figure class="fig fig-flujo" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="Cómo se elige al técnico de una instalación en la casa 308, zona sur, con cita de 8 a 11. Empiezan los ocho técnicos del día. El filtro de habilidad deja afuera a Raúl y a Ernesto, que no instalan: quedan seis. El de zona deja afuera a Jorge y a Camila, que cubren el norte: quedan cuatro, Marta, Lorena, Hugo y Ramón. El de turno no saca a nadie. El de cupo en la franja deja afuera a Lorena, que ya tiene las 8 llenas: quedan tres. Entre los tres, se elige por menor carga del día y, si empatan, por cercanía a la visita anterior. Gana Marta.">
+  <text x="20" y="30" class="t t-b">Instalación · casa 308 · zona sur · cita 8:00 a 11:00</text>
+  <text x="20" y="50" class="t t-s t-m">primero se filtra quién puede (reglas duras), después se elige quién conviene (reglas blandas)</text>
+  
+  <g class="t t-s">
+    <rect x="20" y="80" width="150" height="210" rx="10" class="caja"/>
+    <text x="95" y="102" text-anchor="middle" class="t-b">Los 8 del día</text>
+    <text x="95" y="126" text-anchor="middle">Jorge · Marta</text><text x="95" y="144" text-anchor="middle">Raúl · Camila</text><text x="95" y="162" text-anchor="middle">Ernesto · Lorena</text><text x="95" y="180" text-anchor="middle">Hugo · Ramón</text>
+
+    <rect x="200" y="92" width="150" height="186" rx="10" class="c-red"/>
+    <text x="275" y="114" text-anchor="middle" class="t-b">habilidad: instalar</text>
+    <text x="275" y="138" text-anchor="middle" class="t-m">fuera: Raúl, Ernesto</text>
+    <text x="275" y="250" text-anchor="middle" class="t-b">quedan 6</text>
+
+    <rect x="380" y="104" width="150" height="162" rx="10" class="c-red"/>
+    <text x="455" y="126" text-anchor="middle" class="t-b">zona: sur (ACA-2)</text>
+    <text x="455" y="150" text-anchor="middle" class="t-m">fuera: Jorge, Camila</text>
+    <text x="455" y="240" text-anchor="middle" class="t-b">quedan 4</text>
+
+    <rect x="560" y="116" width="120" height="138" rx="10" class="c-red"/>
+    <text x="620" y="138" text-anchor="middle" class="t-b">turno: martes</text>
+    <text x="620" y="162" text-anchor="middle" class="t-m">nadie afuera</text>
+    <text x="620" y="230" text-anchor="middle" class="t-b">quedan 4</text>
+
+    <rect x="700" y="128" width="120" height="114" rx="10" class="c-red"/>
+    <text x="760" y="150" text-anchor="middle" class="t-b">cupo a las 8</text>
+    <text x="760" y="174" text-anchor="middle" class="t-m">fuera: Lorena</text>
+    <text x="760" y="220" text-anchor="middle" class="t-b">quedan 3</text>
+  </g>
+  <path d="M172 185h24M352 185h24M532 185h24M682 185h14" class="ln" style="stroke-width:2"/>
+  
+  <rect x="840" y="96" width="104" height="178" rx="10" class="c-enl" style="stroke-width:2"/>
+  <g class="t t-s">
+    <text x="892" y="118" text-anchor="middle" class="t-b">elegir</text>
+    <text x="892" y="142" text-anchor="middle">Marta 330 min</text>
+    <text x="892" y="160" text-anchor="middle">Hugo 350 min</text>
+    <text x="892" y="178" text-anchor="middle">Ramón 420 min</text>
+    <text x="892" y="210" text-anchor="middle" class="t-m">menor carga;</text>
+    <text x="892" y="226" text-anchor="middle" class="t-m">si empatan, la</text>
+    <text x="892" y="242" text-anchor="middle" class="t-m">más cercana</text>
+    <text x="892" y="264" text-anchor="middle" class="t-b k-enl">gana Marta</text>
+  </g>
+  <path d="M822 185h14" class="ln" style="stroke-width:2"/>
+  
+  <rect x="200" y="314" width="620" height="30" rx="8" class="c-red"/>
+  <text x="510" y="334" text-anchor="middle" class="t t-s t-b k-red">reglas duras: no se negocian (habilidad, zona, turno, capacidad)</text>
+  <rect x="840" y="314" width="104" height="30" rx="8" class="c-enl"/>
+  <text x="892" y="334" text-anchor="middle" class="t t-s t-b k-enl">reglas blandas</text>
+  <text x="480" y="376" text-anchor="middle" class="t t-s t-m">Minutos de carga de ejemplo. Con otros pesos (más cercanía, más continuidad) podría ganar otro.</text>
+</svg></div><figcaption><b>Cómo se elige al técnico de una orden.</b> Un embudo de izquierda a derecha para una instalación en la casa 308, zona sur, con cita de 8:00 a 11:00. Empiezan los ocho técnicos del día. El filtro de habilidad deja afuera a Raúl y a Ernesto, que no instalan: quedan seis. El de zona deja afuera a Jorge y a Camila, que cubren la zona norte: quedan cuatro (Marta, Lorena, Hugo y Ramón). El de turno no saca a nadie. El de cupo en la franja deja afuera a Lorena, que ya tiene la franja llena: quedan tres. A la derecha, la elección entre los tres que quedan: menor carga del día y, si empatan, el más cerca de su visita anterior. Gana Marta. Abajo de cada filtro, en gris, la regla que lo define.</figcaption></figure><div class="prose"><h3>Las reglas duras</h3><ul><li><b>Habilidad</b> (<i>skill</i>). Cada orden pide una habilidad según su tipo (<a href="02-tipos-de-orden.html">capítulo 2</a>): instalar, reparar, retirar, hacer planta externa. Cada técnico tiene una lista de habilidades certificadas. En Fibra Ejemplo, Raúl solo hace reparaciones y retiros; Ernesto hace reparaciones y planta externa, es decir, empalmes en la calle; Lorena instala y hace visitas de factibilidad, pero no repara. Mandar a alguien a hacer un trabajo que no sabe es la forma más rápida de tener una visita fallida y una reincidencia.</li><li><b>Zona</b> (<i>territory</i>). Las Acacias está dividida en dos zonas de despacho: <code>ACA-1</code>, las manzanas 1 a 16, al norte, y <code>ACA-2</code>, las manzanas 17 a 32, al sur. Jorge y Camila cubren el norte; Marta, Lorena y Hugo, el sur; Raúl, Ernesto y Ramón, las dos. La zona no es un capricho: reduce kilómetros, hace que el técnico conozca las cajas y los vecinos, y le da a cada supervisor un territorio claro.</li><li><b>Turno</b> (<i>shift</i>). El técnico tiene que trabajar ese día. Camila y Lorena trabajan de martes a sábado, y las cuadrillas contratistas empiezan y terminan una hora antes que los propios.</li><li><b>Capacidad</b> (<i>capacity</i>). Al técnico le tiene que caber la orden: en la franja de la cita (tres horas, de las que el código de ejemplo usa 210 minutos contando los traslados) y en el día (ocho horas).</li></ul><h3>Las reglas blandas</h3><p>Entre los que pueden, ¿quién conviene? Aquí entran criterios que se ponderan unos contra otros:</p><ul><li><b>Carga del día.</b> Preferir al que tiene menos trabajo asignado, para repartir parejo y dejar margen a todos.</li><li><b>Cercanía.</b> Preferir al que va a estar más cerca, porque cada minuto de manejo es un minuto sin trabajar. La cercanía exacta depende de la ruta (<a href="06-rutas.html">capítulo 6</a>); para asignar basta con estimarla desde la visita anterior.</li><li><b>Prioridad.</b> Las órdenes más urgentes se reparten primero, para que elijan técnico antes de que se llenen los cupos. Una reparación de un cliente empresa con contrato de cuatro horas va antes que una instalación normal, y un retiro, al final.</li><li><b>Continuidad</b> (<i>continuity</i>). Mandar al mismo técnico que ya estuvo en esa casa. Conoce la instalación, el cliente lo conoce a él y la visita es más corta. Pero tiene una contracara: si la orden es una reincidencia, mandar al mismo que dejó el problema puede repetirlo, y muchos operadores prefieren justo lo contrario, otro técnico que revise con ojos nuevos (<a href="13-reincidencias.html">capítulo 13</a>).</li></ul><p>Las reglas blandas se combinan en un <b>puntaje</b> (<i>score</i>): cada criterio suma o resta puntos, con un peso que el operador decide, y gana el técnico con mejor puntaje. Cambiar los pesos cambia el carácter del despacho: con mucho peso en la cercanía, los técnicos manejan poco pero algunos terminan sobrecargados; con mucho peso en la carga, se reparte parejo pero se maneja más.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un asignador por reglas contra el despachador</h3></div><p>Vas a usar el código de ejemplo del curso, <code>fsm-ejemplo</code>, para correr un asignador por reglas sobre las treinta órdenes del martes 10 de noviembre y compararlo con la asignación manual que hizo el despachador ese día. Necesitas Python 3.11 o más nuevo. Descarga el código de <a href="https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip" target="_blank" rel="noopener">fsm-ejemplo.zip</a>, descomprímelo y abre una terminal en la carpeta <code>fsm-ejemplo</code>. Si ya preparaste el entorno en un capítulo anterior, empieza por el paso que lo activa.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>py -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python datos/generar_datos.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap05.asignador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap05.asignador --dia 2026-11-17</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python datos/generar_datos.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap05.asignador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap05.asignador --dia 2026-11-17</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee <code>cap05/asignador.py</code>: aplica los filtros en orden (habilidad, zona, turno, cupo en la franja y carga del día) y, entre los que quedan, elige al de menor carga y, si empatan, al más cercano. Las órdenes se reparten por prioridad y después por hora de la cita.</span></li><li><span>Mira la tabla: para cada técnico, cuántas órdenes y minutos le dio el despachador y cuántos le da el asignador, y qué reglas rompió la asignación manual.</span></li><li><span>Mira la lista final: las órdenes que el asignador no pudo asignar y la regla que las dejó afuera.</span></li><li><span>Córrelo con otro día y compara.</span></li></ol><p><b>Qué observar:</b> el asignador cambia de técnico a más de la mitad de las órdenes, y la asignación manual rompe alguna regla que el programa nunca rompería: una orden fuera de la zona del técnico y una franja con más trabajo del que cabe. Pero el asignador deja dos instalaciones de la zona sur sin técnico, porque a las 8:00 ya no queda nadie con cupo en esa franja: el despachador las resolvió estirando la franja de alguien, algo que una regla estricta no se permite. Fíjate también en Ernesto: el asignador le da casi nada, porque solo puede reparar, y a él hay que guardarlo para lo que solo él sabe hacer.</p></div></section>
+<section><h2>Cuadrillas propias y contratistas</h2><div class="prose"><p>Casi ningún operador hace todo el trabajo de campo con técnicos propios. La demanda sube y baja (una campaña comercial, una tormenta, el lanzamiento de un barrio nuevo), y tener personal propio para el pico significa tenerlo parado en el valle. La salida habitual es una mezcla: un núcleo de técnicos propios y una o varias empresas <b>contratistas</b> (<i>contractors</i>) que absorben el resto. En Las Acacias, Fibra Ejemplo trabaja con Cuadrillas del Valle, que tiene dos cuadrillas en el barrio.</p><p>Para el FSM, un contratista es un técnico más con cuatro diferencias que cambian la asignación:</p><ul><li><b>Cupos</b> (<i>quotas</i>). El contrato suele garantizarle al contratista un mínimo de órdenes por día o por semana, y fijar un máximo. Si el despachador le da menos del mínimo, el operador paga igual; si le da más del máximo, el contratista no responde por la calidad. El asignador tiene que respetar ese piso y ese techo.</li><li><b>Tarifas</b> (<i>rates</i>). El técnico propio cuesta lo mismo haga tres órdenes o cinco; el contratista cobra <b>por orden cerrada</b>, según una tabla de precios por tipo de trabajo que en el sector se llama <b>baremo</b>. Por eso, en un día flojo conviene llenar primero a los propios, y en un día cargado, a los contratistas. La liquidación de lo que se le paga es del curso <a href="https://aaramirez.github.io/sistemas-erp/temario.html" target="_blank" rel="noopener">Sistemas ERP</a>.</li><li><b>Zonas y habilidades por contrato.</b> Lo que el contratista puede hacer y dónde lo dice el contrato, no su currículum. Hugo, de Cuadrillas del Valle, instala, repara y retira en la zona sur; Ramón instala y hace planta externa en las dos zonas.</li><li><b>Lo que ve del sistema.</b> El contratista no entra al FSM como un empleado.</li></ul></div><figure class="fig fig-esquema" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:760px" role="img" aria-label="La misma orden de instalación vista por el despachador y por el contratista. A la izquierda, la tarjeta del despachador de Fibra Ejemplo: cliente, teléfono, dirección, ventana, plan y precio, historia de pagos, historia de visitas con sus técnicos, caja NAP y puerto, materiales, checklist, notas internas y costo de la orden. A la derecha, la del portal del contratista: cliente, teléfono, dirección, ventana, caja NAP y puerto, materiales y checklist; tachados en gris, el plan y el precio, la historia de pagos, la historia de visitas de otras empresas, las notas internas y el costo. Abajo: el contratista ve lo que el trabajo necesita y sus técnicos usan la misma app que los propios.">
+  <rect x="30" y="20" width="420" height="380" rx="14" class="d-sis"/>
+  <text x="50" y="50" class="t t-b">Consola del despachador</text>
+  <text x="50" y="68" class="t t-s t-m">Fibra Ejemplo · Ismael</text>
+  <rect x="510" y="20" width="420" height="380" rx="14" class="caja"/>
+  <text x="530" y="50" class="t t-b">Portal del contratista</text>
+  <text x="530" y="68" class="t t-s t-m">Cuadrillas del Valle</text>
+  <g class="t t-s">
+    <text x="50" y="104">cliente y teléfono</text><text x="530" y="104">cliente y teléfono</text>
+    <text x="50" y="130">dirección y coordenadas</text><text x="530" y="130">dirección y coordenadas</text>
+    <text x="50" y="156">ventana de la cita</text><text x="530" y="156">ventana de la cita</text>
+    <text x="50" y="182">caja NAP y puerto</text><text x="530" y="182">caja NAP y puerto</text>
+    <text x="50" y="208">materiales previstos</text><text x="530" y="208">materiales previstos</text>
+    <text x="50" y="234">checklist y evidencias</text><text x="530" y="234">checklist y evidencias</text>
+    <text x="50" y="270">plan y precio</text>
+    <text x="50" y="296">historia de pagos</text>
+    <text x="50" y="322">visitas anteriores y sus técnicos</text>
+    <text x="50" y="348">notas internas</text>
+    <text x="50" y="374">costo de la orden</text>
+  </g>
+  <g class="t t-s t-m">
+    <text x="530" y="270">plan y precio</text>
+    <text x="530" y="296">historia de pagos</text>
+    <text x="530" y="322">visitas de otras empresas</text>
+    <text x="530" y="348">notas internas</text>
+    <text x="530" y="374">costo de la orden</text>
+  </g>
+  <g class="ln" style="stroke-width:1.6">
+    <line x1="526" y1="266" x2="640" y2="266"/><line x1="526" y1="292" x2="660" y2="292"/><line x1="526" y1="318" x2="712" y2="318"/><line x1="526" y1="344" x2="638" y2="344"/><line x1="526" y1="370" x2="652" y2="370"/>
+  </g>
+  <line x1="40" y1="250" x2="440" y2="250" class="ln" style="stroke-dasharray:4 4"/>
+  <line x1="520" y1="250" x2="920" y2="250" class="ln" style="stroke-dasharray:4 4"/>
+  <text x="430" y="104" text-anchor="end" class="t t-s k-enl t-b">✓</text><text x="910" y="104" text-anchor="end" class="t t-s k-enl t-b">✓</text>
+  <text x="910" y="234" text-anchor="end" class="t t-s k-enl t-b">✓ misma app</text>
+  <text x="910" y="270" text-anchor="end" class="t t-s t-b k-apl">no lo ve</text>
+  <rect x="30" y="420" width="900" height="36" rx="10" class="c-enl"/>
+  <text x="480" y="443" text-anchor="middle" class="t t-s t-b">El contratista ve lo que el trabajo necesita; sus técnicos usan la misma app, el mismo checklist y las mismas evidencias.</text>
+</svg></div><figcaption><b>La misma orden, vista por el despachador y por el contratista.</b> Dos tarjetas de la misma instalación, una al lado de la otra. A la izquierda, la del despachador de Fibra Ejemplo: cliente, teléfono, dirección, plan y precio, historia de pagos, historia de visitas con sus técnicos, puerto y caja NAP, seriales, notas internas y el costo de la orden. A la derecha, la del portal del contratista: solo cliente, teléfono, dirección, ventana, caja NAP y puerto, materiales y el checklist. En gris, tachados, los campos que el contratista no ve: el plan y el precio, la historia de pagos, las notas internas y los técnicos de otras empresas. Abajo, una línea: el contratista ve lo que el trabajo necesita, y sus técnicos usan la misma app que los propios.</figcaption></figure><div class="prose"><p>El contratista entra por un <b>portal de contratista</b> (<i>contractor portal</i>): una vista del FSM filtrada que le muestra solo las órdenes que le asignaron, con los datos justos para hacerlas. Sus técnicos usan la misma app que los propios (<a href="07-app-del-tecnico.html">capítulo 7</a>), con el mismo checklist y las mismas evidencias obligatorias: si no fuera así, la calidad del trabajo contratado sería invisible. Lo que el contratista no ve es lo que no necesita: el plan y el precio del cliente, su historia de pagos, las órdenes de otros contratistas. Es una regla de protección de datos y también una de negocio: un contratista que ve todas las órdenes del barrio puede llevarse clientes. Cómo se mide la calidad de cada contratista y qué se hace cuando falla es tema del <a href="14-causa-raiz-y-contratistas.html">capítulo 14</a>.</p></div></section>
+<section><h2>Asignación manual, asistida y automática</h2><div class="prose"><p>¿Quién aprieta el botón? Hay tres niveles, y casi todos los operadores pasan por los tres, en ese orden, a medida que confían en sus datos:</p><ul><li><b>Manual.</b> El despachador asigna cada orden arrastrándola a un técnico en la pantalla. El FSM solo muestra la información: el mapa, la carga de cada uno, sus habilidades. Funciona con pocos técnicos y un despachador con experiencia, que conoce a cada persona mejor que cualquier regla. Su límite es la escala y la memoria: con treinta órdenes y ocho técnicos, alguien termina fuera de zona o con una franja imposible, como vimos en la práctica.</li><li><b>Asistida.</b> El FSM propone un técnico para cada orden, con su puntaje y la razón («Marta: tiene la habilidad, está en zona, le quedan 90 minutos en la franja»), y el despachador acepta, cambia o rechaza. Es el punto de equilibrio de muchos operadores: la máquina hace la cuenta, la persona pone el criterio.</li><li><b>Automática.</b> El FSM asigna solo, por reglas o con un optimizador, y el despachador interviene únicamente en las excepciones: las órdenes que no tienen candidato, las urgencias, los conflictos. Es la más rápida y la que mejor escala, y la más peligrosa si los datos están mal: un técnico con una habilidad mal cargada recibe órdenes que no sabe hacer, todo el día, sin que nadie lo note.</li></ul><p>La máquina es mejor en lo que es cuenta: respetar todas las reglas duras a la vez, no olvidar ninguna orden, repartir parejo y recalcular en segundos. La persona es mejor en lo que no está en los datos: que Hugo tuvo un problema con ese cliente el mes pasado, que la calle de la casa 460 está cortada por una obra, que Camila está aprendiendo y conviene darle una instalación sencilla. Por eso incluso el despacho automático más avanzado deja al despachador la última palabra en las excepciones.</p><p>Cuando la asignación automática no es por reglas sino con un optimizador, el problema tiene nombre en la matemática: es un <b>problema de asignación</b> (<i>assignment problem</i>), emparejar trabajos con personas al menor costo total, y se resuelve con métodos clásicos como el método húngaro. En la práctica, los FSM lo resuelven junto con las rutas, porque el costo de darle una orden a un técnico depende de dónde estarán sus otras visitas (<a href="06-rutas.html">capítulo 6</a>). La teoría está en el curso <a href="https://aaramirez.github.io/investigacion-de-operaciones/temario.html" target="_blank" rel="noopener">Investigación de operaciones</a>.</p><p>Prueba tú a hacer de Ismael.</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Despachador</h3></div><p class="hint">Asigna las treinta órdenes del martes en Las Acacias a los seis técnicos propios y a las dos cuadrillas contratistas, con el selector de cada orden. Mira cuántas citas se cumplen, cuántas horas extra aparecen, cuántos kilómetros se manejan y qué reglas se rompen. Compara tu asignación con la del despachador y con la del asignador por reglas.</p><style>
+[id="05-lab-1"] .f5a-wrap{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+[id="05-lab-1"] table.f5a-t{width:100%;border-collapse:collapse;font:.8rem var(--f-display)}
+[id="05-lab-1"] table.f5a-t th{position:sticky;top:0;background:var(--paper);text-align:left;padding:5px 6px;font-weight:700;z-index:1}
+[id="05-lab-1"] table.f5a-t td{padding:3px 6px;border-top:1px solid var(--grid);vertical-align:middle}
+[id="05-lab-1"] table.f5a-t td.m{font-family:var(--f-mono)}
+[id="05-lab-1"] table.f5a-t select{font:.8rem var(--f-display);padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);max-width:140px}
+[id="05-lab-1"] .f5a-fl{font-size:.74rem;font-weight:700;color:var(--warm)}
+[id="05-lab-1"] .f5a-ok{font-size:.74rem;color:var(--good)}
+[id="05-lab-1"] .f5a-tag{display:inline-block;font:700 .68rem var(--f-mono);border-radius:4px;padding:0 4px;background:var(--paper)}
+[id="05-lab-1"] .f5a-tag.a{background:var(--warm-soft);color:var(--warm)}
+[id="05-lab-1"] .f5a-cargas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px 14px;margin-top:10px}
+[id="05-lab-1"] .f5a-c{font:.78rem var(--f-display)}
+[id="05-lab-1"] .f5a-c b{font-weight:700}
+[id="05-lab-1"] .f5a-bar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:2px}
+[id="05-lab-1"] .f5a-bar i{display:block;height:100%;background:var(--accent)}
+[id="05-lab-1"] .f5a-bar i.x{background:var(--warm)}
+</style>
+<div class="btns" style="margin-bottom:8px">
+  <button type="button" id="f5a-man">Asignación del despachador</button>
+  <button type="button" id="f5a-reg">Asignador por reglas</button>
+  <button type="button" id="f5a-vac">Vaciar todo</button>
+</div>
+<div class="f5a-wrap" role="region" aria-label="Órdenes del día" tabindex="0"><table class="f5a-t"><thead><tr><th>Orden</th><th>Tipo</th><th>Casa</th><th>Cita</th><th>Técnico</th><th>Reglas</th></tr></thead><tbody id="f5a-tb"></tbody></table></div>
+<div class="f5a-cargas" id="f5a-car"></div>
+<div class="readout texto" id="f5a-out" aria-live="polite" style="margin-top:10px"></div>
+<p class="hint">Datos del martes 10 de noviembre del código de ejemplo. Duraciones: instalación 90 min, reparación 45, retiro 20. Cada técnico sale de la central Norte al empezar su turno (propios 8:00 a 17:00, contratistas 7:00 a 16:00), hace sus órdenes en el orden de sus citas y vuelve; 20 km/h y 3 minutos para estacionar. Una cita se cumple si llega antes de que termine su ventana de 3 horas. Baremo de ejemplo de Cuadrillas del Valle: instalación US$ 35, reparación US$ 25, retiro US$ 12.</p></div></section>
+<section><h2>Despacho dinámico: cuando el día cambia</h2><div class="prose"><p>El plan de las 7:15 es el mejor que se pudo hacer con lo que se sabía a las 7:15. Antes del mediodía ya cambió. Las tres cosas que pasan casi todos los días son estas:</p><p><b>Entra una urgencia.</b> A las 11:00, el Colegio Los Álamos, un cliente empresa en la zona sur de Las Acacias con un contrato de reparación en cuatro horas, se queda sin servicio. El ticket técnico lo abre el sistema de tickets a partir de una alarma del <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red) o de la llamada del colegio (<a href="https://aaramirez.github.io/nms/temario.html" target="_blank" rel="noopener">curso NMS</a>), y le pide una orden de trabajo al FSM. Hay que tener a alguien en el colegio antes de las 15:00. Pero todos los técnicos con la habilidad están ocupados con citas de clientes que también esperan.</p><p><b>Un técnico se retrasa.</b> Jorge se demoró 40 minutos en una instalación porque la acometida tuvo que pasar por un techo. Su siguiente cita vence a las 11:00 y no va a llegar. ¿Se espera, se le pasa la cita a otro, o se llama al cliente para correrla?</p><p><b>Una orden se cae.</b> El cliente de las 14:00 de Marta llamó para cancelar, o Marta llegó y no había nadie (<a href="04-agenda-y-capacidad.html">capítulo 4</a>). Queda un hueco de hora y media que conviene llenar con algo útil: adelantar una orden de mañana o tomar una urgencia.</p></div><figure class="fig fig-flujo" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 520" style="min-width:760px" role="img" aria-label="La urgencia de las 11:00, de la alarma a la puerta del colegio. Participantes: el sistema de tickets, el FSM, Ismael en su consola, la app de Hugo y el CRM. Uno, el sistema de tickets pide una orden de reparación urgente para el Colegio Los Álamos, que vence a las 15:00. Dos, el FSM busca quién puede y calcula para cada uno el costo de meter la urgencia en su día. Tres, propone a Ismael las tres mejores opciones. Cuatro, Ismael elige a Hugo. Cinco, el FSM inserta la orden en la ruta de Hugo después de la visita en curso y seis, la manda a su app. Siete, el FSM avisa al CRM las horas nuevas de las citas de Hugo que se corren y ocho, el CRM avisa a esos clientes.">
+  <defs>
+    <marker id="f53-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--d-sis)"/></marker>
+    <marker id="f53-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+  </defs>
+  <g class="t t-s">
+    <rect x="20" y="16" width="130" height="50" rx="9" class="d-sis"/><text x="85" y="38" text-anchor="middle" class="t-b">Tickets</text><text x="85" y="55" text-anchor="middle" class="t-m">avería del colegio</text>
+    <rect x="180" y="16" width="130" height="50" rx="9" class="d-sis"/><text x="245" y="38" text-anchor="middle" class="t-b">FSM</text><text x="245" y="55" text-anchor="middle" class="t-m">calcula opciones</text>
+    <rect x="340" y="16" width="130" height="50" rx="9" class="caja"/><text x="405" y="38" text-anchor="middle" class="t-b">Ismael</text><text x="405" y="55" text-anchor="middle" class="t-m">consola</text>
+    <rect x="500" y="16" width="130" height="50" rx="9" class="d-casa"/><text x="565" y="38" text-anchor="middle" class="t-b">App de Hugo</text><text x="565" y="55" text-anchor="middle" class="t-m">Cuadrillas del Valle</text>
+    <rect x="660" y="16" width="130" height="50" rx="9" class="d-sis"/><text x="725" y="38" text-anchor="middle" class="t-b">CRM</text><text x="725" y="55" text-anchor="middle" class="t-m">avisos</text>
+  </g>
+  <line x1="85" y1="66" x2="85" y2="480" class="vida"/><line x1="245" y1="66" x2="245" y2="480" class="vida"/><line x1="405" y1="66" x2="405" y2="480" class="vida"/>
+  <line x1="565" y1="66" x2="565" y2="480" class="vida"/><line x1="725" y1="66" x2="725" y2="480" class="vida"/>
+  <g class="t t-s">
+    <line x1="85" y1="104" x2="243" y2="106" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f53-s)"/>
+    <text x="93" y="96">① orden urgente · 11:00</text><text x="93" y="122" class="t-m">vence 15:00</text>
+    <path d="M245 142h36v26h-34" class="ln" style="stroke-width:2;fill:none;stroke:var(--d-sis)" marker-end="url(#f53-s)"/>
+    <text x="288" y="152">② quién puede y qué cuesta</text><text x="288" y="168" class="t-m">insertar en cada día</text>
+    <line x1="245" y1="206" x2="403" y2="208" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f53-s)"/>
+    <text x="253" y="198">③ tres opciones con su costo</text>
+    <line x1="405" y1="250" x2="247" y2="252" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f53-s)"/>
+    <text x="268" y="270">④ «a Hugo»</text>
+    <path d="M245 290h36v26h-34" class="ln" style="stroke-width:2;fill:none;stroke:var(--d-sis)" marker-end="url(#f53-s)"/>
+    <text x="288" y="306">⑤ inserta tras la visita en curso</text>
+    <line x1="245" y1="350" x2="563" y2="352" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#f53-a)"/>
+    <text x="253" y="342">⑥ orden nueva, primera de la lista</text>
+    <line x1="245" y1="398" x2="723" y2="400" class="ln" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#f53-s)"/>
+    <text x="253" y="390">⑦ horas nuevas de las citas que se corren</text>
+    <path d="M725 426h36v26h-34" class="ln" style="stroke-width:2;fill:none;stroke:var(--d-sis)" marker-end="url(#f53-s)"/>
+    <text x="730" y="472">⑧ avisa a esos clientes</text>
+  </g>
+  <g class="t t-xs t-b">
+    <path d="M880 86v60" class="ln" style="stroke-width:3;stroke:var(--d-sis)"/><text x="890" y="110" class="k-sis">PEDIR</text>
+    <path d="M880 160v120" class="ln" style="stroke-width:3;stroke:var(--d-sis)"/><text x="890" y="214" class="k-sis">DECIDIR</text><text x="890" y="228" class="t-m">la persona</text>
+    <path d="M880 290v74" class="ln s-apl" style="stroke-width:3"/><text x="890" y="324" class="k-apl">INSERTAR</text>
+    <path d="M880 380v80" class="ln" style="stroke-width:3;stroke:var(--d-sis)"/><text x="890" y="418" class="k-sis">AVISAR</text>
+  </g>
+  <text x="480" y="506" text-anchor="middle" class="t t-s t-m">El plan no se rehace entero: se remienda donde la urgencia hace menos daño.</text>
+</svg></div><figcaption><b>La urgencia de las 11:00, de la alarma a la puerta del colegio.</b> Cinco participantes: el sistema de tickets, el FSM, Ismael en su consola, la app de Hugo y el CRM. ① El sistema de tickets pide una orden de reparación para el Colegio Los Álamos, prioridad urgente, con vencimiento a las 15:00. ② El FSM busca los técnicos que pueden y calcula, para cada uno, el costo de meter la urgencia en su día: qué citas se correrían y cuáles se caerían. ③ Le propone a Ismael las tres mejores opciones. ④ Ismael elige a Hugo, que está en la zona sur. ⑤ El FSM inserta la orden en la ruta de Hugo, después de la visita en curso, y ⑥ la manda a su app. ⑦ El FSM avisa al CRM las horas nuevas de las dos citas de Hugo que se corren, y ⑧ el CRM avisa a esos clientes. A la derecha, las fases: pedir, decidir, insertar y avisar.</figcaption></figure><div class="prose"><p>En los tres casos el despachador hace lo mismo que el jefe de cocina con la olla quemada: <b>no tira el plan, lo remienda.</b> La herramienta es la <b>inserción</b> (<i>insertion</i>) del capítulo 6: para cada técnico posible, el FSM calcula qué pasa si mete la urgencia en su día, en el mejor lugar de su ruta. Mira cuánto se corren las visitas siguientes y, sobre todo, cuáles se salen de su ventana. A eso se le llama <b>efecto en cadena</b> (<i>knock-on effect</i>): mover una orden empuja a la siguiente, que empuja a la siguiente, hasta que una se cae.</p><p>Tres reglas sensatas evitan que el remiendo empeore las cosas:</p><ul><li><b>No mover lo que ya está en marcha.</b> La visita en curso y la siguiente, si el técnico ya va en camino, no se tocan. Cambiarle la ruta a alguien que está estacionando frente a una casa solo genera confusión.</li><li><b>Preferir el hueco al empujón.</b> Si alguien tiene un hueco (una orden que se cayó, un técnico que terminó temprano), se usa primero. Empujar las citas de otro es el último recurso.</li><li><b>Avisar al cliente que se corre, antes de que llame.</b> Si una cita se va a correr más de quince minutos o se va a caer, el cliente tiene que enterarse por el operador, no por la espera (<a href="16-integraciones.html">capítulo 16</a>).</li></ul></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Entra una urgencia</h3></div><p class="hint">A las 11:00 entra una reparación urgente del Colegio Los Álamos, que vence a las 15:00. Elige a qué técnico se la das y mira qué citas suyas se corren y cuáles se caen en cadena, si llega a tiempo al colegio y si termina con horas extra. Busca la opción que cumple el contrato con menos daño.</p><style>
+[id="05-lab-2"] svg{width:100%;height:auto;min-width:540px;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="05-lab-2"] .f5b-tx{fill:var(--muted);font-size:11px}
+[id="05-lab-2"] .f5b-tn{fill:var(--ink);font:700 11px var(--f-display)}
+[id="05-lab-2"] .f5b-g{stroke:var(--grid);stroke-width:1}
+[id="05-lab-2"] .f5b-now{stroke:var(--warm);stroke-width:2;stroke-dasharray:4 3}
+[id="05-lab-2"] .f5b-sla{stroke:var(--c-apl);stroke-width:2}
+[id="05-lab-2"] .f5b-v{fill:var(--accent)}
+[id="05-lab-2"] .f5b-v.tarde{fill:var(--warm)}
+[id="05-lab-2"] .f5b-u{fill:var(--c-apl)}
+[id="05-lab-2"] .f5b-via{fill:var(--c-fis)}
+[id="05-lab-2"] .f5b-w{fill:var(--grid)}
+[id="05-lab-2"] table.f5b-t{width:100%;border-collapse:collapse;font:.8rem var(--f-mono)}
+[id="05-lab-2"] table.f5b-t th,[id="05-lab-2"] table.f5b-t td{padding:3px 6px;border-bottom:1px solid var(--grid);text-align:left}
+[id="05-lab-2"] table.f5b-t tr.sel td{background:var(--accent-soft);font-weight:700}
+[id="05-lab-2"] .f5b-x{color:var(--warm)}
+[id="05-lab-2"] .f5b-o{color:var(--good)}
+</style>
+<div class="btns" role="group" aria-label="A quién le das la urgencia" id="f5b-btns" style="margin-bottom:8px"></div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f5b-svg" viewBox="0 0 600 150" role="img" aria-label="Día del técnico elegido antes y después de insertar la urgencia, con la hora actual y el vencimiento del contrato"></svg></div>
+<div class="legend" style="margin-top:6px"><span><i style="background:var(--accent)"></i>cita a tiempo</span><span><i style="background:var(--warm)"></i>cita que llega tarde</span><span><i style="background:var(--c-apl)"></i>urgencia del colegio</span><span><i style="background:var(--c-fis)"></i>viaje</span></div>
+<div class="readout texto" id="f5b-out" aria-live="polite" style="margin-top:8px"></div>
+<div class="tbl" style="margin-top:8px"><table class="f5b-t"><thead><tr><th>Técnico</th><th>llega al colegio</th><th>termina</th><th>contrato (15:00)</th><th>citas corridas &gt; 30 min</th><th>citas fuera de ventana</th><th>vuelve a la central</th></tr></thead><tbody id="f5b-tb"></tbody></table></div>
+<p class="hint">El plan de la mañana es la asignación del despachador del martes 10 de noviembre (laboratorio anterior). La urgencia entra a las 11:00: el Colegio Los Álamos, en la manzana 31 de la zona sur, contrato de reparación en 4 horas; la reparación lleva una hora y media, porque hay que cambiar el equipo del colegio. Se inserta después de la visita en curso del técnico; las visitas siguientes se corren. Una cita llega tarde si el técnico llega después del final de su ventana de 3 horas.</p></div></section>
+<section><h2>La consola del despachador</h2><div class="prose"><p>Todo lo anterior pasa en una pantalla. La <b>consola de despacho</b> (<i>dispatch console</i>) es la herramienta de trabajo de Ismael, y en todas las plataformas del mercado tiene las mismas tres piezas.</p></div><figure class="fig fig-esquema" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 560" style="min-width:760px" role="img" aria-label="La consola de Ismael a las 11:05. Arriba a la izquierda, el mapa de Las Acacias con sus dos zonas, una camioneta por técnico y las órdenes como puntos: grises las pendientes, del color del técnico las asignadas, con círculo las cerradas, y un rombo rojo la urgencia del Colegio Los Álamos sin asignar. Arriba a la derecha, las alertas: urgente sin asignar que vence a las 15:00, la cita de las 11 de Jorge que va a llegar tarde y el teléfono de Raúl que no sincroniza desde las 10:40. Abajo, el tablero de Gantt: una fila por técnico de 7 a 17, un bloque por orden, los viajes en gris, una línea vertical en la hora actual y, en la fila de Jorge, un bloque que se pasa de su ventana marcado en rojo.">
+  <defs>
+    <symbol id="f54-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></g></symbol>
+  </defs>
+  
+  <rect x="20" y="20" width="560" height="250" rx="12" class="caja"/>
+  <text x="36" y="44" class="t t-b">Mapa · Las Acacias</text>
+  <g>
+    <rect x="40" y="60" width="520" height="90" rx="6" class="d-oper" style="opacity:.6"/>
+    <rect x="40" y="156" width="520" height="90" rx="6" class="d-casa" style="opacity:.6"/>
+  </g>
+  <text x="48" y="76" class="t t-xs t-b k-oper">ZONA NORTE · ACA-1</text>
+  <text x="48" y="172" class="t t-xs t-b k-casa">ZONA SUR · ACA-2</text>
+  <g class="ln" style="stroke-width:1">
+    <circle cx="120" cy="110" r="6" class="c-red"/><circle cx="210" cy="96" r="6" class="c-red"/><circle cx="300" cy="126" r="6" class="c-enl"/><circle cx="420" cy="100" r="6" class="caja" style="fill:var(--grid)"/><circle cx="500" cy="130" r="6" class="c-enl"/>
+    <circle cx="150" cy="200" r="6" class="c-tra"/><circle cx="260" cy="220" r="6" class="c-tra"/><circle cx="350" cy="196" r="6" class="c-fis"/><circle cx="440" cy="226" r="6" class="caja" style="fill:var(--grid)"/>
+    <circle cx="210" cy="96" r="10" style="fill:none;stroke:var(--ink)"/><circle cx="150" cy="200" r="10" style="fill:none;stroke:var(--ink)"/>
+  </g>
+  <use href="#f54-cam" x="96" y="116" width="22" height="22" class="ico"/><use href="#f54-cam" x="310" y="132" width="22" height="22" class="ico"/>
+  <use href="#f54-cam" x="236" y="224" width="22" height="22" class="ico"/><use href="#f54-cam" x="364" y="200" width="22" height="22" class="ico"/>
+  <path d="M500 196l10 10-10 10-10-10z" class="c-apl" style="stroke-width:2"/>
+  <text x="516" y="210" class="t t-s t-b k-apl">colegio</text>
+
+  
+  <rect x="600" y="20" width="340" height="250" rx="12" class="caja"/>
+  <text x="616" y="44" class="t t-b">Alertas · 11:05</text>
+  <rect x="612" y="58" width="316" height="54" rx="8" class="c-apl"/>
+  <text x="624" y="80" class="t t-s t-b">Urgente sin asignar</text><text x="624" y="98" class="t t-s">Colegio Los Álamos · vence 15:00</text>
+  <rect x="612" y="122" width="316" height="54" rx="8" class="c-fis"/>
+  <text x="624" y="144" class="t t-s t-b">Atraso previsto · Jorge</text><text x="624" y="162" class="t t-s">la cita de 8 a 11 llega a las 11:25</text>
+  <rect x="612" y="186" width="316" height="54" rx="8" class="caja"/>
+  <text x="624" y="208" class="t t-s t-b">Sin sincronizar · Raúl</text><text x="624" y="226" class="t t-s">desde las 10:40: confirmar por teléfono</text>
+
+  
+  <rect x="20" y="290" width="920" height="250" rx="12" class="caja"/>
+  <text x="36" y="314" class="t t-b">Tablero de Gantt</text>
+  <g class="t t-xs t-m">
+    <text x="130" y="336">7</text><text x="210" y="336">8</text><text x="290" y="336">9</text><text x="370" y="336">10</text><text x="450" y="336">11</text><text x="530" y="336">12</text><text x="610" y="336">13</text><text x="690" y="336">14</text><text x="770" y="336">15</text><text x="850" y="336">16</text><text x="922" y="336" text-anchor="end">17</text>
+  </g>
+  <g class="t t-s t-b">
+    <text x="36" y="364">Jorge</text><text x="36" y="394">Marta</text><text x="36" y="424">Raúl</text><text x="36" y="454">Ernesto</text><text x="36" y="484">Hugo</text><text x="36" y="514">Ramón</text>
+  </g>
+  
+  <g>
+    <rect x="210" y="352" width="18" height="6" class="caja" style="fill:var(--grid)"/><rect x="228" y="346" width="232" height="18" rx="3" class="c-red"/><text x="344" y="359" text-anchor="middle" class="t t-xs t-b">SE ALARGÓ 40 MIN</text><rect x="460" y="352" width="23" height="6" class="caja" style="fill:var(--grid)"/>
+    <rect x="483" y="346" width="120" height="18" rx="3" class="c-apl" style="stroke-width:2"/><text x="543" y="359" text-anchor="middle" class="t t-xs t-b">TARDE</text>
+    <rect x="690" y="346" width="120" height="18" rx="3" class="c-red"/>
+    <rect x="228" y="376" width="120" height="18" rx="3" class="c-red"/><rect x="370" y="376" width="120" height="18" rx="3" class="c-red"/><rect x="700" y="376" width="60" height="18" rx="3" class="c-tra"/>
+    <rect x="236" y="406" width="60" height="18" rx="3" class="c-tra"/><rect x="456" y="406" width="60" height="18" rx="3" class="c-tra"/><rect x="530" y="406" width="60" height="18" rx="3" class="c-tra"/><rect x="700" y="406" width="27" height="18" rx="3" class="c-enl"/>
+    <rect x="236" y="436" width="60" height="18" rx="3" class="c-tra"/><rect x="470" y="436" width="60" height="18" rx="3" class="c-tra"/><rect x="700" y="436" width="60" height="18" rx="3" class="c-tra"/>
+    <rect x="148" y="466" width="120" height="18" rx="3" class="c-red"/><rect x="278" y="466" width="120" height="18" rx="3" class="c-red"/><rect x="460" y="466" width="120" height="18" rx="3" class="c-red"/><rect x="590" y="466" width="27" height="18" rx="3" class="c-enl"/>
+    <rect x="148" y="496" width="120" height="18" rx="3" class="c-red"/><rect x="278" y="496" width="120" height="18" rx="3" class="c-red"/><rect x="460" y="496" width="120" height="18" rx="3" class="c-red"/><rect x="690" y="496" width="120" height="18" rx="3" class="c-red"/>
+  </g>
+  <line x1="457" y1="342" x2="457" y2="524" class="ln s-apl" style="stroke-width:2;stroke-dasharray:5 3"/>
+  <text x="462" y="534" class="t t-xs t-b k-apl">AHORA 11:05</text>
+  <g class="t t-xs t-m"><text x="640" y="534">azul instalación · violeta reparación · verde retiro</text></g>
+</svg></div><figcaption><b>La consola de Ismael a las 11:05.</b> Tres paneles. Arriba a la izquierda, el mapa de Las Acacias con sus dos zonas, un ícono de camioneta por técnico con su color y las órdenes del día como puntos: grises las pendientes, del color del técnico las asignadas, con un círculo las cerradas, y un rombo rojo la urgencia del Colegio Los Álamos sin asignar. Arriba a la derecha, las alertas: «urgente sin asignar, vence 15:00», «Jorge: la cita de las 11:00 va a llegar tarde» y «el teléfono de Raúl no sincroniza desde las 10:40». Abajo, ocupando todo el ancho, el tablero de Gantt: una fila por técnico, de 7:00 a 17:00, con un bloque por orden en el color de su tipo, el viaje entre bloques en gris, una línea vertical en la hora actual y, en la fila de Jorge, un bloque que se pasó de su ventana marcado en rojo.</figcaption></figure><div class="prose"><ul><li><b>El mapa</b> muestra dónde está cada técnico, según la última posición que mandó su app, y dónde están las órdenes, con un color por estado. Sirve para las decisiones de cercanía: quién está más cerca de la urgencia.</li><li><b>El tablero de Gantt</b> (<i>Gantt chart</i>), llamado así por el ingeniero que lo popularizó hace más de un siglo, muestra el día como barras sobre una línea de tiempo: una fila por técnico, un bloque por orden. Es la vista de la carga: quién está lleno, quién tiene un hueco, qué bloque se va a salir de su ventana. En muchas consolas, asignar o mover una orden es arrastrar su bloque de una fila a otra.</li><li><b>Las alertas</b> son la lista de lo que necesita atención ahora. Una buena consola no avisa de todo: avisa de lo que va a salir mal si nadie hace nada. La más útil es la <b>alerta de atraso</b> (<i>late alert</i>): la hora estimada de llegada del técnico a su siguiente cita ya pasa el final de la ventana. Llega antes del incumplimiento, cuando todavía se puede reasignar o avisar al cliente.</li></ul><p>Una alerta más, que se olvida a menudo: <b>la hora de la última sincronización</b> de cada teléfono. Si la app de un técnico no habla con el servidor desde hace veinte minutos (un sótano, una zona sin cobertura), su posición y sus estados en la consola son viejos, y una urgencia que se le asigne no la va a ver hasta que vuelva la señal (<a href="07-app-del-tecnico.html">capítulo 7</a>). Ismael no debería contar con él sin llamarlo.</p><p>Las plataformas comerciales llaman a esta pantalla de distintas formas (la <i>Dispatcher Console</i> de Salesforce Field Service, el <i>Schedule Board</i> de Dynamics 365 Field Service, la consola de despacho de Oracle Field Service), pero las tres piezas son las mismas. En las abiertas, Odoo Field Service ofrece una vista de mapa y otra de Gantt, y ERPNext una agenda por técnico.</p></div></section>
+<section><h2>Equidad y carga</h2><div class="prose"><p>Queda una pregunta que los algoritmos no se hacen solos: ¿es justo el reparto?</p><p>En todo equipo hay un técnico mejor que los demás. Resuelve más rápido, no reincide, los clientes lo felicitan. La tentación, para el despachador y para el algoritmo, es darle a él todo lo difícil: las reparaciones raras, los clientes empresa, las instalaciones en edificios complicados. Funciona un tiempo. Después ese técnico se cansa, se enferma o se va a la competencia, y el equipo descubre que nadie más aprendió a hacer lo difícil. Al revés, el técnico nuevo que solo recibe instalaciones sencillas nunca aprende las otras.</p><p>La <b>equidad</b> (<i>fairness</i>) en el despacho tiene tres dimensiones que conviene mirar por separado:</p><ul><li><b>Cantidad.</b> Horas asignadas por día y por semana. Es la más fácil de medir y la que el asignador por reglas ya equilibra con la regla de menor carga.</li><li><b>Dificultad.</b> No es lo mismo un retiro de veinte minutos que una reparación intermitente de un cliente empresa. Algunos operadores le ponen a cada tipo de orden un puntaje de dificultad y vigilan que la suma semanal no se dispare para nadie.</li><li><b>Oportunidad.</b> Quién recibe las órdenes que enseñan, quién recibe las que pagan mejor (para los contratistas que cobran por orden, eso es su sueldo) y quién siempre termina en la zona más lejana.</li></ul><p>Un algoritmo de asignación no es neutral: hace lo que dicen sus pesos. Si el único objetivo es cumplir citas al menor costo, va a sobrecargar al que nunca falla. Por eso los buenos FSM permiten agregar la equidad como un criterio más del puntaje y muestran, en la consola, la carga y la dificultad acumulada de cada técnico en la semana. Y por eso Leonor, la supervisora de campo de la zona Norte, revisa ese tablero cada viernes, no solo los indicadores de cumplimiento (<a href="15-indicadores.html">capítulo 15</a>).</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región pasó de la asignación manual a una automática por puntaje, con mucho peso en la cercanía y en la tasa histórica de éxito de cada técnico. Las primeras semanas, las citas cumplidas y la resolución en la primera visita subieron. A los dos meses, tres de los mejores técnicos pidieron cambio de área o renunciaron: el algoritmo les daba todas las reparaciones difíciles porque eran los que mejor las resolvían, y sus días eran mucho más pesados que los del resto por el mismo sueldo. El operador agregó un tope semanal de dificultad por técnico y una regla que reservaba algunas órdenes complejas para los técnicos en formación, acompañados. El cumplimiento bajó un poco el primer mes y se recuperó cuando los nuevos aprendieron. La lección: el despacho optimiza lo que se le pide, y si no se le pide equidad, la consume.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención y un cliente pregunta «¿por qué no viene el mismo técnico de la otra vez?», la respuesta casi siempre está en las reglas: otra zona, otra habilidad, otro turno, o la decisión deliberada de que una reincidencia la revise otra persona. Si trabajas con contratistas, la pregunta que más vale hacerse no es si cumplen sus órdenes, sino qué órdenes les están llegando: un contratista que solo recibe lo que sobra, en las zonas más lejanas y a las horas más incómodas, va a tener peores indicadores aunque trabaje igual de bien.</p></div><div class="prose"><p>A las 17:00, Ismael cierra el día con treinta órdenes completadas, contando la reparación del Colegio Los Álamos, que Hugo terminó a las 12:37, con más de dos horas de margen sobre el contrato. El precio fue un retiro de Hugo que la urgencia empujó fuera de su ventana: el cliente recibió el aviso a tiempo y eligió pasarlo al miércoles. Ninguna de esas decisiones fue perfecta, y todas siguieron el mismo orden. La idea del capítulo es esta: <b>primero se filtra quién puede (habilidad y zona), después se elige quién conviene (carga, distancia y prioridad), y el plan se rehace cuando el día cambia.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál es la diferencia entre una regla dura y una regla blanda de asignación? Da un ejemplo de cada una.</summary><p>La regla dura no se puede romper y filtra quién puede hacer la orden (habilidad, zona, turno, capacidad). La blanda se pondera para elegir entre los que pueden (carga, cercanía, prioridad, continuidad).</p></details><details><summary>Una instalación de la zona sur con cita a las 8:00 se queda sin técnico en el asignador por reglas, aunque hay técnicos en la zona. ¿Qué regla la dejó afuera y qué puede hacer el despachador?</summary><p>El cupo en la franja: todos los que pueden ya tienen las 8:00 llena. El despachador puede estirar la franja de alguien, pasarle la orden a un contratista con margen o llamar al cliente para correr la cita.</p></details><details><summary>¿Por qué conviene llenar primero a los técnicos propios en un día flojo y a los contratistas en uno cargado?</summary><p>Porque el técnico propio cuesta lo mismo haga más o menos órdenes, mientras que el contratista cobra por orden cerrada; respetando, eso sí, el mínimo de órdenes que garantiza su contrato.</p></details><details><summary>¿Qué ve el contratista de una orden y qué no?</summary><p>Ve lo que el trabajo necesita: cliente, dirección, ventana, caja y puerto, materiales y checklist. No ve el plan ni el precio, la historia de pagos, las notas internas ni las órdenes de otras empresas.</p></details><details><summary>¿Qué es el efecto en cadena en el despacho dinámico?</summary><p>Que meter una urgencia en el día de un técnico corre sus visitas siguientes, y cada una empuja a la otra, hasta que alguna se sale de su ventana y se cae.</p></details><details><summary>¿Por qué la consola debe mostrar la hora de la última sincronización de cada teléfono?</summary><p>Porque si la app no sincroniza, la posición y los estados de ese técnico son viejos, y una orden que se le asigne no le llega hasta que vuelva la señal.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo funciona el método húngaro para resolver un problema de asignación y quién lo publicó?<small>Pista: busca «método húngaro Kuhn 1955».</small></li><li>¿Quién fue Henry Gantt y para qué se usaron sus diagramas por primera vez?<small>Pista: busca «Henry Gantt historia diagrama».</small></li><li>¿Qué dice la ley laboral de tu país sobre la tercerización de servicios y la responsabilidad de la empresa que contrata por los trabajadores del contratista?<small>Pista: busca «tercerización laboral responsabilidad solidaria» y el nombre de tu país.</small></li><li>¿Qué es un sesgo algorítmico y cómo puede aparecer en un sistema que reparte trabajo entre personas?<small>Pista: busca «sesgo algorítmico gestión algorítmica del trabajo».</small></li><li>¿Qué es un baremo de precios en los contratos de obras y servicios, y cómo se arma?<small>Pista: busca «baremo de precios unitarios contrato de servicios».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://developers.google.com/optimization/assignment" target="_blank" rel="noopener">Problemas de asignación con OR-Tools (Google, inglés) <small>referencia</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">La fuerza de trabajo en campo, capítulo 9 de «OSS» <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/07-vigilar-atender-y-reparar.html" target="_blank" rel="noopener">Vigilar, atender y reparar, capítulo 7 de «Arquitectura de los sistemas de un telco» <small>lectura</small></a><a class="vid" href="https://github.com/OCA/field-service" target="_blank" rel="noopener">Módulo abierto de servicio en campo de la OCA para Odoo (GitHub) <small>código</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const T=[
+    {id:'T01',n:'Jorge',e:'propio',h:['ins','rep'],z:['1'],t0:480},
+    {id:'T02',n:'Marta',e:'propio',h:['ins','rep'],z:['2'],t0:480},
+    {id:'T03',n:'Raúl',e:'propio',h:['rep','ret'],z:['1','2'],t0:480},
+    {id:'T04',n:'Camila',e:'propio',h:['ins','rep','ret'],z:['1'],t0:480},
+    {id:'T05',n:'Ernesto',e:'propio',h:['rep'],z:['1','2'],t0:480},
+    {id:'T06',n:'Lorena',e:'propio',h:['ins'],z:['2'],t0:480},
+    {id:'T07',n:'Hugo',e:'Cuadrillas del Valle',h:['ins','rep','ret'],z:['2'],t0:420},
+    {id:'T08',n:'Ramón',e:'Cuadrillas del Valle',h:['ins'],z:['1','2'],t0:420}
+  ];
+  // [orden, tipo, casa, hora de la cita, prioridad, zona, técnico del despachador, x, y]
+  const O=[["OT-30319","ins",362,8,"n","2","T06",847.5,97.5],["OT-30327","ins",455,8,"n","2","T07",652.5,67.5],["OT-30342","ins",323,8,"n","2","T07",592.5,142.5],["OT-30343","ins",308,8,"n","2","T02",472.5,142.5],["OT-30352","ins",329,8,"n","2","T08",562.5,97.5],["OT-30358","ins",222,8,"n","1","T04",772.5,172.5],["OT-30365","ins",270,8,"n","2","T06",97.5,97.5],["OT-30368","ins",114,8,"n","1","T01",982.5,292.5],["OT-30369","ins",406,8,"n","2","T06",232.5,67.5],["OT-30377","ins",460,8,"n","2","T02",607.5,22.5],["OT-30378","ins",309,8,"n","2","T08",487.5,142.5],["OT-30402","rep",491,8,"a","2","T05",862.5,22.5],["OT-30406","rep",133,8,"a","1","T03",82.5,217.5],["OT-30317","ins",453,11,"n","2","T02",622.5,67.5],["OT-30330","ins",480,11,"n","2","T07",802.5,22.5],["OT-30336","ret",363,11,"b","2","T07",862.5,97.5],["OT-30345","ins",96,11,"n","1","T04",802.5,247.5],["OT-30376","ins",355,11,"n","2","T08",862.5,142.5],["OT-30381","ins",103,11,"n","1","T01",922.5,292.5],["OT-30403","rep",193,11,"a","1","T03",562.5,217.5],["OT-30404","rep",313,11,"a","2","T03",427.5,97.5],["OT-30408","rep",333,11,"a","2","T05",622.5,97.5],["OT-30318","ins",119,14,"n","1","T08",1057.5,292.5],["OT-30326","ins",271,14,"n","2","T04",112.5,97.5],["OT-30338","ret",53,14,"b","1","T03",487.5,292.5],["OT-30362","ins",62,14,"n","1","T01",502.5,247.5],["OT-30375","ins",330,14,"n","2","T06",577.5,97.5],["OT-30409","rep",470,14,"a","2","T02",772.5,67.5],["OT-30410","rep",251,14,"a","1","T05",997.5,172.5],["OT-30411","rep",85,14,"a","1","T03",757.5,292.5]];
+  const DUR={ins:90,rep:45,ret:20}, NOM={ins:'Instalación',rep:'Reparación',ret:'Retiro'}, TAR={ins:35,rep:25,ret:12};
+  const CEN=[540,3300];
+  const viaje=(a,b)=>{const m=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);return m<1?0:m/(20000/60)+3;};
+  const dist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
+  let asig={};
+  function manual(){asig={};O.forEach(o=>asig[o[0]]=o[6]);}
+  function reglas(){
+    asig={};const cd={},cf={},ult={};T.forEach(t=>{cd[t.id]=0;ult[t.id]=CEN;});
+    const P={u:0,a:1,n:2,b:3};
+    const cola=O.slice().sort((x,y)=>P[x[4]]-P[y[4]]||x[3]-y[3]||(x[0]<y[0]?-1:1));
+    const sin={};
+    cola.forEach(o=>{const min=DUR[o[1]]+15;let c=T.slice();
+      const F=[['habilidad',t=>t.h.includes(o[1])],['zona',t=>t.z.includes(o[5])],['cupo en la franja',t=>(cf[t.id+'|'+o[3]]||0)+min<=210],['carga del día',t=>cd[t.id]+min<=480]];
+      for(const [r,f] of F){c=c.filter(f);if(!c.length){sin[o[0]]=r;return;}}
+      c.sort((a,b)=>cd[a.id]-cd[b.id]||viaje(ult[a.id],[o[7],o[8]])-viaje(ult[b.id],[o[7],o[8]]));
+      const t=c[0];asig[o[0]]=t.id;cd[t.id]+=min;cf[t.id+'|'+o[3]]=(cf[t.id+'|'+o[3]]||0)+min;ult[t.id]=[o[7],o[8]];});
+    return sin;
+  }
+  function dia(t){
+    const mias=O.filter(o=>asig[o[0]]===t.id).slice().sort((a,b)=>a[3]-b[3]);
+    let reloj=t.t0,pos=CEN,km=0,inc=[];const orden=[];
+    // dentro de cada franja, la más cercana primero
+    [8,11,14].forEach(f=>{let resto=mias.filter(o=>o[3]===f);while(resto.length){resto.sort((a,b)=>dist(pos,[a[7],a[8]])-dist(pos,[b[7],b[8]]));const o=resto.shift();orden.push(o);
+      km+=dist(pos,[o[7],o[8]]);let lleg=reloj+viaje(pos,[o[7],o[8]]);const a=o[3]*60,b=a+180;if(lleg>b)inc.push(o[0]);reloj=Math.max(lleg,a)+DUR[o[1]];pos=[o[7],o[8]];}});
+    km+=dist(pos,CEN);reloj+=viaje(pos,CEN);
+    const fin=t.t0+540, extra=Math.max(0,reloj-fin);
+    return {n:mias.length,min:mias.reduce((s,o)=>s+DUR[o[1]],0),km:km/1000,inc:inc,extra:extra,vuelve:reloj,orden:orden};
+  }
+  const hm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
+  function flags(o){const t=T.find(x=>x.id===asig[o[0]]);if(!t)return '<span class="f5a-fl">sin técnico</span>';const f=[];if(!t.h.includes(o[1]))f.push('no sabe hacerlo');if(!t.z.includes(o[5]))f.push('fuera de zona');return f.length?'<span class="f5a-fl">'+f.join(' · ')+'</span>':'<span class="f5a-ok">ok</span>';}
+  function tabla(){
+    $('#f5a-tb').innerHTML=O.map(o=>'<tr><td class="m">'+o[0]+'</td><td>'+NOM[o[1]]+(o[4]==='a'?' <span class="f5a-tag a">alta</span>':o[4]==='b'?' <span class="f5a-tag">baja</span>':'')+'</td><td class="m">'+o[2]+' · '+(o[5]==='1'?'norte':'sur')+'</td><td class="m">'+o[3]+'–'+(o[3]+3)+'</td><td><select data-o="'+o[0]+'" aria-label="Técnico de la orden '+o[0]+'"><option value="">sin asignar</option>'+T.map(t=>'<option value="'+t.id+'"'+(asig[o[0]]===t.id?' selected':'')+'>'+t.n+(t.e!=='propio'?' (CdV)':'')+'</option>').join('')+'</select></td><td data-f="'+o[0]+'">'+flags(o)+'</td></tr>').join('');
+    $('#f5a-tb').querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{asig[s.dataset.o]=s.value||undefined;if(!s.value)delete asig[s.dataset.o];resumen();}));
+  }
+  function resumen(sin){
+    O.forEach(o=>{const c=$('#f5a-tb').querySelector('[data-f="'+o[0]+'"]');if(c)c.innerHTML=flags(o);});
+    let inc=0,extra=0,km=0,rotas=0,costo=0,html='';
+    T.forEach(t=>{const d=dia(t);inc+=d.inc.length;extra+=d.extra;km+=d.km;
+      const pct=Math.min(100,d.min/480*100);
+      html+='<div class="f5a-c"><b>'+t.n+'</b> '+(t.e!=='propio'?'(Cuadrillas del Valle)':'')+' · '+d.n+' órdenes, '+d.min+' min'+(d.n?' · vuelve '+hm(d.vuelve):'')+(d.inc.length?' · <span class="f5a-fl">'+d.inc.length+' tarde</span>':'')+(d.extra>0?' · <span class="f5a-fl">'+hm(d.extra)+' extra</span>':'')+'<div class="f5a-bar"><i class="'+(d.extra>0?'x':'')+'" style="width:'+pct+'%"></i></div></div>';
+      if(t.e!=='propio')O.filter(o=>asig[o[0]]===t.id).forEach(o=>costo+=TAR[o[1]]);});
+    O.forEach(o=>{const t=T.find(x=>x.id===asig[o[0]]);if(t&&(!t.h.includes(o[1])||!t.z.includes(o[5])))rotas++;});
+    const sinA=O.filter(o=>!asig[o[0]]).length, cumpl=O.length-sinA-inc;
+    $('#f5a-car').innerHTML=html;
+    let r='<span class="big">'+cumpl+' de '+O.length+' citas cumplidas</span>';
+    r+='<span>'+(sinA?sinA+' sin técnico · ':'')+inc+' con llegada tarde · '+rotas+' asignaciones que rompen una regla dura (habilidad o zona).</span>';
+    r+='<span>Horas extra: '+hm(extra)+' · manejo total: '+km.toLocaleString('es',{maximumFractionDigits:1})+' km (incluye ida y vuelta a la central) · pago a Cuadrillas del Valle: US$ '+costo+'.</span>';
+    if(sin&&Object.keys(sin).length)r+='<span class="warn">El asignador por reglas dejó sin técnico: '+Object.entries(sin).map(([k,v])=>k+' (regla «'+v+'»)').join(', ')+'. Asígnalas tú a mano y mira qué cuesta.</span>';
+    $('#f5a-out').innerHTML=r;
+  }
+  $('#f5a-man').addEventListener('click',()=>{manual();tabla();resumen();});
+  $('#f5a-reg').addEventListener('click',()=>{const s=reglas();tabla();resumen(s);});
+  $('#f5a-vac').addEventListener('click',()=>{asig={};tabla();resumen();});
+  manual();tabla();resumen();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const T=[
+    {id:'T01',n:'Jorge',h:['ins','rep'],z:['1'],t0:480},{id:'T02',n:'Marta',h:['ins','rep'],z:['2'],t0:480},
+    {id:'T03',n:'Raúl',h:['rep','ret'],z:['1','2'],t0:480},{id:'T04',n:'Camila',h:['ins','rep','ret'],z:['1'],t0:480},
+    {id:'T05',n:'Ernesto',h:['rep'],z:['1','2'],t0:480},{id:'T06',n:'Lorena',h:['ins'],z:['2'],t0:480},
+    {id:'T07',n:'Hugo',h:['ins','rep','ret'],z:['2'],t0:420},{id:'T08',n:'Ramón',h:['ins'],z:['1','2'],t0:420}
+  ];
+  const O=[["OT-30319","ins",362,8,"T06",847.5,97.5],["OT-30327","ins",455,8,"T07",652.5,67.5],["OT-30342","ins",323,8,"T07",592.5,142.5],["OT-30343","ins",308,8,"T02",472.5,142.5],["OT-30352","ins",329,8,"T08",562.5,97.5],["OT-30358","ins",222,8,"T04",772.5,172.5],["OT-30365","ins",270,8,"T06",97.5,97.5],["OT-30368","ins",114,8,"T01",982.5,292.5],["OT-30369","ins",406,8,"T06",232.5,67.5],["OT-30377","ins",460,8,"T02",607.5,22.5],["OT-30378","ins",309,8,"T08",487.5,142.5],["OT-30402","rep",491,8,"T05",862.5,22.5],["OT-30406","rep",133,8,"T03",82.5,217.5],["OT-30317","ins",453,11,"T02",622.5,67.5],["OT-30330","ins",480,11,"T07",802.5,22.5],["OT-30336","ret",363,11,"T07",862.5,97.5],["OT-30345","ins",96,11,"T04",802.5,247.5],["OT-30376","ins",355,11,"T08",862.5,142.5],["OT-30381","ins",103,11,"T01",922.5,292.5],["OT-30403","rep",193,11,"T03",562.5,217.5],["OT-30404","rep",313,11,"T03",427.5,97.5],["OT-30408","rep",333,11,"T05",622.5,97.5],["OT-30318","ins",119,14,"T08",1057.5,292.5],["OT-30326","ins",271,14,"T04",112.5,97.5],["OT-30338","ret",53,14,"T03",487.5,292.5],["OT-30362","ins",62,14,"T01",502.5,247.5],["OT-30375","ins",330,14,"T06",577.5,97.5],["OT-30409","rep",470,14,"T02",772.5,67.5],["OT-30410","rep",251,14,"T05",997.5,172.5],["OT-30411","rep",85,14,"T03",757.5,292.5]];
+  const DUR={ins:90,rep:45,ret:20,urg:90}, CEN=[540,3300], COL={id:'URGENTE',t:'urg',casa:'Colegio',xy:[885,45],a:660,b:900};
+  const viaje=(a,b)=>{const m=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);return m<1?0:m/(20000/60)+3;};
+  const d=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
+  const hm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
+  function plan(t){ // orden de visitas del plan de la mañana
+    const mias=O.filter(o=>o[4]===t.id);let pos=CEN;const r=[];
+    [8,11,14].forEach(f=>{let resto=mias.filter(o=>o[3]===f);while(resto.length){resto.sort((a,b)=>d(pos,[a[5],a[6]])-d(pos,[b[5],b[6]]));const o=resto.shift();r.push({id:o[0],t:o[1],casa:o[2],xy:[o[5],o[6]],a:o[3]*60,b:o[3]*60+180});pos=[o[5],o[6]];}});
+    return r;
+  }
+  function simular(t,visitas){let reloj=t.t0,pos=CEN;const p=[];
+    visitas.forEach(v=>{const sal=reloj,lleg=reloj+viaje(pos,v.xy),ini=Math.max(lleg,v.a);p.push({v:v,sal:sal,lleg:lleg,ini:ini,fin:ini+DUR[v.t],tarde:lleg>v.b});reloj=ini+DUR[v.t];pos=v.xy;});
+    return {p:p,vuelve:reloj+viaje(pos,CEN)};}
+  function conUrgencia(t){
+    const base=plan(t),s=simular(t,base);
+    // índice de la visita en curso o en camino a las 11:00
+    let k=s.p.findIndex(x=>x.fin>660);if(k<0)k=s.p.length-1;
+    const nuevo=base.slice(0,k+1).concat([COL],base.slice(k+1));
+    return {antes:s,despues:simular(t,nuevo)};
+  }
+  function corridas(q){return q.despues.p.filter(p=>{if(p.v.id==='URGENTE')return false;const a=q.antes.p.find(z=>z.v.id===p.v.id);return a&&p.lleg-a.lleg>30;});}
+  let elegido='T07';
+  const puede=t=>t.h.includes('rep');
+  function botones(){
+    $('#f5b-btns').innerHTML=T.map(t=>'<button type="button" data-t="'+t.id+'" aria-pressed="'+(t.id===elegido)+'"'+(puede(t)?'':' disabled title="No hace reparaciones"')+'>'+t.n+(puede(t)?(t.z.includes('2')?'':' (fuera de zona)'):' (no repara)')+'</button>').join('');
+    $('#f5b-btns').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{elegido=b.dataset.t;botones();pintar();}));
+  }
+  function fila(y,s,et){const X=m=>70+(m-420)/660*520;let h='<text x="8" y="'+(y+13)+'" class="f5b-tn">'+et+'</text>';
+    s.p.forEach(p=>{if(p.lleg>p.sal)h+='<rect x="'+X(p.sal)+'" y="'+(y+6)+'" width="'+Math.max(0.5,X(p.lleg)-X(p.sal))+'" height="6" class="f5b-via"/>';
+      h+='<rect x="'+X(p.ini)+'" y="'+y+'" width="'+Math.max(1,X(p.fin)-X(p.ini)-1)+'" height="18" rx="2" class="'+(p.v.id==='URGENTE'?'f5b-u':'f5b-v'+(p.tarde?' tarde':''))+'"/>';});
+    return h;}
+  function pintar(){
+    const t=T.find(x=>x.id===elegido), r=conUrgencia(t);
+    const X=m=>70+(m-420)/660*520;
+    let h='';for(let hr=7;hr<=18;hr++){h+='<line x1="'+X(hr*60)+'" y1="18" x2="'+X(hr*60)+'" y2="120" class="f5b-g"/><text x="'+X(hr*60)+'" y="12" text-anchor="middle" class="f5b-tx">'+hr+'</text>';}
+    h+=fila(34,r.antes,'Antes')+fila(80,r.despues,'Después');
+    h+='<line x1="'+X(660)+'" y1="18" x2="'+X(660)+'" y2="124" class="f5b-now"/><text x="'+(X(660)+3)+'" y="140" class="f5b-tx">11:00 entra la urgencia</text>';
+    h+='<line x1="'+X(900)+'" y1="18" x2="'+X(900)+'" y2="124" class="f5b-sla"/><text x="'+(X(900)+3)+'" y="140" class="f5b-tx">15:00 vence el contrato</text>';
+    $('#f5b-svg').innerHTML=h;
+    const u=r.despues.p.find(p=>p.v.id==='URGENTE'), nuevasTarde=r.despues.p.filter(p=>p.tarde&&p.v.id!=='URGENTE'&&!r.antes.p.find(q=>q.v.id===p.v.id&&q.tarde));
+    const fin=t.t0+540, extra=Math.max(0,r.despues.vuelve-fin), ok=u.fin<=900;
+    let o='<span class="big">'+t.n+' llega al colegio a las '+hm(u.lleg)+' y termina a las '+hm(u.fin)+'</span>';
+    o+='<span class="'+(ok?'ok':'warn')+'">'+(ok?'Cumple el contrato de 4 horas con '+hm(900-u.fin)+' de margen.':'No cumple el contrato: termina después de las 15:00.')+'</span>';
+    const cor=corridas(r);
+    o+='<span'+(cor.length?' class="warn"':'')+'>'+(cor.length?'Se corren más de 30 minutos '+cor.length+' cita'+(cor.length>1?'s':'')+' de '+t.n+' ('+cor.map(p=>'casa '+p.v.casa).join(', ')+'): hay que avisar a esos clientes antes de que llamen.':'Ninguna de sus otras citas se corre más de 30 minutos.')+'</span>';
+    o+='<span'+(nuevasTarde.length?' class="warn"':'')+'>'+(nuevasTarde.length?'Efecto en cadena: '+nuevasTarde.length+' cita'+(nuevasTarde.length>1?'s':'')+' que estaba'+(nuevasTarde.length>1?'n':'')+' a tiempo ahora llega'+(nuevasTarde.length>1?'n':'')+' tarde ('+nuevasTarde.map(p=>p.v.id+', casa '+p.v.casa).join('; ')+'). Hay que avisar a esos clientes o pasarle esas órdenes a otro.':'Ninguna se sale de su ventana: nadie pierde la cita.')+'</span>';
+    o+='<span>'+(extra>0?'Termina el día con '+hm(extra)+' de horas extra.':'Vuelve a la central dentro de su turno, a las '+hm(r.despues.vuelve)+'.')+(t.z.includes('2')?'':' Además, el colegio está fuera de su zona.')+'</span>';
+    $('#f5b-out').innerHTML=o;
+    $('#f5b-tb').innerHTML=T.filter(puede).map(x=>{const q=conUrgencia(x),uu=q.despues.p.find(p=>p.v.id==='URGENTE'),nt=q.despues.p.filter(p=>p.tarde&&p.v.id!=='URGENTE'&&!q.antes.p.find(z=>z.v.id===p.v.id&&z.tarde)).length,ex=Math.max(0,q.despues.vuelve-(x.t0+540));
+      return '<tr class="'+(x.id===elegido?'sel':'')+'"><td>'+x.n+(x.z.includes('2')?'':' *')+'</td><td>'+hm(uu.lleg)+'</td><td>'+hm(uu.fin)+'</td><td class="'+(uu.fin<=900?'f5b-o':'f5b-x')+'">'+(uu.fin<=900?'cumple':'no cumple')+'</td><td class="'+(corridas(q).length?'f5b-x':'')+'">'+corridas(q).length+'</td><td class="'+(nt?'f5b-x':'')+'">'+nt+'</td><td class="'+(ex>0?'f5b-x':'')+'">'+hm(q.despues.vuelve)+'</td></tr>';}).join('')+'<tr><td colspan="7" style="color:var(--muted)">* fuera de su zona</td></tr>';
+  }
+  botones();pintar();
+})();
+</script>
+</body>
+</html>

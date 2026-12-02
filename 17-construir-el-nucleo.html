@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Construir el núcleo · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="construir-el-nucleo">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 17 DE 18</span><h1>Construir un FSM: modelo de datos, máquina de estados, API y eventos</h1><p class="lede">Debajo de la consola del despachador y de la app del técnico hay cuatro piezas que deciden si el FSM es confiable: unas tablas bien pensadas, una máquina de estados que no deja cerrar lo que nadie empezó, una API que la expone y unos eventos que nunca se pierden ni se duplican. Este capítulo las construye con Python, FastAPI y SQLite, y compara el resultado con un FSM de código abierto.</p></header>
+<section><div class="prose"><p>Ramiro, el desarrollador líder del servicio de órdenes de Fibra Ejemplo, recibe un pedido de Leonor, la supervisora de campo: «Ayer se cerró una orden que nunca pasó por "en sitio". El técnico dice que estaba en la casa, el sistema dice que no llegó nunca, y el contratista la quiere cobrar». Ramiro abre la base de datos y encuentra lo que temía: la orden tiene un solo campo de estado, que dice <code>completada</code>, y nada más. No hay forma de saber por qué estados pasó, quién la movió ni cuándo.</p><p>Ese pedido es el punto de partida de este capítulo. Lo que Leonor necesita no es un informe nuevo: es un núcleo de FSM construido de otra manera, donde las reglas de la orden vivan en un solo lugar, cada cambio quede guardado y cada aviso a otro sistema salga una vez y solo una vez. El capítulo arma ese núcleo pieza por pieza. Las secciones con código están marcadas: si no programas, lee el texto y los diagramas, y salta los bloques de código sin perder el hilo.</p></div></section>
+<section><h2>Las entidades: de qué está hecha una orden</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en la ficha de un paciente en una clínica. Hay una carpeta por paciente, pero adentro no hay una sola hoja: hay una por cada consulta, con el médico que la atendió, lo que encontró, los remedios que recetó y las radiografías. Y en la primera página, una lista con cada vez que el paciente fue internado, dado de alta o derivado, con fecha y firma. Nadie borra una hoja vieja para escribir encima: se agrega una nueva.</p></div><div class="prose"><p>El <b>modelo de datos</b> (<i>data model</i>) es la decisión de qué cosas guarda el sistema y cómo se relacionan. Para un FSM, las cosas que importan son nueve, y todas ya aparecieron en el curso:</p><ul><li>La <b>orden de trabajo</b>: qué hay que hacer, dónde, para quién, en qué ventana, con qué prioridad y qué habilidad pide (capítulo <a href="02-tipos-de-orden.html">«Tipos de orden»</a>).</li><li>La <b>visita</b>: cada vez que un técnico va a la casa. Una orden puede tener varias, porque el cliente no estaba o faltó material (capítulo <a href="03-ciclo-de-vida-de-la-orden.html">«El ciclo de vida de la orden»</a>).</li><li>El <b>técnico</b>, con su empresa (propia o Cuadrillas del Valle), su zona y su turno; y sus <b>habilidades</b>, en una tabla aparte, porque un técnico tiene varias y cada habilidad la tienen varios técnicos.</li><li>La <b>zona</b>, que agrupa casas y técnicos (en los datos del curso, <code>ACA-1</code> y <code>ACA-2</code>).</li><li>La <b>ventana</b> de la cita, que suele guardarse como dos campos de la orden: inicio y fin.</li><li>El <b>material</b> usado y el <b>serial</b> de cada equipo instalado o retirado (capítulo <a href="09-inventario-en-campo.html">«El inventario en campo»</a>).</li><li>La <b>evidencia</b>: fotos, firma y mediciones, con su huella para probar que no se cambiaron (capítulo <a href="07-app-del-tecnico.html">«La app del técnico»</a>).</li></ul><p>A esas nueve se suman dos tablas que no se ven en ninguna pantalla y son las que más importan en este capítulo: la <b>historia de eventos</b> de cada orden y la <b>bandeja de salida</b> de mensajes. Se explican más abajo. La API de la práctica construye justo esas tres: <code>ordenes</code>, <code>eventos</code> y <code>bandeja</code>; las demás están en los archivos de datos del curso (<code>tecnicos.csv</code>, <code>consumos.csv</code>, <code>mediciones.csv</code>) y agregarlas como tablas es el paso siguiente.</p></div><figure class="fig fig-esquema" id="17-diagrama-1"><div class="lienzo"><svg viewBox="0 0 980 560" style="min-width:780px" role="img" aria-label="Modelo de datos del FSM. En el centro, la orden: número, tipo, cliente, servicio, dirección con coordenadas, ventana, prioridad, habilidad requerida y estado actual. Una orden tiene muchas visitas; cada visita la hace un técnico, con hora de llegada, de salida y su resultado. El técnico pertenece a una empresa, propia o contratista, trabaja en una zona y tiene varias habilidades a través de la tabla técnico-habilidad. Cada visita deja materiales usados, movimientos de seriales y evidencias como fotos, firma y mediciones. La orden tiene su historia de eventos, uno por cada cambio de estado, y su bandeja de salida con los mensajes por enviar a otros sistemas.">
+  <defs>
+    <marker id="g171-n" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 6 L11 1 M1 6 L11 6 M1 6 L11 11" fill="none" style="stroke:var(--muted);stroke-width:1.3"/></marker>
+  </defs>
+  
+  <rect x="360" y="170" width="240" height="196" rx="10" class="c-apl" style="stroke-width:2"/>
+  <text x="376" y="194" class="t t-b k-apl">ordenes</text>
+  <g class="t t-s t-mono">
+    <text x="376" y="218">orden  (OT-…) · version</text>
+    <text x="376" y="236">tipo · prioridad</text>
+    <text x="376" y="254">cliente · servicio</text>
+    <text x="376" y="272">casa · lat · lon</text>
+    <text x="376" y="290">ventana_inicio · ventana_fin</text>
+    <text x="376" y="308">habilidad requerida</text>
+    <text x="376" y="326">estado actual</text>
+    <text x="376" y="344" class="t-m">origen: OS, ticket o caso</text>
+  </g>
+
+  
+  <rect x="30" y="40" width="250" height="110" rx="10" class="caja"/>
+  <text x="46" y="64" class="t t-b">eventos <tspan class="t-s t-m">(la historia)</tspan></text>
+  <g class="t t-s t-mono"><text x="46" y="88">orden · momento</text><text x="46" y="106">estado · motivo</text><text x="46" y="124">quién lo movió</text></g>
+  <rect x="680" y="40" width="270" height="110" rx="10" class="caja"/>
+  <text x="696" y="64" class="t t-b">bandeja <tspan class="t-s t-m">(de salida)</tspan></text>
+  <g class="t t-s t-mono"><text x="696" y="88">orden · destino · tipo</text><text x="696" y="106">datos · creado</text><text x="696" y="124">publicado (cuándo)</text></g>
+  <path d="M280 120 C 330 120, 340 200, 358 210" class="ln" marker-start="url(#g171-n)"/>
+  <path d="M680 120 C 630 120, 620 200, 602 210" class="ln" marker-start="url(#g171-n)"/>
+
+  
+  <rect x="380" y="420" width="200" height="110" rx="10" class="caja" style="stroke:var(--c-apl)"/>
+  <text x="396" y="444" class="t t-b">visitas</text>
+  <g class="t t-s t-mono"><text x="396" y="468">orden · técnico</text><text x="396" y="486">llegada · salida</text><text x="396" y="504">resultado</text></g>
+  <line x1="480" y1="418" x2="480" y2="368" class="ln" marker-start="url(#g171-n)"/>
+  <text x="490" y="398" class="t t-s t-m">una orden, muchas visitas</text>
+
+  
+  <rect x="680" y="300" width="270" height="110" rx="10" class="caja"/>
+  <text x="696" y="324" class="t t-b">tecnicos</text>
+  <g class="t t-s t-mono"><text x="696" y="348">id · nombre</text><text x="696" y="366">empresa (propio o contratista)</text><text x="696" y="384">zona · turno</text></g>
+  <line x1="582" y1="470" x2="690" y2="412" class="ln" marker-start="url(#g171-n)"/>
+  <rect x="680" y="190" width="125" height="74" rx="10" class="caja"/>
+  <text x="694" y="214" class="t t-b">habilidades</text><text x="694" y="236" class="t t-s t-mono">instalación</text><text x="694" y="252" class="t t-s t-mono">empalme…</text>
+  <rect x="825" y="190" width="125" height="74" rx="10" class="caja"/>
+  <text x="839" y="214" class="t t-b">zonas</text><text x="839" y="236" class="t t-s t-mono">Las Acacias…</text>
+  <line x1="742" y1="298" x2="742" y2="266" class="ln" marker-end="url(#g171-n)" marker-start="url(#g171-n)"/>
+  <text x="750" y="286" class="t t-s t-b">N a N</text>
+  <line x1="888" y1="298" x2="888" y2="266" class="ln" marker-start="url(#g171-n)"/>
+
+  
+  <rect x="30" y="200" width="250" height="84" rx="10" class="caja"/>
+  <text x="46" y="224" class="t t-b">materiales_usados</text>
+  <g class="t t-s t-mono"><text x="46" y="248">visita · material</text><text x="46" y="266">cantidad (metros, unidades)</text></g>
+  <rect x="30" y="310" width="250" height="84" rx="10" class="caja"/>
+  <text x="46" y="334" class="t t-b">seriales</text>
+  <g class="t t-s t-mono"><text x="46" y="358">serie · modelo</text><text x="46" y="376">instalado o retirado · dónde</text></g>
+  <rect x="30" y="420" width="250" height="110" rx="10" class="caja"/>
+  <text x="46" y="444" class="t t-b">evidencias</text>
+  <g class="t t-s t-mono"><text x="46" y="468">visita · tipo</text><text x="46" y="486">foto · firma · medición</text><text x="46" y="504">archivo · huella (hash)</text></g>
+  <path d="M378 450 C 330 450, 320 250, 282 245" class="ln" marker-end="url(#g171-n)"/>
+  <path d="M378 470 C 330 470, 320 360, 282 355" class="ln" marker-end="url(#g171-n)"/>
+  <line x1="378" y1="480" x2="282" y2="476" class="ln" marker-end="url(#g171-n)"/>
+  <text x="300" y="548" class="t t-s t-m">El extremo con tres patas marca el lado «muchos»: una visita deja muchos materiales, seriales y evidencias.</text>
+</svg></div><figcaption><b>El modelo de datos del FSM.</b> En el centro, la orden, con sus datos y su estado actual. Abajo, la visita: una orden tiene muchas. A la derecha, el técnico, que hace las visitas y tiene varias habilidades (una relación de muchos a muchos) y una zona. A la izquierda, lo que deja cada visita: materiales usados, seriales instalados o retirados y evidencias. Arriba, las dos tablas ocultas: la historia de eventos de la orden y su bandeja de salida. El extremo con tres patas de cada línea marca el lado «muchos» de la relación. El diseño de tablas en general está en el curso «Bases de datos».</figcaption></figure><div class="prose"><p>La forma de escribir estas tablas es <b>SQL</b> (<i>Structured Query Language</i>, lenguaje de consultas estructurado), el idioma de casi todas las bases de datos; el curso <a href="https://aaramirez.github.io/bases-de-datos/temario.html" target="_blank" rel="noopener">Bases de datos</a> lo enseña desde cero. En las prácticas se usa <b>SQLite</b>, una base de datos que vive en un solo archivo y viene incluida en Python: no hay servidor que instalar.</p><p>Mira cómo se ve una orden real de Las Acacias con todas sus tablas alrededor.</p></div><div class="lab" id="17-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Esquema vivo</h3></div><p class="hint">Elige una orden de Las Acacias y mira qué filas de cada tabla le pertenecen: sus visitas, el técnico y sus habilidades, los materiales, los seriales, las evidencias y su historia de eventos. Prueba con la instalación que necesitó dos visitas y con la de la casa 323, que tiene dos datos fuera de regla.</p><style>
+[id="17-lab-1"] svg{min-width:540px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="17-lab-1"] svg .tb{fill:var(--paper);stroke:var(--line);stroke-width:1.4;cursor:pointer}
+[id="17-lab-1"] svg .tb.tiene{fill:var(--accent-soft);stroke:var(--accent)}
+[id="17-lab-1"] svg .tb.sel{stroke-width:3}
+[id="17-lab-1"] svg .tb.alerta{fill:var(--warm-soft);stroke:var(--warm)}
+[id="17-lab-1"] svg .tn{fill:var(--ink);font:700 12px var(--f-mono);pointer-events:none}
+[id="17-lab-1"] svg .tc{fill:var(--muted);font-size:11px;pointer-events:none}
+[id="17-lab-1"] svg .rel{stroke:var(--line);stroke-width:1.4}
+[id="17-lab-1"] svg g[role=button]:focus{outline:none}
+[id="17-lab-1"] svg g[role=button]:focus .tb{stroke:var(--ink);stroke-width:3}
+[id="17-lab-1"] .l17a-tabla{overflow-x:auto}
+[id="17-lab-1"] .l17a-tabla table{font-size:.82rem}
+[id="17-lab-1"] .l17a-tabla td,[id="17-lab-1"] .l17a-tabla th{padding:5px 8px;white-space:nowrap;font-family:var(--f-mono)}
+[id="17-lab-1"] .l17a-tabla tr.mal td{color:var(--warm);font-weight:600}
+</style>
+<div class="btns" role="group" aria-label="Orden de Las Acacias">
+  <button type="button" data-o="0" aria-pressed="true">OT-30427 · dos visitas</button>
+  <button type="button" data-o="1" aria-pressed="false">OT-30342 · casa 323</button>
+  <button type="button" data-o="2" aria-pressed="false">OT-30393 · cambio de ONT</button>
+  <button type="button" data-o="3" aria-pressed="false">OT-30165 · luz roja de Carmen</button>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="l17a-svg" viewBox="0 0 640 300" role="img" aria-label="Las tablas del FSM; las que tienen filas de la orden elegida aparecen resaltadas. Toca una tabla para ver sus filas."></svg></div>
+<p class="hint" id="l17a-ayuda">Toca una tabla del esquema (o usa Tab y Enter) para ver sus filas.</p>
+<div class="l17a-tabla" id="l17a-tabla" aria-live="polite"></div>
+<div class="readout texto" id="l17a-out" aria-live="polite"></div></div></section>
+<section><h2>La máquina de estados en código: transiciones, guardas y efectos</h2><div class="prose"><p>El capítulo 3 dibujó los estados de la orden y quién mueve cada uno. Para el programa, esos dibujos se vuelven una <b>máquina de estados</b> (<i>state machine</i>): una lista cerrada de estados y, para cada uno, a cuáles se puede pasar. Tiene tres partes:</p><ul><li>Las <b>transiciones permitidas</b> (<i>transitions</i>): de <code>en_sitio</code> se puede pasar a <code>completada</code>, <code>fallida</code> o <code>suspendida</code>, y a nada más. De <code>asignada</code> no se puede saltar a <code>completada</code>.</li><li>Las <b>guardas</b> (<i>guards</i>): condiciones extra para que una transición valga. Pasar a <code>fallida</code>, <code>suspendida</code> o <code>cancelada</code> exige un motivo, porque «fallida no es cancelada» y el motivo importa tanto como el estado.</li><li>Los <b>efectos</b> (<i>effects</i>): lo que cada transición dispara. Completar una orden avisa al CRM, al OSS y al ERP; poner en camino avisa al CRM para el «va en camino» del capítulo anterior.</li></ul><p>La regla de oro es que <b>las reglas viven en un solo lugar</b>. Si la app del técnico tiene sus propias reglas, la consola del despachador otras y la API otras, tarde o temprano no coinciden, y aparece la orden de Leonor: cerrada desde una pantalla que se saltaba un control. Por eso, en el código de ejemplo del curso, las reglas están en un solo archivo, <code>api/maquina.py</code>, y todos los demás lo usan: la API para aceptar o rechazar cada cambio, y el generador de datos para comprobar que cada historia simulada es posible.</p><p><i>Sección con código.</i> Así se escriben, en Python, las transiciones y las guardas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">ESTADOS = ("creada", "agendada", "asignada", "en_camino", "en_sitio",</span>
+<span class="ln">           "completada", "fallida", "cancelada", "suspendida")</span>
+<span class="ln"></span>
+<span class="ln">TRANSICIONES = {</span>
+<span class="ln">    "creada":     {"agendada", "cancelada"},</span>
+<span class="ln">    "agendada":   {"agendada", "asignada", "cancelada", "suspendida"},</span>
+<span class="ln">    "asignada":   {"asignada", "en_camino", "agendada", "cancelada", "suspendida"},</span>
+<span class="ln">    "en_camino":  {"en_sitio", "asignada", "suspendida"},</span>
+<span class="ln">    "en_sitio":   {"completada", "fallida", "suspendida"},</span>
+<span class="ln">    "suspendida": {"agendada", "cancelada"},</span>
+<span class="ln">    "fallida":    {"agendada", "cancelada"},</span>
+<span class="ln">    "completada": set(),</span>
+<span class="ln">    "cancelada":  set(),</span>
+<span class="ln">}</span>
+<span class="ln">PIDEN_MOTIVO = {"fallida", "cancelada", "suspendida"}</span>
+<span class="ln"></span>
+<span class="ln">def verificar(actual, nuevo, motivo=None):</span>
+<span class="ln">    if nuevo not in TRANSICIONES[actual]:</span>
+<span class="ln">        raise TransicionProhibida(actual, nuevo)</span>
+<span class="ln">    if nuevo in PIDEN_MOTIVO and not motivo:</span>
+<span class="ln">        raise ValueError(f"para pasar a '{nuevo}' hace falta un motivo")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 21 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dos detalles merecen una línea. <code>agendada → agendada</code> es reprogramar la cita y <code>asignada → asignada</code> es reasignar a otro técnico: no cambian de estado, pero son cambios que hay que guardar. Y <code>completada</code> y <code>cancelada</code> no tienen salida: son <b>estados finales</b> (<i>terminal states</i>). Si una orden completada resulta mal hecha, no se reabre; se crea otra, de garantía, que apunta a la primera, y así la reincidencia se puede contar.</p></div><figure class="fig fig-esquema" id="17-diagrama-2"><div class="lienzo"><svg viewBox="0 0 980 500" style="min-width:780px" role="img" aria-label="La máquina de estados de la orden de trabajo. Camino principal, de izquierda a derecha: creada, agendada, asignada, en camino, en sitio y completada. Agendada puede volver a agendada, que es reprogramar, y asignada a asignada, que es reasignar. Asignada puede volver a agendada y en camino puede volver a asignada. Desde agendada, asignada, en camino y en sitio se puede pasar a suspendida, que vuelve a agendada o termina en cancelada. Desde en sitio se puede pasar a fallida, que vuelve a agendada o termina en cancelada. Creada, agendada y asignada también pueden cancelarse. Completada y cancelada son finales. Suspendida, fallida y cancelada exigen un motivo. Debajo de cada estado, el mensaje que deja en la bandeja de salida: cita confirmada al CRM, técnico en camino al CRM, y al completar, avisos al CRM, al OSS y al ERP.">
+  <defs>
+    <marker id="g172-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g172-flm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+    <marker id="g172-flw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--warm)"/></marker>
+  </defs>
+
+  
+  <g>
+    <rect x="20" y="150" width="120" height="48" rx="24" class="caja"/><text x="80" y="179" text-anchor="middle" class="t t-b">creada</text>
+    <rect x="175" y="150" width="120" height="48" rx="24" class="c-apl"/><text x="235" y="179" text-anchor="middle" class="t t-b">agendada</text>
+    <rect x="330" y="150" width="120" height="48" rx="24" class="c-apl"/><text x="390" y="179" text-anchor="middle" class="t t-b">asignada</text>
+    <rect x="485" y="150" width="120" height="48" rx="24" class="c-apl"/><text x="545" y="179" text-anchor="middle" class="t t-b">en_camino</text>
+    <rect x="640" y="150" width="120" height="48" rx="24" class="c-apl"/><text x="700" y="179" text-anchor="middle" class="t t-b">en_sitio</text>
+    <rect x="810" y="150" width="140" height="48" rx="24" class="c-enl" style="stroke-width:2.4"/><text x="880" y="179" text-anchor="middle" class="t t-b k-enl">completada</text>
+  </g>
+  
+  <line x1="140" y1="174" x2="173" y2="174" class="ln s-apl" style="stroke-width:2" marker-end="url(#g172-fl)"/>
+  <line x1="295" y1="174" x2="328" y2="174" class="ln s-apl" style="stroke-width:2" marker-end="url(#g172-fl)"/>
+  <line x1="450" y1="174" x2="483" y2="174" class="ln s-apl" style="stroke-width:2" marker-end="url(#g172-fl)"/>
+  <line x1="605" y1="174" x2="638" y2="174" class="ln s-apl" style="stroke-width:2" marker-end="url(#g172-fl)"/>
+  <line x1="760" y1="174" x2="808" y2="174" class="ln s-apl" style="stroke-width:2" marker-end="url(#g172-fl)"/>
+  
+  <path d="M215 150 C 200 110, 270 110, 255 148" class="ln" marker-end="url(#g172-flm)"/>
+  <text x="235" y="104" text-anchor="middle" class="t t-s t-m">reprogramar</text>
+  <path d="M370 150 C 355 110, 425 110, 410 148" class="ln" marker-end="url(#g172-flm)"/>
+  <text x="390" y="104" text-anchor="middle" class="t t-s t-m">reasignar</text>
+  <path d="M345 150 C 320 60, 280 60, 268 148" class="ln ln-d" marker-end="url(#g172-flm)"/>
+  <path d="M520 150 C 500 70, 450 70, 432 148" class="ln ln-d" marker-end="url(#g172-flm)"/>
+  <text x="476" y="64" text-anchor="middle" class="t t-s t-m">no llegó: vuelve a la cola</text>
+  <text x="306" y="52" text-anchor="middle" class="t t-s t-m">sin técnico: a la agenda</text>
+
+  
+  <rect x="390" y="300" width="150" height="48" rx="24" class="caja" style="stroke:var(--warm);stroke-width:2"/><text x="465" y="329" text-anchor="middle" class="t t-b k-warm">suspendida</text>
+  <rect x="640" y="300" width="120" height="48" rx="24" class="caja" style="stroke:var(--warm);stroke-width:2"/><text x="700" y="329" text-anchor="middle" class="t t-b k-warm">fallida</text>
+  <line x1="235" y1="198" x2="235" y2="232" class="ln s-warm" style="stroke-width:1.6"/>
+  <line x1="700" y1="198" x2="700" y2="232" class="ln s-warm" style="stroke-width:1.6"/>
+  <line x1="390" y1="198" x2="390" y2="232" class="ln s-warm" style="stroke-width:1.6"/>
+  <line x1="545" y1="198" x2="545" y2="232" class="ln s-warm" style="stroke-width:1.6"/>
+  <path d="M235 232 H700" class="ln s-warm" style="stroke-width:1.6"/>
+  <line x1="465" y1="232" x2="465" y2="298" class="ln s-warm" style="stroke-width:1.8" marker-end="url(#g172-flw)"/>
+  <text x="474" y="260" class="t t-s">desde agendada, asignada,</text><text x="474" y="276" class="t t-s">en camino o en sitio</text>
+  <line x1="712" y1="232" x2="712" y2="298" class="ln s-warm" style="stroke-width:1.8" marker-end="url(#g172-flw)"/>
+  <text x="722" y="268" class="t t-s">solo desde en sitio</text>
+  
+  <path d="M390 324 H200 V200" class="ln ln-d" marker-end="url(#g172-flm)"/>
+  <path d="M700 348 V372 H185 V200" class="ln ln-d" marker-end="url(#g172-flm)"/>
+  <text x="210" y="316" class="t t-s t-m">vuelve a agendarse</text>
+
+  
+  <rect x="810" y="400" width="140" height="48" rx="24" class="caja" style="stroke-width:2.4"/><text x="880" y="429" text-anchor="middle" class="t t-b">cancelada</text>
+  <path d="M80 198 V424 H808" class="ln" marker-end="url(#g172-flm)"/>
+  <line x1="540" y1="336" x2="808" y2="414" class="ln" marker-end="url(#g172-flm)"/>
+  <line x1="760" y1="336" x2="820" y2="400" class="ln" marker-end="url(#g172-flm)"/>
+  <text x="96" y="416" class="t t-s t-m">también desde agendada y asignada (sin cita, desistió, error)</text>
+
+  
+  <text x="242" y="220" class="t t-s t-mono k-sis">→ crm</text>
+  <text x="552" y="220" class="t t-s t-mono k-sis">→ crm</text>
+  <text x="880" y="216" text-anchor="middle" class="t t-s t-mono k-sis">→ crm, oss, erp</text>
+  <text x="880" y="234" text-anchor="middle" class="t t-s t-m">sin salida: final</text>
+  <text x="880" y="466" text-anchor="middle" class="t t-s t-m">final · pide motivo</text>
+  <text x="465" y="364" text-anchor="middle" class="t t-s t-m">pide motivo · → crm</text>
+  <text x="768" y="322" class="t t-s t-m">pide motivo · → crm</text>
+
+  <text x="20" y="488" class="t t-s t-m">Rosado: el camino de todos los días. Borde cálido: los estados que exigen un motivo. «→ crm»: el mensaje que el cambio deja en la bandeja de salida.</text>
+</svg></div><figcaption><b>La máquina de estados de la orden, como la ve el programa.</b> Arriba, el camino de todos los días: creada, agendada, asignada, en camino, en sitio y completada. Los bucles son reprogramar y reasignar; las flechas punteadas hacia atrás, el técnico que no llegó y vuelve a la cola o la orden que se queda sin técnico. Abajo, con borde cálido, los dos desvíos que exigen un motivo: suspendida, a la que se llega desde cuatro estados, y fallida, solo desde en sitio; las dos vuelven a la agenda o terminan en cancelada. Debajo de cada estado, a qué sistema le deja un mensaje en la bandeja de salida.</figcaption></figure></section>
+<section><h2>La historia de cada orden: guardar los eventos y no solo el último estado</h2><div class="prose"><p>El problema de Leonor tenía una causa más profunda que una regla mal puesta: la base guardaba <b>solo el último estado</b>. Cuando una orden pasaba de <code>en_sitio</code> a <code>completada</code>, el valor viejo se perdía. Y con él, la respuesta a las preguntas que más importan después: cuánto tiempo estuvo en camino, cuántas veces se reprogramó, quién la reasignó y por qué.</p><p>La solución es guardar, además del estado actual, una fila por cada cambio en una tabla de <b>eventos</b> (<i>events</i>): la orden, el momento, el estado nuevo, quién lo movió y el motivo, si lo hubo. Las filas nunca se borran ni se modifican; solo se agregan. Una tabla así se llama <b>registro de solo agregar</b> (<i>append-only log</i>), y es la misma idea de la ficha de la clínica.</p><p>Así se ve la historia de la luz roja de Carmen en el archivo <code>datos/eventos.csv</code> del código del curso, la orden <code>OT-30165</code> que atendió Raúl el 21 de octubre:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">orden,momento,estado,tecnico,motivo</span>
+<span class="ln">OT-30165,2026-10-21 07:50,creada,,</span>
+<span class="ln">OT-30165,2026-10-21 08:07,agendada,,</span>
+<span class="ln">OT-30165,2026-10-21 08:23,asignada,T03,</span>
+<span class="ln">OT-30165,2026-10-21 10:57,en_camino,T03,</span>
+<span class="ln">OT-30165,2026-10-21 11:02,en_sitio,T03,</span>
+<span class="ln">OT-30165,2026-10-21 11:55,completada,T03,</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>De esas seis filas salen casi todos los indicadores del capítulo <a href="15-indicadores.html">«Indicadores»</a>: de creada a completada pasaron cuatro horas; el viaje duró cinco minutos; la reparación, 53. Y la orden de Leonor tendría respuesta en un segundo: si no hay fila <code>en_sitio</code>, la orden nunca pasó por ahí, y la máquina de estados no la habría dejado cerrar.</p><p>Guardar la historia tiene una ventaja más: el estado actual se puede <b>reconstruir</b> recorriendo los eventos en orden. Algunos sistemas llevan esa idea al extremo y no guardan el estado actual en ningún lado, solo los eventos; a ese estilo se le dice <b>fuente de eventos</b> (<i>event sourcing</i>). El núcleo de este capítulo es más modesto y más común: guarda las dos cosas, el estado actual para consultar rápido y los eventos para saber cómo se llegó ahí, y las escribe juntas, en la misma transacción.</p></div></section>
+<section><h2>La API: crear, agendar, asignar, cerrar y consultar</h2><div class="prose"><p>La máquina de estados y las tablas necesitan una puerta para que los demás las usen: la app del técnico, la consola del despachador, el CRM, el OSS. Esa puerta es una <b>API</b> (<i>Application Programming Interface</i>, interfaz de programación de aplicaciones): un conjunto de direcciones web a las que otro programa manda pedidos y de las que recibe respuestas, casi siempre en <b>JSON</b> (<i>JavaScript Object Notation</i>), un formato de texto con llaves y comillas que cualquier lenguaje entiende. El diseño de APIs en general está en el curso <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>; aquí importan cuatro decisiones propias de un FSM.</p><p><b>Una dirección por intención, no por campo.</b> En lugar de dejar que cualquiera cambie el campo <code>estado</code> de una orden, la API ofrece acciones con nombre: crear, agendar, asignar, cambiar de estado, cerrar. Cada acción pasa por la máquina de estados.</p><p><b>Errores que se entienden.</b> Cuando alguien intenta cerrar una orden que nunca pasó por <code>en_sitio</code>, la API no contesta «error 500»: contesta un código <b>409</b> (<i>Conflict</i>, conflicto), que en <b>HTTP</b> (<i>Hypertext Transfer Protocol</i>, protocolo de transferencia de hipertexto) quiere decir «tu pedido choca con el estado actual», y un mensaje que dice desde qué estado se puede ir a dónde. Si lo que falta es un dato, como el motivo de una fallida, contesta <b>422</b> (<i>Unprocessable Content</i>, contenido que no se puede procesar). La app del técnico muestra esos mensajes tal cual.</p><p><b>El cierre trae todo junto.</b> Cerrar una instalación no es solo cambiar el estado: trae el serial instalado, la potencia, el código de cierre y las evidencias. La API valida todo eso antes de aceptar (sin serial no se cierra una instalación, como en el capítulo <a href="10-cierre-y-codigos.html">«Cierre y códigos»</a>) y lo guarda en la misma transacción que el cambio de estado.</p><p><b>Consultar es barato; cambiar es cuidadoso.</b> Las consultas (la orden, su historia, las órdenes del día de un técnico) no cambian nada y se pueden repetir sin miedo. Los cambios pasan por la máquina, la historia y la bandeja de salida.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Levanta la API de órdenes y prueba las transiciones prohibidas</h3></div><p>Vas a correr la API del código de ejemplo del curso, hecha con <b>FastAPI</b> (una biblioteca de Python para escribir APIs) y SQLite, recorrer una orden de punta a punta con un programa que le habla a la API y mirar qué contesta cuando alguien intenta saltarse un estado. Necesitas Python 3.11 o más nuevo y dos terminales. Si ya descargaste el código en un capítulo anterior, entra a la carpeta <code>fsm-ejemplo</code>, activa el entorno y salta a la línea de <code>uvicorn</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -L -o fsm-ejemplo.zip https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tar -xf fsm-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fsm-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m uvicorn api.app:app --port 8000</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-c"># en la segunda terminal, dentro de fsm-ejemplo:</div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap17.demo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap17 -q</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -L -o fsm-ejemplo.zip https://aaramirez.github.io/gestion-de-servicio-en-campo/fsm-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip fsm-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fsm-ejemplo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install -r requirements.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m uvicorn api.app:app --port 8000</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-c"># en la segunda terminal, dentro de fsm-ejemplo:</div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap17.demo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pytest cap17 -q</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>La primera terminal queda ocupada con la API. Abre <code>http://127.0.0.1:8000/docs</code> en el navegador: es la documentación que FastAPI arma sola, con un botón para probar cada dirección.</span></li><li><span>En la segunda terminal, <code>cap17.demo</code> crea una instalación en la casa 301 con una clave de idempotencia, la agenda, la asigna a Marta (<code>T02</code>) e intenta cerrarla sin que haya salido. Lee la respuesta de cada paso: el código HTTP y el JSON.</span></li><li><span>Mira los dos rechazos del medio y la historia que se imprime al final, con un renglón por cambio. Después mira la bandeja de salida: los mensajes para el CRM, el OSS y el ERP.</span></li><li><span>Desde <code>/docs</code>, abre <code>POST /ordenes</code>, crea una orden con el encabezado <code>Idempotency-Key</code> y mándala dos veces con la misma clave.</span></li><li><span><code>pytest</code> corre las pruebas automáticas de la API; lee sus nombres en <code>cap17/test_api.py</code>. Al terminar, detén la API con Ctrl+C. La base queda en el archivo <code>fsm.db</code>, que puedes borrar.</span></li></ol><p><b>Qué observar:</b> cerrar una orden que nunca pasó por «en sitio» devuelve <code>409</code> con el error <code>transicion_prohibida</code>, un mensaje que dice desde qué estado se puede ir a dónde y la lista <code>permitidas</code>; la orden queda igual, en <code>asignada</code> y versión 3. Cerrar sin el serial devuelve <code>422</code> (<code>dato_faltante</code>), otra regla: la del cierre del capítulo 2. La historia guarda cada cambio con su estado anterior, y cada respuesta trae la <code>version</code>, que sube en uno por cambio. La bandeja tiene cinco mensajes: uno al agendar, uno al salir y tres al completar. Y la segunda creación con la misma clave contesta <code>200</code> en lugar de <code>201</code>, con <code>"repetida": true</code> y el mismo número de orden (las de la API empiezan en <code>OT-50001</code>): ninguna orden nueva.</p></div></section>
+<section><h2>Publicar eventos: la cola de mensajes y la bandeja de salida</h2><div class="prose"><p>Cada cambio de estado tiene efectos fuera del FSM: el CRM avisa al cliente, el OSS activa el servicio, el ERP descuenta el material. Esos avisos viajan por una <b>cola de mensajes</b> (<i>message queue</i>) o un bus de eventos, que los guarda hasta que el destinatario los lee. El capítulo anterior mostró qué viaja; aquí importa cómo salen sin perderse.</p><p>El problema es sutil. Guardar el cambio en la base y publicar el aviso en la cola son dos operaciones en dos sistemas distintos, y no hay forma de hacerlas «a la vez». Si el FSM guarda y después publica, y el proceso se cae entre las dos, la orden queda completada y nadie se entera: el OSS no activa, el cliente no navega. Si publica y después guarda, y se cae entre las dos, el OSS activa un servicio de una orden que el FSM no tiene como completada. Y si la cola está caída justo en ese momento, el aviso se pierde igual.</p><p>La solución es el patrón de la <b>bandeja de salida</b> (<i>transactional outbox</i>). En la misma transacción en que se guardan el estado nuevo y el evento de la historia, se guarda una fila más en la tabla <code>bandeja</code>: «hay que avisarle al CRM que la orden <code>OT-30165</code> se completó». Las tres escrituras quedan juntas o no queda ninguna, porque las tres van a la misma base. Después, un proceso aparte, el <b>repartidor</b> o publicador (<i>relay</i>), lee la bandeja, publica en la cola lo que esté pendiente y lo marca como enviado. Si la cola está caída, el repartidor espera y reintenta; si el repartidor se cae a la mitad, al volver publica otra vez lo que no alcanzó a marcar.</p><p>El resultado es una garantía con un costo conocido: <b>cada aviso sale al menos una vez, nunca cero</b>, y a veces sale dos. De ese «a veces dos» se encarga la sección siguiente. El curso <a href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/10-orquestacion-y-sagas.html" target="_blank" rel="noopener">Arquitectura de los sistemas de un telco, cap. 10</a> explica el patrón desde el mapa del operador; aquí está por dentro del FSM.</p></div><figure class="fig fig-flujo" id="17-diagrama-3"><div class="lienzo"><svg viewBox="0 0 980 560" style="min-width:780px" role="img" aria-label="Un cierre con bandeja de salida. Participantes: la app del técnico, la API del FSM, la base SQLite, el repartidor y la cola de mensajes con el CRM detrás. Uno: la app manda el cierre de la orden con el serial. Dos: la API abre una transacción y verifica la transición con la máquina de estados; si está prohibida, responde 409 y no guarda nada. Tres: actualiza la orden a completada y sube su versión, y agrega el evento a la historia. Cuatro: deja tres mensajes en la bandeja, para el CRM, el OSS y el ERP, y cierra la transacción: todo o nada. Cinco: la app recibe 200 y el técnico sigue. Seis: más tarde, el repartidor lee los mensajes pendientes. Siete: los publica en la cola. Ocho: los marca como publicados. Si la cola está caída, esperan en la bandeja.">
+  <defs>
+    <marker id="g173-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g173-flm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="16" y="16" width="130" height="50" rx="10" class="d-casa"/><text x="81" y="38" text-anchor="middle" class="t t-b">App</text><text x="81" y="56" text-anchor="middle" class="t t-s t-m">del técnico</text>
+  <rect x="176" y="16" width="130" height="50" rx="10" class="c-apl"/><text x="241" y="38" text-anchor="middle" class="t t-b">API del FSM</text><text x="241" y="56" text-anchor="middle" class="t t-s t-m">FastAPI</text>
+  <rect x="336" y="16" width="130" height="50" rx="10" class="caja"/><text x="401" y="38" text-anchor="middle" class="t t-b">Base</text><text x="401" y="56" text-anchor="middle" class="t t-s t-m">SQLite</text>
+  <rect x="496" y="16" width="130" height="50" rx="10" class="caja"/><text x="561" y="38" text-anchor="middle" class="t t-b">Repartidor</text><text x="561" y="56" text-anchor="middle" class="t t-s t-m">publicador</text>
+  <rect x="656" y="16" width="130" height="50" rx="10" class="d-sis"/><text x="721" y="38" text-anchor="middle" class="t t-b">Cola → CRM</text><text x="721" y="56" text-anchor="middle" class="t t-s t-m">y OSS, ERP</text>
+  <line x1="81" y1="66" x2="81" y2="520" class="vida"/>
+  <line x1="241" y1="66" x2="241" y2="520" class="vida"/>
+  <line x1="401" y1="66" x2="401" y2="520" class="vida"/>
+  <line x1="561" y1="66" x2="561" y2="520" class="vida"/>
+  <line x1="721" y1="66" x2="721" y2="520" class="vida"/>
+
+  <line x1="81" y1="104" x2="239" y2="104" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g173-fl)"/>
+  <text x="88" y="96" class="t t-s">① cerrar + serial</text>
+
+  
+  <rect x="226" y="124" width="190" height="200" rx="8" class="caja" style="stroke:var(--c-apl);stroke-dasharray:5 4"/>
+  <text x="232" y="140" class="t t-xs t-b k-apl">UNA TRANSACCIÓN</text>
+  <path d="M241 156 h34 v16 h-32" class="ln" marker-end="url(#g173-flm)"/>
+  <text x="282" y="168" class="t t-s">② ¿permitida?</text>
+  <text x="250" y="194" class="t t-s" style="fill:var(--warm)">si no: 409 y no</text>
+  <text x="250" y="210" class="t t-s" style="fill:var(--warm)">se guarda nada</text>
+  <line x1="241" y1="242" x2="399" y2="242" class="ln s-apl" style="stroke-width:2" marker-end="url(#g173-fl)"/>
+  <text x="250" y="236" class="t t-s">③ orden + evento</text>
+  <text x="250" y="258" class="t t-s t-mono t-m">ordenes · eventos</text>
+  <line x1="241" y1="292" x2="399" y2="292" class="ln s-apl" style="stroke-width:2" marker-end="url(#g173-fl)"/>
+  <text x="250" y="286" class="t t-s">④ 3 en la bandeja</text>
+  <text x="250" y="308" class="t t-s t-mono t-m">crm · oss · erp</text>
+
+  <line x1="241" y1="348" x2="83" y2="348" class="ln s-apl" style="stroke-width:2" marker-end="url(#g173-fl)"/>
+  <text x="96" y="366" class="t t-s">⑤ 200: el técnico sigue</text>
+
+  <line x1="16" y1="388" x2="800" y2="388" class="ln ln-d"/>
+  <text x="800" y="378" text-anchor="end" class="t t-s t-m">después, sin el técnico</text>
+
+  <line x1="561" y1="420" x2="403" y2="420" class="ln" style="stroke-width:2" marker-end="url(#g173-flm)"/>
+  <text x="414" y="412" class="t t-s">⑥ pendientes</text>
+  <line x1="561" y1="460" x2="719" y2="460" class="ln s-apl ln-d" style="stroke-width:2.2" marker-end="url(#g173-fl)"/>
+  <text x="570" y="452" class="t t-s">⑦ publica 3 avisos</text>
+  <line x1="561" y1="500" x2="403" y2="500" class="ln" style="stroke-width:2" marker-end="url(#g173-flm)"/>
+  <text x="414" y="492" class="t t-s">⑧ marcar publicados</text>
+
+  <g class="t t-xs t-b">
+    <path d="M840 90v24" class="ln s-apl" style="stroke-width:3"/><text x="852" y="106" class="k-apl">PEDIR</text>
+    <path d="M840 124v200" class="ln s-apl" style="stroke-width:3"/><text x="852" y="210" class="k-apl">GUARDAR</text><text x="852" y="224" class="t-m">todo o nada</text>
+    <path d="M840 336v30" class="ln s-apl" style="stroke-width:3"/><text x="852" y="356" class="k-apl">RESPONDER</text>
+    <path d="M840 400v110" class="ln s-apl" style="stroke-width:3"/><text x="852" y="452" class="k-apl">REPARTIR</text><text x="852" y="466" class="t-m">si la cola está caída,</text><text x="852" y="480" class="t-m">los avisos esperan</text>
+  </g>
+  <text x="16" y="548" class="t t-s t-m">El técnico espera solo hasta ⑤. Lo que viene después puede tardar o repetirse, pero nunca se pierde.</text>
+</svg></div><figcaption><b>Un cierre con bandeja de salida, mensaje por mensaje.</b> Cinco participantes: la app del técnico, la API del FSM, la base SQLite, el repartidor y la cola de mensajes con el CRM detrás. En «pedir» (①), la app manda el cierre a <code>/ordenes/OT-…/transiciones</code>. En «guardar» (② a ④), dentro de una sola transacción, la API verifica la transición, actualiza la orden y su versión, agrega el evento a la historia y deja tres mensajes en la bandeja: para el CRM, el OSS y el ERP; si la transición está prohibida, contesta 409 y no guarda nada. En «responder» (⑤), la app recibe la confirmación: el técnico puede seguir. En «repartir» (⑥ a ⑧), el repartidor lee los pendientes, los publica y los marca como publicados. La línea punteada separa lo que el técnico espera de lo que pasa después, sin él.</figcaption></figure><div class="prose"><p>Pruébalo cortando la cola a mitad de un día de cierres.</p></div><div class="lab" id="17-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Eventos perdidos</h3></div><p class="hint">Jorge cierra seis órdenes seguidas. Mueve el momento en que se cae la cola de mensajes y cuánto tarda en volver, y elige si el FSM se reinicia justo después de guardar una orden. Compara qué recibe el CRM con la bandeja de salida y sin ella: avisos perdidos, avisos repetidos y clientes que nunca supieron que su orden se cerró.</p><style>
+[id="17-lab-2"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="17-lab-2"] svg .tx{fill:var(--muted);font-size:11px}
+[id="17-lab-2"] svg .tb{fill:var(--ink);font-size:12px;font-weight:700}
+[id="17-lab-2"] svg .vida{stroke:var(--line);stroke-width:1.4;stroke-dasharray:3 5}
+[id="17-lab-2"] svg .arriba{fill:var(--good-soft);stroke:var(--good)}
+[id="17-lab-2"] svg .caida{fill:var(--warm-soft);stroke:var(--warm)}
+[id="17-lab-2"] svg .guarda{fill:var(--accent)}
+[id="17-lab-2"] svg .msg{stroke:var(--accent);stroke-width:2;fill:none}
+[id="17-lab-2"] svg .tarde{stroke:var(--c-tra);stroke-width:2;fill:none;stroke-dasharray:5 3}
+[id="17-lab-2"] svg .dup{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:2 3}
+[id="17-lab-2"] svg .perdido{stroke:var(--warm);stroke-width:3}
+[id="17-lab-2"] svg .bandeja{fill:var(--paper);stroke:var(--accent);stroke-width:1.4}
+[id="17-lab-2"] svg .crash{fill:var(--warm);font-size:16px;font-weight:700}
+</style>
+<div class="btns">
+  <button type="button" id="l17b-out" aria-pressed="false">Bandeja de salida: no</button>
+  <button type="button" id="l17b-rei" aria-pressed="false">El FSM se reinicia en el cierre 5: no</button>
+</div>
+<div class="ctls">
+  <label class="ctl">La cola se cae después del cierre <output id="l17b-cv">2</output><input type="range" id="l17b-c" min="0" max="6" step="1" value="2" aria-label="Después de qué cierre se cae la cola de mensajes; 0 es que no se cae"></label>
+  <label class="ctl">Cierres que pasan con la cola caída <output id="l17b-dv">2</output><input type="range" id="l17b-d" min="1" max="4" step="1" value="2" aria-label="Cuántos cierres pasan mientras la cola está caída"></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="l17b-svg" viewBox="0 0 640 250" role="img" aria-label="Seis cierres de Jorge: lo que guarda el FSM, el estado de la cola y lo que recibe el CRM"></svg></div>
+<div class="legend"><span><i style="background:var(--accent)"></i>aviso a tiempo</span><span><i style="background:var(--c-tra)"></i>aviso que llega tarde, desde la bandeja</span><span><i style="background:var(--muted)"></i>aviso repetido (el CRM lo descarta)</span><span><i style="background:var(--warm)"></i>aviso perdido</span></div>
+<div class="readout texto" id="l17b-res" aria-live="polite"></div></div></section>
+<section><h2>Idempotencia: la misma orden enviada dos veces es una sola orden</h2><div class="prose"><p>Del otro lado pasa lo mismo, al revés. El ticket de la luz roja de Carmen le pide una visita al FSM. El FSM la crea y contesta, pero la respuesta se pierde en la red. El sistema de tickets no sabe si la orden se creó, espera unos segundos y <b>reintenta</b>. Si el FSM crea otra orden, Carmen tendrá dos visitas, Raúl irá dos veces o, peor, dos técnicos tocarán el mismo timbre.</p><p>La protección se llama <b>idempotencia</b> (<i>idempotency</i>): una operación es idempotente si hacerla dos veces deja todo igual que hacerla una. Para crear órdenes se logra con una <b>clave de idempotencia</b> (<i>idempotency key</i>): el que pide manda un identificador único de <i>esa intención</i>, y el FSM lo guarda junto con la orden que creó. Si llega otro pedido con la misma clave, el FSM no crea nada: devuelve la misma orden y la misma respuesta que la primera vez.</p><p>¿Qué sirve como clave? El identificador que ya numeró el dueño del pedido, el mismo del capítulo anterior: el número del ticket para una reparación, el de la orden de servicio y su paso para una instalación (<code>OS-77120</code>). En la API de la práctica viaja en el encabezado HTTP <code>Idempotency-Key</code>, el nombre que usan muchas APIs públicas. Dos detalles hacen la diferencia:</p><ul><li><b>La clave se protege también en la base.</b> La API busca la clave antes de crear, pero si dos pedidos iguales llegan en el mismo milisegundo, los dos pueden no encontrarla. Por eso la columna <code>clave_idempotencia</code> tiene una <b>restricción de unicidad</b> (<i>UNIQUE</i>): la base rechaza la segunda inserción aunque el programa se haya equivocado.</li><li><b>La misma clave con datos distintos no es una repetición.</b> Si el ticket reintenta con la misma clave pero otra dirección, algo está mal del otro lado. La API del curso devuelve la primera orden sin mirar; una versión más estricta compararía los datos y contestaría con un error en lugar de adivinar cuál vale.</li></ul><p>Lo mismo vale para los cambios de estado que manda la app del técnico, que reintenta cada vez que la señal va y viene, y para los avisos que recibe el CRM desde la bandeja de salida: cada mensaje lleva un identificador fijo y el que lo recibe recuerda los que ya procesó. El curso <a href="https://aaramirez.github.io/gestores-de-olt/10-tareas-idempotentes.html" target="_blank" rel="noopener">Gestores de OLT, cap. 10</a> muestra la otra forma de lograrla, la de pedir el estado final en lugar de la acción, aplicada a la OLT.</p></div><figure class="fig fig-flujo" id="17-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 470" style="min-width:760px" role="img" aria-label="El ticket reintenta y el FSM crea una sola orden. Participantes: el sistema de tickets, la API del FSM y su base. Uno: el ticket pide la visita con la clave de idempotencia. Dos: la base guarda la orden junto con la clave. Tres: la API responde 201 con el número de orden, pero la respuesta se pierde en la red. Cuatro: el ticket, sin respuesta, repite el pedido con la misma clave. Cinco: la API busca la clave y encuentra la orden. Seis: devuelve la misma orden con 200 y la marca repetida. Abajo, la red de seguridad: si dos pedidos con la misma clave llegan a la vez, la restricción de unicidad de la base rechaza al segundo.">
+  <defs>
+    <marker id="g174-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g174-flm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="40" y="16" width="170" height="50" rx="10" class="d-oper"/><text x="125" y="38" text-anchor="middle" class="t t-b">Tickets</text><text x="125" y="56" text-anchor="middle" class="t t-s t-m">pide la visita</text>
+  <rect x="300" y="16" width="170" height="50" rx="10" class="c-apl"/><text x="385" y="38" text-anchor="middle" class="t t-b">API del FSM</text><text x="385" y="56" text-anchor="middle" class="t t-s t-m">POST /ordenes</text>
+  <rect x="560" y="16" width="170" height="50" rx="10" class="caja"/><text x="645" y="38" text-anchor="middle" class="t t-b">Base</text><text x="645" y="56" text-anchor="middle" class="t t-s t-m">ordenes</text>
+  <line x1="125" y1="66" x2="125" y2="350" class="vida"/>
+  <line x1="385" y1="66" x2="385" y2="350" class="vida"/>
+  <line x1="645" y1="66" x2="645" y2="350" class="vida"/>
+
+  <line x1="125" y1="104" x2="383" y2="104" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g174-fl)"/>
+  <text x="134" y="96" class="t t-s">① pedido · <tspan class="t-mono">Idempotency-Key</tspan></text>
+  <line x1="385" y1="140" x2="643" y2="140" class="ln" style="stroke-width:2" marker-end="url(#g174-flm)"/>
+  <text x="394" y="132" class="t t-s">② guarda orden + clave</text>
+  <line x1="385" y1="180" x2="230" y2="180" class="ln s-apl" style="stroke-width:2"/>
+  <text x="240" y="198" class="t t-s">③ 201 · OT-50001</text>
+  <path d="M212 170 l18 20 M230 170 l-18 20" style="stroke:var(--warm);stroke-width:3"/>
+  <text x="140" y="214" class="t t-s" style="fill:var(--warm)">se perdió</text>
+
+  <line x1="125" y1="246" x2="383" y2="246" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g174-fl)"/>
+  <text x="134" y="238" class="t t-s">④ reintento, la misma clave</text>
+  <line x1="385" y1="280" x2="643" y2="280" class="ln" style="stroke-width:2" marker-end="url(#g174-flm)"/>
+  <text x="394" y="272" class="t t-s">⑤ ¿esta clave ya está? sí</text>
+  <line x1="385" y1="320" x2="127" y2="320" class="ln s-apl" style="stroke-width:2.4" marker-end="url(#g174-fl)"/>
+  <text x="150" y="312" class="t t-s">⑥ 200 · OT-50001 · «repetida»</text>
+
+  <g class="t t-xs t-b">
+    <path d="M790 90v130" class="ln s-apl" style="stroke-width:3"/><text x="802" y="150" class="k-apl">PRIMER INTENTO</text><text x="802" y="164" class="t-m">la orden se crea</text>
+    <path d="M790 232v100" class="ln s-apl" style="stroke-width:3"/><text x="802" y="276" class="k-apl">REINTENTO</text><text x="802" y="290" class="t-m">no se crea nada</text>
+  </g>
+
+  <rect x="40" y="372" width="880" height="80" rx="10" class="caja"/>
+  <text x="56" y="396" class="t t-b">La red de seguridad</text>
+  <text x="56" y="420" class="t t-s">Si dos pedidos con la misma clave llegan en el mismo milisegundo, los dos pueden no encontrarla en el paso ⑤.</text>
+  <text x="56" y="440" class="t t-s">La columna <tspan class="t-mono">clave_idempotencia</tspan> es UNIQUE: la base rechaza la segunda inserción aunque el programa se equivoque.</text>
+</svg></div><figcaption><b>El ticket reintenta y el FSM crea una sola orden.</b> Tres participantes: el sistema de tickets, la API del FSM y su base. En «primer intento» (① a ③), el ticket pide la visita con su clave, la base guarda la orden junto con la clave y la API responde 201, pero la respuesta se pierde (la cruz). En «reintento» (④ a ⑥), el ticket repite el pedido con la misma clave; la API la encuentra en la base y devuelve la misma orden, con 200 y la marca «repetida». Abajo, la red de seguridad: si dos pedidos llegan a la vez, la restricción de unicidad de la base rechaza al segundo.</figcaption></figure></section>
+<section><h2>Construir o comprar</h2><div class="prose"><p>Con las piezas a la vista, la pregunta de Fernando, el gerente de tecnología, es la de siempre: ¿esto se construye o se compra? El mercado tiene plataformas maduras. Entre las comerciales, como ejemplos públicos, <b>Salesforce Field Service</b>, <b>ServiceNow Field Service Management</b>, <b>Dynamics 365 Field Service</b> y <b>Oracle Field Service</b>. Entre las abiertas, <b>Odoo</b>, con su módulo de servicio en campo y los módulos comunitarios de la <b>OCA</b> (<i>Odoo Community Association</i>, asociación de la comunidad de Odoo), y <b>ERPNext</b>, con sus visitas de mantenimiento.</p><p>Todas traen las piezas de este capítulo: órdenes con estados, técnicos con habilidades y zonas, agenda y, las comerciales, despacho con mapa, optimización de rutas (a veces como módulo aparte) y app móvil sin conexión. Lo que ninguna trae es lo que Fibra Ejemplo sabe de su propia red:</p><ul><li>La integración con su OSS, su gestor de OLT y su ACS, con sus identificadores.</li><li>La validación de la serie contra lo que ve la OLT y el umbral de aceptación de −24 dBm en la roseta.</li><li>El catálogo de códigos de cierre y de causa, las reglas de garantía y el baremo de Cuadrillas del Valle.</li><li>Las definiciones de los indicadores: qué ventana, qué criterio y qué exclusiones tiene la reincidencia.</li></ul><p>Por eso la pregunta real no es «construir o comprar», sino <b>qué se compra y qué se construye siempre</b>. Comprar una plataforma ahorra años en las piezas genéricas; las reglas y las conexiones siguen siendo trabajo propio, y conviene escribirlas con el mismo cuidado de este capítulo: en un solo lugar, con historia y con eventos que no se pierden.</p></div><figure class="fig fig-comparacion" id="17-diagrama-6"><div class="lienzo"><svg viewBox="0 0 960 520" style="min-width:760px" role="img" aria-label="Construir o comprar. Una fila por pieza del FSM y tres columnas: plataformas comerciales como Salesforce Field Service, ServiceNow, Dynamics 365 y Oracle Field Service; plataformas abiertas como Odoo con los módulos de la OCA y ERPNext; y lo que el operador construye o configura siempre. Órdenes, estados, agenda, técnicos, habilidades y zonas: las traen todas. Despacho con mapa y optimización de rutas: las comerciales las traen, a veces como módulo aparte; las abiertas, en parte o con módulos. App móvil sin conexión: las comerciales la traen; las abiertas, en parte. La integración con el OSS, el gestor de OLT y el ACS, la validación de la serie contra la OLT, el catálogo de códigos de cierre y causa, las reglas de garantía y el baremo de contratistas, y los indicadores con las definiciones propias, como la reincidencia: siempre los construye o configura el operador.">
+  
+  <text x="20" y="40" class="t t-xs t-b t-m">PIEZA DEL FSM</text>
+  <rect x="420" y="16" width="160" height="40" rx="8" class="d-sis"/><text x="500" y="34" text-anchor="middle" class="t t-s t-b k-sis">Comerciales</text><text x="500" y="49" text-anchor="middle" class="t t-xs t-m">Salesforce, ServiceNow…</text>
+  <rect x="595" y="16" width="160" height="40" rx="8" class="d-oper"/><text x="675" y="34" text-anchor="middle" class="t t-s t-b k-oper">Abiertas</text><text x="675" y="49" text-anchor="middle" class="t t-xs t-m">Odoo + OCA, ERPNext</text>
+  <rect x="770" y="16" width="170" height="40" rx="8" class="c-apl"/><text x="855" y="34" text-anchor="middle" class="t t-s t-b k-apl">Siempre tuyo</text><text x="855" y="49" text-anchor="middle" class="t t-xs t-m">construir o configurar</text>
+
+  <g class="t">
+    <line x1="20" y1="70" x2="940" y2="70" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="96">Órdenes, estados y agenda</text>
+    <text x="500" y="98" text-anchor="middle" class="k-enl" style="font-size:20px">●</text><text x="675" y="98" text-anchor="middle" class="k-enl" style="font-size:20px">●</text>
+    <line x1="20" y1="114" x2="940" y2="114" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="140">Técnicos, habilidades y zonas</text>
+    <text x="500" y="142" text-anchor="middle" class="k-enl" style="font-size:20px">●</text><text x="675" y="142" text-anchor="middle" class="k-enl" style="font-size:20px">●</text>
+    <line x1="20" y1="158" x2="940" y2="158" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="184">Despacho con mapa y tablero</text>
+    <text x="500" y="186" text-anchor="middle" class="k-enl" style="font-size:20px">●</text><text x="675" y="186" text-anchor="middle" class="k-fis" style="font-size:20px">◐</text>
+    <line x1="20" y1="202" x2="940" y2="202" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="228">Optimización de rutas</text>
+    <text x="500" y="230" text-anchor="middle" class="k-fis" style="font-size:20px">◐</text><text x="675" y="230" text-anchor="middle" class="k-fis" style="font-size:20px">◐</text>
+    <text x="520" y="228" class="t-s t-m">módulo</text>
+    <line x1="20" y1="246" x2="940" y2="246" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="272">App móvil sin conexión</text>
+    <text x="500" y="274" text-anchor="middle" class="k-enl" style="font-size:20px">●</text><text x="675" y="274" text-anchor="middle" class="k-fis" style="font-size:20px">◐</text>
+    <line x1="20" y1="290" x2="940" y2="290" class="ln" style="stroke:var(--line);stroke-width:2"/>
+    <text x="20" y="316">Integración con OSS, gestor de OLT y ACS</text>
+    <text x="855" y="318" text-anchor="middle" class="k-apl" style="font-size:20px">●</text>
+    <line x1="20" y1="334" x2="940" y2="334" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="360">Validar la serie contra la OLT y la potencia</text>
+    <text x="855" y="362" text-anchor="middle" class="k-apl" style="font-size:20px">●</text>
+    <line x1="20" y1="378" x2="940" y2="378" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="404">Catálogo de códigos de cierre y de causa</text>
+    <text x="855" y="406" text-anchor="middle" class="k-apl" style="font-size:20px">●</text>
+    <line x1="20" y1="422" x2="940" y2="422" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="448">Reglas de garantía y baremo de contratistas</text>
+    <text x="855" y="450" text-anchor="middle" class="k-apl" style="font-size:20px">●</text>
+    <line x1="20" y1="466" x2="940" y2="466" class="ln" style="stroke:var(--line)"/>
+    <text x="20" y="492">Indicadores con tus definiciones (reincidencia)</text>
+    <text x="855" y="494" text-anchor="middle" class="k-apl" style="font-size:20px">●</text>
+  </g>
+  <text x="430" y="396" class="t t-s t-m">la plataforma da la herramienta;</text>
+  <text x="430" y="412" class="t t-s t-m">las reglas y las conexiones son tuyas</text>
+  <text x="20" y="514" class="t t-s t-m">● lo trae · ◐ en parte, con módulos o con costo aparte · columna rosada: lo que ningún producto sabe de tu red</text>
+</svg></div><figcaption><b>Construir o comprar, pieza por pieza.</b> Una fila por pieza del FSM y tres columnas: las plataformas comerciales, las abiertas y lo que el operador construye o configura siempre. Las cinco primeras filas (órdenes, técnicos, despacho, rutas y app sin conexión) las traen las plataformas, enteras o en parte. Las cinco de abajo (integraciones con la red, validación de la serie y la potencia, catálogo de códigos, reglas de garantía y baremo, e indicadores propios) están solo en la columna de lo propio: ningún producto sabe cómo es la red de Fibra Ejemplo.</figcaption></figure><div class="prose"><p>La mejor forma de entender qué trae una plataforma es leer su modelo de datos, y una abierta permite hacerlo sin instalar nada.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Lee el modelo de datos del FSM abierto de la OCA</h3></div><p>Vas a leer en GitHub, sin instalar nada, el módulo <code>fieldservice</code> de la OCA, la base de los módulos comunitarios de servicio en campo de Odoo, y compararlo con las tablas de este capítulo. Los archivos son Python: no hace falta entenderlo todo, alcanza con buscar los nombres que se indican (Ctrl+F en el navegador). Usa la rama 17.0, la misma que cita el <code>README.md</code> del código del curso.</p><ol class="steps"><li><span>Abre la carpeta de modelos: <a href="https://github.com/OCA/field-service/tree/17.0/fieldservice/models" target="_blank" rel="noopener">github.com/OCA/field-service/tree/17.0/fieldservice/models</a>. Cada archivo <code>fsm_*.py</code> es una tabla.</span></li><li><span>Abre <code>fsm_order.py</code>, la orden. Busca <code>_name = "fsm.order"</code> y, debajo, los campos: <code>stage_id</code> (la etapa), <code>person_id</code> (el técnico asignado), <code>location_id</code> (el lugar), <code>request_early</code> y <code>request_late</code> (la ventana que pidió el cliente), <code>scheduled_date_start</code> y, por otro lado, <code>date_start</code> y <code>date_end</code> (lo agendado y lo real). Busca también <code>_inherit = ["mail.thread", ...]</code> y la palabra <code>tracking</code>.</span></li><li><span>En el mismo archivo, busca <code>def write</code> y <code>def action_complete</code>, y lee qué hacen con la etapa «completada».</span></li><li><span>Abre <code>fsm_stage.py</code> y el archivo de datos <a href="https://github.com/OCA/field-service/blob/17.0/fieldservice/data/fsm_stage.xml" target="_blank" rel="noopener">fsm_stage.xml</a>: ¿qué etapas trae el módulo y cuáles tienen <code>is_closed</code>?</span></li><li><span>Abre <code>fsm_location.py</code> y <code>fsm_person.py</code>: busca <code>fsm_parent_id</code> en el lugar y <code>category_ids</code> y <code>territory_ids</code> en el técnico.</span></li><li><span>Vuelve a la <a href="https://github.com/OCA/field-service/tree/17.0" target="_blank" rel="noopener">raíz del repositorio</a> y mira los nombres de los otros módulos: <code>fieldservice_skill</code>, <code>fieldservice_stock</code>, <code>fieldservice_route</code>, <code>fieldservice_stage_validation</code>.</span></li></ol><p><b>Qué observar:</b> la orden, el lugar, el técnico y las etapas ya están resueltos, y en algunas cosas mejor que en el ejemplo del curso: los lugares se anidan (<code>fsm_parent_id</code>, un edificio con sus departamentos) y el técnico tiene zonas (<code>territory_ids</code>). Las etapas, en cambio, son una lista libre ordenada por <code>sequence</code>, y el módulo trae solo tres: <i>New</i>, <i>Completed</i> y <i>Cancelled</i>, las dos últimas con <code>is_closed</code>. No hay una tabla de transiciones permitidas: la única guarda es que «completada» no se puede elegir arrastrando la tarjeta en el tablero, solo con el botón que llama a <code>action_complete</code> (el <code>write</code> lo revisa con el campo <code>is_button</code>). Una orden puede pasar de cualquier etapa a cualquier otra; para algo como el 409 de este capítulo habría que agregar código, y <code>fieldservice_stage_validation</code> solo exige que ciertos campos estén llenos en cada etapa. La historia existe, pero de otra forma: <code>mail.thread</code> con <code>tracking=True</code> deja un mensaje por cada cambio de etapa en el historial de la orden, pensado para que lo lean personas, no como una tabla de eventos para calcular indicadores. Y no hay bandeja de salida ni clave de idempotencia: las integraciones con el CRM, el OSS o la OLT son trabajo propio, como dice la última columna de la figura. Las habilidades, el stock y las rutas vienen en módulos aparte.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región compró una plataforma de servicio en campo reconocida y la puso en marcha en pocos meses. Al año, el equipo de sistemas mantenía una capa de integraciones más grande que la plataforma misma: cada sistema vecino tenía su conector, cada conector su copia de las reglas de la orden, y los cierres que fallaban a mitad de camino se arreglaban a mano cada mañana. El cambio que más ayudó no fue técnico al principio: fue decidir que las reglas de la orden vivían solo en la plataforma y que todo lo demás publicaba y escuchaba eventos con un identificador común, con una bandeja de salida en cada conector. La lección: comprar la plataforma resolvió las pantallas; el núcleo confiable hubo que construirlo igual.</p></div><div class="ml"><b>En la práctica</b><p>Si supervisas campo y te cuesta probar qué pasó con una orden, pide ver su historia de eventos, no solo su estado: si el sistema no la guarda, ese es el primer pedido de mejora. Si despachas y una orden «no se deja cerrar», el mensaje de error dice desde qué estado se puede ir a dónde: casi siempre falta marcar en camino o en sitio. Si trabajas en sistemas y vas a conectar algo al FSM, pregunta tres cosas antes de escribir código: qué clave de idempotencia vas a mandar, cómo te enteras de los cambios (eventos, no consultas cada cinco minutos) y qué pasa con tus avisos si tu proceso se cae a la mitad.</p></div><div class="prose"><p>Lo que te llevas: <b>la orden es una máquina de estados con historia: las reglas viven en un solo lugar y cada cambio sale como evento.</b> Las tablas guardan lo que pasó y no solo cómo quedó, la API no deja hacer lo que la máquina prohíbe, la bandeja de salida garantiza que ningún aviso se pierda y la idempotencia, que ninguno se duplique.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué no alcanza con guardar el estado actual de una orden?</summary><p>Porque se pierde cómo se llegó a él: cuánto estuvo en cada estado, cuántas veces se reprogramó, quién la movió y por qué. La historia de eventos responde esas preguntas y permite calcular los indicadores.</p></details><details><summary>¿Qué diferencia hay entre una transición, una guarda y un efecto?</summary><p>La transición dice a qué estados se puede pasar desde uno dado; la guarda es una condición extra para que valga, como exigir un motivo para fallida; el efecto es lo que dispara, como el aviso al CRM al completar.</p></details><details><summary>¿Qué responde la API si alguien intenta pasar una orden de asignada a completada?</summary><p>Un 409 (conflicto) con un mensaje que dice que desde asignada solo se puede ir a asignada, en camino, agendada, cancelada o suspendida. No guarda nada.</p></details><details><summary>¿Qué problema resuelve la bandeja de salida y qué costo tiene?</summary><p>Resuelve que un aviso se pierda si el proceso se cae entre guardar el cambio y publicarlo, o si la cola está caída. El costo es que un aviso puede salir dos veces, y por eso el que lo recibe tiene que reconocer los repetidos.</p></details><details><summary>El ticket reintenta un pedido de visita con la misma clave pero con otra dirección. ¿Qué debería hacer el FSM?</summary><p>Rechazarlo con un error: la misma clave con datos distintos no es una repetición, es una inconsistencia del otro lado.</p></details><details><summary>¿Por qué una orden completada no se reabre si el trabajo quedó mal?</summary><p>Porque completada es un estado final: se crea una orden nueva, de garantía, que apunta a la primera. Así se conserva la historia y la reincidencia se puede contar.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué significan las letras de ACID en una base de datos y cuál de ellas es la que hace funcionar la bandeja de salida?<small>Pista: busca «propiedades ACID transacciones».</small></li><li>¿Qué es la captura de cambios de datos (CDC) y cómo puede reemplazar al repartidor de la bandeja de salida?<small>Pista: busca «change data capture outbox Debezium».</small></li><li>¿Qué diferencia hay entre los métodos HTTP PUT, PATCH y POST respecto de la idempotencia?<small>Pista: busca «métodos HTTP idempotentes <a href="https://www.rfc-editor.org/rfc/rfc9110" target="_blank" rel="noopener">RFC 9110</a>».</small></li><li>¿Qué es el control de concurrencia optimista y cómo evita que dos personas cambien la misma orden a la vez sin darse cuenta?<small>Pista: busca «optimistic locking version column».</small></li><li>¿Qué licencia tienen los módulos de la OCA y qué obliga a hacer si se modifican y se ofrecen como servicio?<small>Pista: busca «licencia AGPL-3.0».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://microservices.io/patterns/data/transactional-outbox.html" target="_blank" rel="noopener">El patrón de bandeja de salida transaccional (microservices.io, inglés) <small>referencia</small></a><a class="vid" href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener">Documentación de FastAPI (inglés) <small>referencia</small></a><a class="vid" href="https://github.com/OCA/field-service" target="_blank" rel="noopener">Módulos de servicio en campo de la OCA en GitHub (inglés) <small>código</small></a><a class="vid" href="https://aaramirez.github.io/arquitectura-de-sistemas-telco/10-orquestacion-y-sagas.html" target="_blank" rel="noopener">Orquestación y sagas, capítulo 10 de Arquitectura de los sistemas de un telco <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/gestores-de-olt/10-tareas-idempotentes.html" target="_blank" rel="noopener">Tareas idempotentes, capítulo 10 de Gestores de OLT <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const TEC={T01:['Jorge','Fibra Ejemplo','ACA-1','instalacion;reparacion;factibilidad'],T02:['Marta','Fibra Ejemplo','ACA-2','instalacion;reparacion'],T03:['Raúl','Fibra Ejemplo','ACA-1;ACA-2','reparacion;retiro'],T04:['Camila','Fibra Ejemplo','ACA-1','instalacion;reparacion;retiro'],T07:['Hugo','Cuadrillas del Valle','ACA-2','instalacion;reparacion;retiro']};
+  const O=[
+    {id:'OT-30427',orden:[['tipo','instalacion'],['casa','235 (manzana 15)'],['ventana','17/11 14:00-17:00'],['habilidad','instalacion'],['estado','completada']],
+     visitas:[['1','T01','16/11 11:10','16/11 11:28','fallida: CLIENTE_AUSENTE'],['2','T01','17/11 14:11','17/11 15:32','completada']],
+     tecs:['T01'],
+     material:[['ont','1'],['conector_sc_apc','2'],['cable_acometida_m','116'],['roseta','1'],['grapa','22']],
+     serial:[['EJMP00055D2F','B-310','instalado','casa 235']],
+     evid:[['medición','−21,2 dBm · 207 Mbps por cable (plan 200)'],['auditoría','aprobada']],
+     ev:[['11/11 12:27','creada','',''],['11/11 12:31','agendada','',''],['15/11 18:29','asignada','T01',''],['16/11 10:57','en_camino','T01',''],['16/11 11:10','en_sitio','T01',''],['16/11 11:28','fallida','T01','CLIENTE_AUSENTE'],['16/11 13:22','agendada','','NUEVA_VISITA'],['16/11 18:55','asignada','T01',''],['17/11 13:58','en_camino','T01',''],['17/11 14:11','en_sitio','T01',''],['17/11 15:32','completada','T01','']],
+     bandeja:[['crm','cita_confirmada'],['crm','tecnico_en_camino'],['crm','visita_fallida'],['crm','cita_confirmada'],['crm','tecnico_en_camino'],['crm','orden_completada'],['oss','resultado_de_campo'],['erp','consumo_de_materiales']],
+     nota:'Una orden, dos visitas: el lunes 16 Jorge no encontró a nadie y el martes 17 volvió y la terminó. La historia guarda las dos; el estado actual solo dice «completada». Cada visita le avisó al CRM, por eso la bandeja tiene ocho mensajes y no cinco.'},
+    {id:'OT-30342',orden:[['tipo','instalacion'],['casa','323 (manzana 21)'],['ventana','10/11 08:00-11:00'],['habilidad','instalacion'],['estado','completada']],
+     visitas:[['1','T07','10/11 08:13','10/11 09:42','completada']],
+     tecs:['T07'],
+     material:[['ont','1'],['conector_sc_apc','2'],['cable_acometida_m','113'],['roseta','1'],['grapa','20']],
+     serial:[['EJMP0005EBED','B-310','instalado','casa 323','mal']],
+     evid:[['medición','−22,1 dBm · 178 Mbps por Wi-Fi (plan 200)','mal'],['auditoría','aprobada']],
+     ev:[['04/11 18:52','creada','',''],['04/11 19:09','agendada','',''],['09/11 18:45','asignada','T07',''],['10/11 08:01','en_camino','T07',''],['10/11 08:13','en_sitio','T07',''],['10/11 09:42','completada','T07','']],
+     bandeja:[['crm','cita_confirmada'],['crm','tecnico_en_camino'],['crm','orden_completada'],['oss','resultado_de_campo'],['erp','consumo_de_materiales']],
+     alertas:['serial','evid'],
+     nota:'Dos alertas que la API pudo frenar: la serie cargada (EJMP0005EBED) tiene dos caracteres invertidos respecto de la ONT que salió de la camioneta de Hugo (EJMP0005EBDE), y la velocidad se midió por Wi-Fi: 178 Mbps, menos del 90 % del plan de 200. La potencia, −22,1 dBm, sí cumple el umbral de −24 dBm. La auditoría de fotos la aprobó igual: mirar fotos no alcanza.'},
+    {id:'OT-30393',orden:[['tipo','reparacion'],['casa','263 (manzana 17)'],['ventana','09/11 14:00-17:00'],['habilidad','reparacion'],['estado','completada'],['causa','EQUIPO-ONT-FALLA']],
+     visitas:[['1','T02','09/11 15:27','09/11 16:04','completada']],
+     tecs:['T02'],
+     material:[],
+     serial:[['EJMP00050675','B-310','instalado','casa 263'],['EJMP00066592','C-120','retirado','vuelve a bodega']],
+     evid:[['auditoría','aprobada']],
+     ev:[['08/11 18:19','creada','',''],['08/11 18:57','agendada','',''],['08/11 19:05','asignada','T02',''],['09/11 15:22','en_camino','T02',''],['09/11 15:27','en_sitio','T02',''],['09/11 16:04','completada','T02','']],
+     bandeja:[['crm','cita_confirmada'],['crm','tecnico_en_camino'],['crm','orden_completada'],['oss','resultado_de_campo'],['erp','consumo_de_materiales']],
+     nota:'Una reparación con cambio de equipo deja dos movimientos de serial: la ONT nueva que se instala (una B-310) y la vieja que se retira (una C-120, el modelo que más falla). Sin el segundo, la ONT fallada desaparece del inventario y nunca llega al reclamo al fabricante.'},
+    {id:'OT-30165',orden:[['tipo','reparacion'],['casa','214 (Carmen)'],['ventana','21/10 11:00-14:00'],['habilidad','reparacion'],['estado','completada'],['causa','CASA-LATIGUILLO-DANADO']],
+     visitas:[['1','T03','21/10 11:02','21/10 11:55','completada']],
+     tecs:['T03'],
+     material:[],serial:[],
+     evid:[['auditoría','rechazada: foto de la roseta borrosa']],
+     ev:[['21/10 07:50','creada','',''],['21/10 08:07','agendada','',''],['21/10 08:23','asignada','T03',''],['21/10 10:57','en_camino','T03',''],['21/10 11:02','en_sitio','T03',''],['21/10 11:55','completada','T03','']],
+     bandeja:[['crm','cita_confirmada'],['crm','tecnico_en_camino'],['crm','orden_completada'],['oss','resultado_de_campo'],['erp','consumo_de_materiales']],
+     nota:'La luz roja de Carmen: Raúl llegó a las 11:02 y cerró a las 11:55 con la causa CASA-LATIGUILLO-DANADO. La auditoría rechazó la foto de la roseta por borrosa. En los datos del curso, los consumos de las camionetas se registran desde noviembre, por eso esta orden de octubre no tiene materiales.'}
+  ];
+  const T=[
+    {k:'eventos',x:20,y:14,w:150},{k:'ordenes',x:245,y:14,w:150},{k:'bandeja',x:470,y:14,w:150},
+    {k:'materiales_usados',x:20,y:116,w:150},{k:'visitas',x:245,y:116,w:150},{k:'tecnicos',x:470,y:116,w:150},
+    {k:'seriales',x:20,y:218,w:150},{k:'evidencias',x:245,y:218,w:150},{k:'habilidades',x:470,y:218,w:150}
+  ];
+  let o=0, tabla='eventos';
+  function filas(k){
+    const d=O[o];
+    switch(k){
+      case 'ordenes': return {cab:['campo','valor'],f:[['orden',d.id]].concat(d.orden)};
+      case 'visitas': return {cab:['n','técnico','llegada','salida','resultado'],f:d.visitas};
+      case 'tecnicos': return {cab:['id','nombre','empresa','zona'],f:d.tecs.map(t=>[t].concat(TEC[t].slice(0,3)))};
+      case 'habilidades': {const f=[];d.tecs.forEach(t=>TEC[t][3].split(';').forEach(h=>f.push([t,h])));return {cab:['técnico','habilidad'],f};}
+      case 'materiales_usados': return {cab:['material','cantidad'],f:d.material};
+      case 'seriales': return {cab:['serie','modelo','movimiento','dónde'],f:d.serial};
+      case 'evidencias': return {cab:['tipo','dato'],f:d.evid};
+      case 'eventos': return {cab:['momento','estado','técnico','motivo'],f:d.ev};
+      case 'bandeja': return {cab:['destino','tipo','publicado'],f:d.bandeja.map(b=>b.concat(['sí']))};
+    }
+  }
+  function pinta(){
+    document.querySelectorAll('[id="17-lab-1"] [data-o]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.o===o));
+    const d=O[o];
+    let h='<line x1="170" y1="140" x2="245" y2="140" class="rel"/><line x1="395" y1="140" x2="470" y2="140" class="rel"/><line x1="320" y1="64" x2="320" y2="116" class="rel"/><line x1="170" y1="38" x2="245" y2="38" class="rel"/><line x1="395" y1="38" x2="470" y2="38" class="rel"/><line x1="320" y1="166" x2="320" y2="218" class="rel"/><path d="M245 160 L170 236" class="rel"/><line x1="545" y1="166" x2="545" y2="218" class="rel"/>';
+    T.forEach(t=>{
+      const n=filas(t.k).f.length, al=(d.alertas||[]).some(a=>(a==='serial'&&t.k==='seriales')||(a==='evid'&&t.k==='evidencias'));
+      h+='<g role="button" tabindex="0" data-t="'+t.k+'" aria-label="Tabla '+t.k+': '+n+' filas"><rect x="'+t.x+'" y="'+t.y+'" width="'+t.w+'" height="50" rx="8" class="tb'+(n?(al?' alerta':' tiene'):'')+(tabla===t.k?' sel':'')+'"/>'+
+        '<text x="'+(t.x+10)+'" y="'+(t.y+21)+'" class="tn">'+t.k+'</text><text x="'+(t.x+10)+'" y="'+(t.y+39)+'" class="tc">'+(n?n+(n===1?' fila':' filas'):'sin filas')+(al?' · revisar':'')+'</text></g>';
+    });
+    h+='<text x="20" y="292" class="tc">Resaltadas: las tablas con filas de '+d.id+'. En rojo, las que tienen un dato fuera de regla.</text>';
+    $('#l17a-svg').innerHTML=h;
+    $('#l17a-svg').querySelectorAll('g[role=button]').forEach(g=>{
+      const ir=()=>{tabla=g.dataset.t;pinta();};
+      g.addEventListener('click',ir);
+      g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ir();const n=$('#l17a-svg').querySelector('g[data-t="'+tabla+'"]');if(n)n.focus();}});
+    });
+    const r=filas(tabla);
+    let t='<table><thead><tr><th colspan="'+r.cab.length+'">'+tabla+' · filas de '+d.id+'</th></tr><tr>'+r.cab.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';
+    if(!r.f.length)t+='<tr><td colspan="'+r.cab.length+'">(ninguna fila para esta orden)</td></tr>';
+    r.f.forEach(f=>{const mal=f[f.length-1]==='mal';const c=mal?f.slice(0,-1):f;t+='<tr'+(mal?' class="mal"':'')+'>'+c.map(x=>'<td>'+(x||'·')+'</td>').join('')+'</tr>';});
+    $('#l17a-tabla').innerHTML=t+'</tbody></table>';
+    const tot=T.reduce((s,x)=>s+filas(x.k).f.length,0);
+    $('#l17a-out').innerHTML='<span class="'+((d.alertas||[]).length?'warn':'big')+'">'+d.id+': '+tot+' filas en '+T.filter(x=>filas(x.k).f.length).length+' tablas</span><span>'+d.nota+'</span>';
+  }
+  document.querySelectorAll('[id="17-lab-1"] [data-o]').forEach(b=>b.addEventListener('click',()=>{o=+b.dataset.o;pinta();}));
+  pinta();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  let outbox=false, reinicio=false;
+  const X=i=>40+i*88;
+  function calc(){
+    const c=+$('#l17b-c').value, d=+$('#l17b-d').value;
+    const caida=i=>c>0&&i>c&&i<=c+d;      // el cierre i ocurre con la cola caída
+    const vuelve=c>0?Math.min(c+d+1,7):0; // en qué "ranura" vuelve la cola (7 = después del último)
+    const r=[];
+    for(let i=1;i<=6;i++){
+      let st;
+      if(!outbox){
+        if(reinicio&&i===5) st={t:'perdido',por:'el FSM se reinició entre guardar y publicar'};
+        else if(caida(i)) st={t:'perdido',por:'la cola estaba caída al publicar'};
+        else st={t:'ok'};
+      } else {
+        if(caida(i)) st={t:'tarde',en:vuelve,por:'esperó en la bandeja hasta que volvió la cola'};
+        else if(reinicio&&i===5) st={t:'dup',por:'el repartidor publicó y se reinició antes de marcarlo: lo publicó otra vez'};
+        else st={t:'ok'};
+      }
+      r.push(st);
+    }
+    return {r,c,d,vuelve};
+  }
+  function pinta(){
+    $('#l17b-cv').textContent=$('#l17b-c').value==='0'?'no se cae':$('#l17b-c').value;
+    $('#l17b-dv').textContent=$('#l17b-d').value;
+    $('#l17b-d').disabled=$('#l17b-c').value==='0';
+    const {r,c,d,vuelve}=calc();
+    let h='<text x="8" y="40" class="tb">FSM</text><text x="8" y="112" class="tb">Cola</text><text x="8" y="200" class="tb">CRM</text>';
+    h+='<line x1="60" y1="36" x2="630" y2="36" class="vida"/><line x1="60" y1="196" x2="630" y2="196" class="vida"/>';
+    // cola: tramos arriba / caída
+    for(let i=1;i<=6;i++){const down=c>0&&i>c&&i<=c+d;h+='<rect x="'+(X(i)-46)+'" y="98" width="92" height="22" class="'+(down?'caida':'arriba')+'"/>';}
+    if(outbox)h+='<text x="8" y="72" class="tb">Bandeja</text><rect x="84" y="56" width="546" height="22" rx="4" class="bandeja"/>';
+    for(let i=1;i<=6;i++){
+      const x=X(i), s=r[i-1];
+      h+='<circle cx="'+x+'" cy="36" r="6" class="guarda"/><text x="'+x+'" y="20" text-anchor="middle" class="tx">cierre '+i+'</text>';
+      if(s.t==='ok')h+='<path d="M'+x+' 44 V188" class="msg"/><path d="M'+x+' 190 l-5 -9 h10z" style="fill:var(--accent)"/>';
+      else if(s.t==='perdido'){h+='<path d="M'+x+' 44 V96" class="msg"/><path d="M'+(x-8)+' 102 l16 16 M'+(x+8)+' 102 l-16 16" class="perdido"/>';if(reinicio&&i===5&&!outbox)h+='<text x="'+(x+10)+'" y="56" class="crash">⟳</text>';}
+      else if(s.t==='tarde'){const xv=vuelve<=6?X(vuelve)-30:X(6)+40;h+='<path d="M'+x+' 44 V67 H'+xv+' V188" class="tarde"/><path d="M'+xv+' 190 l-5 -9 h10z" style="fill:var(--c-tra)"/>';}
+      else if(s.t==='dup'){h+='<path d="M'+x+' 44 V188" class="msg"/><path d="M'+x+' 190 l-5 -9 h10z" style="fill:var(--accent)"/><path d="M'+(x+14)+' 44 V188" class="dup"/><text x="'+(x+20)+'" y="150" class="tx">otra vez</text><text x="'+(x+10)+'" y="56" class="crash">⟳</text>';}
+    }
+    if(c>0)h+='<text x="'+(X(c)+50)+'" y="138" class="tx" style="fill:var(--warm)">cola caída</text>';
+    h+='<text x="60" y="236" class="tx">El tiempo corre hacia la derecha. Cada punto es una orden que Jorge cierra y el FSM guarda.</text>';
+    $('#l17b-svg').innerHTML=h;
+    const n=t=>r.filter(s=>s.t===t).length;
+    const per=n('perdido'), tar=n('tarde'), dup=n('dup'), ok=n('ok')+dup;
+    let txt='<span class="'+(per?'warn':'ok')+'">'+(per?per+(per===1?' aviso perdido':' avisos perdidos')+': '+per+(per===1?' cliente nunca supo':' clientes nunca supieron')+' que su orden se cerró, y el OSS y el ERP tampoco.':'Ningún aviso perdido.')+'</span>';
+    txt+='<span>A tiempo: '+ok+' · tarde, desde la bandeja: '+tar+' · repetidos que el CRM descartó por su identificador: '+dup+'.</span>';
+    r.forEach((s,i)=>{if(s.por)txt+='<span>Cierre '+(i+1)+': '+s.por+'.</span>';});
+    txt+='<span>'+(outbox?'Con la bandeja, cada aviso sale al menos una vez: puede llegar tarde o repetido, nunca cero.':'Sin bandeja, guardar y publicar son dos pasos sueltos: si el segundo falla, el FSM tiene la orden cerrada y el resto del operador no.')+'</span>';
+    $('#l17b-res').innerHTML=txt;
+  }
+  $('#l17b-out').addEventListener('click',e=>{outbox=!outbox;e.currentTarget.setAttribute('aria-pressed',outbox);e.currentTarget.textContent='Bandeja de salida: '+(outbox?'sí':'no');pinta();});
+  $('#l17b-rei').addEventListener('click',e=>{reinicio=!reinicio;e.currentTarget.setAttribute('aria-pressed',reinicio);e.currentTarget.textContent='El FSM se reinicia en el cierre 5: '+(reinicio?'sí':'no');pinta();});
+  ['#l17b-c','#l17b-d'].forEach(s=>$(s).addEventListener('input',pinta));
+  pinta();
+})();
+</script>
+</body>
+</html>

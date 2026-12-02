@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indicadores · Gestión de servicio en campo: órdenes, técnicos y calidad · Gestión de servicio en campo: órdenes, técnicos y calidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="indicadores">
+<header class="topbar"><a class="brand" href="index.html">Gestión de servicio en <b>campo</b></a><span class="eyebrow">Curso visual e interactivo · Telco</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 15 DE 18</span><h1>Indicadores: SLA, primera visita, productividad y costo por orden</h1><p class="lede">Un FSM guarda la hora de cada cambio de estado de cada orden. Con eso se calculan los pocos números que dicen si el servicio en campo funciona: cuánto se tarda contra lo prometido, si se llega a la hora, si se resuelve a la primera, cuánto rinde cada técnico, cuánto cuesta cada orden y cuánto trabajo espera. Este capítulo los define uno por uno y enseña a leerlos de a pares, porque cada uno miente si se mira solo.</p></header>
+<section><div class="prose"><p>Fernando, el gerente de tecnología de Fibra Ejemplo, tiene diez minutos en la reunión mensual para contar cómo le fue al trabajo de campo. Leonor le preparó un tablero con cuarenta números. Fernando lo mira y le pregunta lo único que le importa: «¿Estamos mejor o peor que el mes pasado, y dónde?».</p><p>Leonor no puede contestar con cuarenta números. Tiene que elegir unos pocos que digan lo esencial, que se calculen siempre igual y que no se puedan mejorar a costa de empeorar otra cosa sin que se note. Este capítulo trata de esa elección: qué indicadores tiene un servicio en campo, de qué datos del <b>FSM</b> (<i>Field Service Management</i>, gestión del servicio en campo), el sistema que organiza el trabajo de los técnicos, sale cada uno, qué trampas tiene cada cálculo y por qué se leen siempre de a pares.</p></div><div class="analogia"><b>Imagínalo así</b><p>El tablero de un auto no muestra cien luces. Muestra la velocidad, el combustible, la temperatura del motor y, si algo anda mal, una luz que se enciende. Con eso el conductor decide. Y ningún número se lee solo: ir rápido está bien si el motor no se recalienta; gastar poco combustible está bien si llegas a tiempo. Un tablero de campo es igual: pocos indicadores, cada uno con su contrapeso, y una luz cuando algo se sale de lo normal.</p></div></section>
+<section><h2>De dónde salen los números: la historia de cada orden</h2><div class="prose"><p>Todos los indicadores de este capítulo salen de dos tablas del FSM. La de <b>órdenes de trabajo</b> (<i>work orders</i>) dice qué es cada una: tipo, casa, técnico, ventana de cita, prioridad, código de cierre y de causa. La de <b>eventos</b> (<i>events</i>) guarda cada cambio de estado con su hora exacta: creada, agendada, asignada, en camino, en sitio, completada, fallida o cancelada, como los define el <a href="03-ciclo-de-vida-de-la-orden.html">capítulo 3</a>.</p><p>Un <b>indicador clave</b> (<i>key performance indicator</i>, <b>KPI</b>) es casi siempre una resta entre dos de esas horas o una proporción entre dos conteos de órdenes. Cuánto tardó una reparación es la hora de «completada» menos la de «creada». Si se llegó a la hora es comparar la hora de «en sitio» con la ventana. Por eso un FSM que guarda solo el último estado, y no la historia, no puede calcular casi ningún indicador: la historia de eventos del <a href="17-construir-el-nucleo.html">capítulo 17</a> no es un lujo técnico sino la materia prima del tablero.</p></div><figure class="fig fig-flujo" id="15-diagrama-1"><div class="lienzo"><svg viewBox="0 0 1000 470" style="min-width:780px" role="img" aria-label="Los relojes de una orden de reparación de Las Acacias. Una línea de tiempo con sus eventos: creada el lunes a las 9:10, agendada a las 9:25 con ventana de 14:00 a 17:00, asignada a las 13:30, en camino a las 14:20, en sitio a las 14:45 y completada a las 15:40. Debajo, cinco barras sobre la misma historia: tiempo de reparación de creada a completada, 6 horas 30 minutos, contra un SLA de 24 horas; cumplimiento de cita, porque en sitio cae dentro de la ventana; espera del cliente hasta la cita; traslado de 25 minutos; y tiempo en sitio de 55 minutos. A la derecha, el indicador al que alimenta cada barra.">
+<defs><marker id="g151-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="20" y="26" class="t t-xs t-b t-m">LA HISTORIA DE EVENTOS DE UNA REPARACIÓN · LUNES</text>
+<line x1="160" y1="110" x2="782.0" y2="110" class="ln" style="stroke-width:2" marker-end="url(#g151-fl)"/>
+<line x1="170.0" y1="105" x2="170.0" y2="115" class="ln"/><text x="170.0" y="132" text-anchor="middle" class="t t-s t-m">9:00</text>
+<line x1="242.0" y1="105" x2="242.0" y2="115" class="ln"/><text x="242.0" y="132" text-anchor="middle" class="t t-s t-m">10:00</text>
+<line x1="314.0" y1="105" x2="314.0" y2="115" class="ln"/><text x="314.0" y="132" text-anchor="middle" class="t t-s t-m">11:00</text>
+<line x1="386.0" y1="105" x2="386.0" y2="115" class="ln"/><text x="386.0" y="132" text-anchor="middle" class="t t-s t-m">12:00</text>
+<line x1="458.0" y1="105" x2="458.0" y2="115" class="ln"/><text x="458.0" y="132" text-anchor="middle" class="t t-s t-m">13:00</text>
+<line x1="530.0" y1="105" x2="530.0" y2="115" class="ln"/><text x="530.0" y="132" text-anchor="middle" class="t t-s t-m">14:00</text>
+<line x1="602.0" y1="105" x2="602.0" y2="115" class="ln"/><text x="602.0" y="132" text-anchor="middle" class="t t-s t-m">15:00</text>
+<line x1="674.0" y1="105" x2="674.0" y2="115" class="ln"/><text x="674.0" y="132" text-anchor="middle" class="t t-s t-m">16:00</text>
+<line x1="746.0" y1="105" x2="746.0" y2="115" class="ln"/><text x="746.0" y="132" text-anchor="middle" class="t t-s t-m">17:00</text>
+<rect x="530.0" y="100" width="216.0" height="20" rx="4" class="c-enl" style="opacity:.5"/>
+<line x1="181.99999999999994" y1="94" x2="181.99999999999994" y2="110" class="ln ln-d"/><circle cx="181.99999999999994" cy="110" r="6" style="fill:var(--c-apl)"/>
+<text x="181.99999999999994" y="80" text-anchor="middle" class="t t-s t-b">creada</text><text x="181.99999999999994" y="94" text-anchor="middle" class="t t-s t-mono">9:10</text>
+<line x1="199.99999999999994" y1="64" x2="199.99999999999994" y2="110" class="ln ln-d"/><circle cx="199.99999999999994" cy="110" r="6" style="fill:var(--c-apl)"/>
+<text x="199.99999999999994" y="50" text-anchor="middle" class="t t-s t-b">agendada</text><text x="199.99999999999994" y="64" text-anchor="middle" class="t t-s t-mono">9:25</text>
+<line x1="494.0" y1="94" x2="494.0" y2="110" class="ln ln-d"/><circle cx="494.0" cy="110" r="6" style="fill:var(--c-apl)"/>
+<text x="494.0" y="80" text-anchor="middle" class="t t-s t-b">asignada</text><text x="494.0" y="94" text-anchor="middle" class="t t-s t-mono">13:30</text>
+<line x1="554.0" y1="64" x2="554.0" y2="110" class="ln ln-d"/><circle cx="554.0" cy="110" r="6" style="fill:var(--c-apl)"/>
+<text x="554.0" y="50" text-anchor="middle" class="t t-s t-b">en camino</text><text x="554.0" y="64" text-anchor="middle" class="t t-s t-mono">14:20</text>
+<line x1="584.0" y1="94" x2="584.0" y2="110" class="ln ln-d"/><circle cx="584.0" cy="110" r="6" style="fill:var(--c-apl)"/>
+<text x="584.0" y="80" text-anchor="middle" class="t t-s t-b">en sitio</text><text x="584.0" y="94" text-anchor="middle" class="t t-s t-mono">14:45</text>
+<line x1="650.0" y1="64" x2="650.0" y2="110" class="ln ln-d"/><circle cx="650.0" cy="110" r="6" style="fill:var(--c-apl)"/>
+<text x="650.0" y="50" text-anchor="middle" class="t t-s t-b">completada</text><text x="650.0" y="64" text-anchor="middle" class="t t-s t-mono">15:40</text>
+<text x="710.0" y="94" text-anchor="middle" class="t t-s k-enl t-b">ventana 14:00 a 17:00</text>
+<text x="20" y="187" class="t t-s t-b">Tiempo de reparación</text>
+<rect x="181.99999999999994" y="172" width="468.00000000000006" height="22" rx="4" class="c-apl"/>
+<text x="189.99999999999994" y="188" class="t t-s">6 h 30 min · SLA 24 h: cumple</text>
+<text x="840" y="188" class="t t-s k-apl t-b">→ cumplimiento del SLA</text>
+<text x="20" y="239" class="t t-s t-b">Cumplimiento de cita</text>
+<rect x="530.0" y="224" width="216.0" height="22" rx="4" class="c-enl"/>
+<line x1="584.0" y1="220" x2="584.0" y2="250" style="stroke:var(--good);stroke-width:3"/>
+<text x="522.0" y="240" text-anchor="end" class="t t-s">en sitio 14:45: dentro</text>
+<text x="840" y="240" class="t t-s k-apl t-b">→ cumplimiento de cita</text>
+<text x="20" y="291" class="t t-s t-b">Espera hasta la cita</text>
+<rect x="199.99999999999994" y="276" width="330.00000000000006" height="22" rx="4" class="caja"/>
+<text x="207.99999999999994" y="292" class="t t-s">el cliente espera su franja</text>
+<text x="840" y="292" class="t t-s k-apl t-b">→ experiencia del cliente</text>
+<text x="20" y="343" class="t t-s t-b">Traslado</text>
+<rect x="554.0" y="328" width="30.0" height="22" rx="4" class="c-tra"/>
+<text x="546.0" y="344" text-anchor="end" class="t t-s">25 min</text>
+<text x="840" y="344" class="t t-s k-apl t-b">→ utilización y costo</text>
+<text x="20" y="395" class="t t-s t-b">Tiempo en sitio</text>
+<rect x="584.0" y="380" width="66.0" height="22" rx="4" class="c-red"/>
+<text x="576.0" y="396" text-anchor="end" class="t t-s">55 min</text>
+<text x="840" y="396" class="t t-s k-apl t-b">→ productividad y costo</text>
+<line x1="828" y1="160" x2="828" y2="430" class="ln" style="stroke:var(--line)"/>
+<text x="500" y="456" text-anchor="middle" class="t t-s t-m">Cada indicador es una resta entre dos eventos o una comparación con la ventana: sin historia de eventos no hay tablero.</text>
+</svg></div><figcaption><b>Los relojes de una orden de reparación.</b> Una línea de tiempo horizontal con los eventos de una reparación de Las Acacias: creada el lunes a las 9:10, agendada a las 9:25 con ventana de 14:00 a 17:00, asignada, en camino a las 14:20, en sitio a las 14:45 y completada a las 15:40. Debajo, cinco barras que miden tramos distintos de la misma historia: el tiempo de reparación contra el SLA (de creada a completada, 6 h 30 min), el cumplimiento de cita (si «en sitio» cae dentro de la ventana), el tiempo en sitio (55 min), el traslado (25 min) y la espera del cliente hasta la cita. A la derecha, el indicador al que alimenta cada barra.</figcaption></figure></section>
+<section><h2>Tiempos: de la venta a la instalación y del reclamo a la reparación, contra el SLA comprometido</h2><div class="prose"><p>Los dos tiempos que más importan al cliente son cuánto tarda en tener el servicio después de comprarlo y cuánto tarda en recuperarlo después de reclamar.</p><p><b>Tiempo de instalación</b> (<i>time to install</i>). Desde que se crea la orden de instalación (cuando el pedido comercial ya pasó la factibilidad y el <b>OSS</b> (<i>Operations Support Systems</i>, sistemas de soporte de la operación) generó la tarea de campo) hasta que la instalación se completa. Hay quien lo mide desde la venta: es más honesto con el cliente, pero mezcla demoras que no son de campo, como la factibilidad o la aprobación de crédito.</p><p><b>Tiempo de reparación</b> (<i>time to repair</i>, <b>TTR</b>). Desde que se crea la orden de reparación hasta que se completa como resuelta. Antes de llegar al FSM, el reclamo pasó por el <b>CRM</b> (<i>Customer Relationship Management</i>, gestión de la relación con el cliente) o por el <b>NMS</b> (<i>Network Management System</i>, sistema de gestión de red).</p><p>Cada uno se compara con un <b>SLA</b> (<i>Service Level Agreement</i>, acuerdo de nivel de servicio), el plazo comprometido: por ejemplo, instalar en 5 días hábiles y reparar en 24 horas para residenciales, y en 8 o 4 horas para clientes empresa como la Farmacia Las Acacias o el Colegio Los Álamos. El SLA de disponibilidad del servicio de red, con sus porcentajes de minutos caídos al mes, es otro acuerdo y vive en el OSS (lo explica el curso <a href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">OSS</a>); aquí se trata el plazo de la visita.</p><p>El indicador que se publica no es el promedio, sino el <b>cumplimiento del SLA</b>: qué porcentaje de las órdenes se completó dentro del plazo. Un promedio de 20 horas puede esconder que la mitad de las reparaciones tardó 4 horas y la otra mitad, 36: el cliente que esperó 36 no se consuela con el promedio.</p><h3>Horas hábiles u horas corridas</h3><p>Hay una decisión que cambia todos los tiempos: si el reloj corre todo el día, todos los días (<b>horas corridas</b>, <i>calendar hours</i>), o solo en el horario de trabajo (<b>horas hábiles</b>, <i>business hours</i>). Una reparación reclamada el viernes a las 17:00 y resuelta el lunes a las 10:00 tardó 65 horas corridas. Si el horario de campo es de lunes a sábado, de 8:00 a 18:00, tardó 1 hora del viernes, 10 del sábado y 2 del lunes: 13 horas hábiles.</p><p>Ninguna de las dos es la correcta: depende de lo que se prometió. Si el contrato dice «24 horas» y el cliente entiende un día de reloj, medir en horas hábiles hace que el tablero diga «cumplido» mientras el cliente lleva tres días sin Internet. Si el operador no trabaja los domingos y lo dice, medir en corridas castiga a los técnicos por un horario que no eligieron. Lo importante es <b>escribir cuál se usa, con qué calendario y qué feriados</b>, y no mezclar: un SLA en horas hábiles se mide en horas hábiles.</p></div><figure class="fig fig-esquema" id="15-diagrama-2"><div class="lienzo"><svg viewBox="0 0 1100 340" style="min-width:780px" role="img" aria-label="La misma reparación en dos relojes. Cuatro días, de viernes a lunes, con el horario de campo de lunes a sábado de 8:00 a 18:00 sombreado. La reparación se crea el viernes a las 17:00 y se completa el lunes a las 10:00. El reloj de horas corridas avanza sin parar: 65 horas. El reloj de horas hábiles solo avanza en lo sombreado: 1 hora el viernes, 10 el sábado, 0 el domingo y 2 el lunes, 13 horas. Con un SLA de 24 horas, el reloj corrido dice incumplido y el hábil, cumplido.">
+<rect x="120.0" y="40" width="200" height="210" class="caja" style="fill:none"/>
+<text x="220.0" y="30" text-anchor="middle" class="t t-b">viernes</text>
+<rect x="186.66666666666666" y="40" width="83.33333333333334" height="210" class="c-enl" style="opacity:.45;stroke:none"/>
+<text x="120.0" y="268" text-anchor="middle" class="t t-s t-m">0:00</text>
+<text x="186.66666666666666" y="268" text-anchor="middle" class="t t-s t-m">8:00</text>
+<text x="270.0" y="268" text-anchor="middle" class="t t-s t-m">18:00</text>
+<rect x="320.0" y="40" width="200" height="210" class="caja" style="fill:none"/>
+<text x="420.0" y="30" text-anchor="middle" class="t t-b">sábado</text>
+<rect x="386.66666666666663" y="40" width="83.33333333333337" height="210" class="c-enl" style="opacity:.45;stroke:none"/>
+<text x="386.66666666666663" y="268" text-anchor="middle" class="t t-s t-m">8:00</text>
+<text x="470.0" y="268" text-anchor="middle" class="t t-s t-m">18:00</text>
+<rect x="520.0" y="40" width="200" height="210" class="caja" style="fill:none"/>
+<text x="620.0" y="30" text-anchor="middle" class="t t-b">domingo</text>
+<text x="620.0" y="62" text-anchor="middle" class="t t-s t-m">sin turno de campo</text>
+<text x="586.6666666666666" y="268" text-anchor="middle" class="t t-s t-m">8:00</text>
+<text x="670.0" y="268" text-anchor="middle" class="t t-s t-m">18:00</text>
+<rect x="720.0" y="40" width="200" height="210" class="caja" style="fill:none"/>
+<text x="820.0" y="30" text-anchor="middle" class="t t-b">lunes</text>
+<rect x="786.6666666666666" y="40" width="83.33333333333337" height="210" class="c-enl" style="opacity:.45;stroke:none"/>
+<text x="786.6666666666666" y="268" text-anchor="middle" class="t t-s t-m">8:00</text>
+<text x="870.0" y="268" text-anchor="middle" class="t t-s t-m">18:00</text>
+<text x="920.0" y="268" text-anchor="middle" class="t t-s t-m">24:00</text>
+<line x1="261.6666666666667" y1="40" x2="261.6666666666667" y2="250" style="stroke:var(--warm);stroke-width:2.5"/><text x="255.66666666666669" y="296" text-anchor="end" class="t t-s t-b k-warm">creada vie 17:00</text>
+<line x1="803.3333333333334" y1="40" x2="803.3333333333334" y2="250" style="stroke:var(--good);stroke-width:2.5"/><text x="809.3333333333334" y="296" class="t t-s t-b" style="fill:var(--good)">completada lun 10:00</text>
+<text x="20" y="110" class="t t-s t-b">Horas</text><text x="20" y="126" class="t t-s t-b">corridas</text>
+<rect x="261.6666666666667" y="100" width="541.6666666666667" height="26" rx="4" class="c-apl"/>
+<text x="532.5" y="118" text-anchor="middle" class="t t-s t-b">65 horas</text>
+<text x="20" y="190" class="t t-s t-b">Horas</text><text x="20" y="206" class="t t-s t-b">hábiles</text>
+<rect x="261.6666666666667" y="180" width="8.333333333333314" height="26" rx="4" class="c-tra"/>
+<text x="276" y="226" text-anchor="start" class="t t-s k-tra t-b">1 h</text>
+<rect x="386.66666666666663" y="180" width="83.33333333333337" height="26" rx="4" class="c-tra"/>
+<text x="428.3333333333333" y="226" text-anchor="middle" class="t t-s k-tra t-b">10 h</text>
+<rect x="786.6666666666666" y="180" width="16.666666666666742" height="26" rx="4" class="c-tra"/>
+<text x="782" y="226" text-anchor="end" class="t t-s k-tra t-b">2 h</text>
+<text x="620.0" y="184" text-anchor="middle" class="t t-s t-m">0 h</text>
+<line x1="270.0" y1="193" x2="386.66666666666663" y2="193" class="ln ln-d"/><line x1="470.0" y1="193" x2="786.6666666666666" y2="193" class="ln ln-d"/>
+<rect x="940" y="80" width="146" height="150" rx="10" class="caja"/>
+<text x="1013" y="104" text-anchor="middle" class="t t-xs t-b t-m">SLA DE 24 HORAS</text>
+<text x="1013" y="132" text-anchor="middle" class="t t-s">corridas: 65 h</text><text x="1013" y="150" text-anchor="middle" class="t t-s t-b k-warm">incumplido</text>
+<text x="1013" y="186" text-anchor="middle" class="t t-s">hábiles: 13 h</text><text x="1013" y="204" text-anchor="middle" class="t t-s t-b" style="fill:var(--good)">cumplido</text>
+<text x="550" y="326" text-anchor="middle" class="t t-s t-m">Sombreado: horario de campo (lunes a sábado, 8:00 a 18:00). El contrato dice cuál de los dos relojes vale.</text>
+</svg></div><figcaption><b>La misma reparación en dos relojes.</b> Una semana dibujada como una franja de días, de viernes a lunes, con el horario de campo (lunes a sábado, de 8:00 a 18:00) sombreado. La reparación se crea el viernes a las 17:00 y se completa el lunes a las 10:00. Arriba, el reloj de horas corridas avanza sin parar: 65 horas. Abajo, el reloj de horas hábiles solo avanza en lo sombreado: 1 hora el viernes, 10 el sábado, 0 el domingo y 2 el lunes, 13 horas. A la derecha, el SLA de 24 horas: con el reloj corrido está incumplido; con el hábil, cumplido.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Calcula los indicadores de noviembre en horas hábiles y corridas</h3></div><p>Con el código de ejemplo del curso vas a calcular los indicadores de noviembre en Las Acacias a partir de las órdenes y su historia de eventos, con los dos relojes, y a guardar un tablero simple como página web. Necesitas Python 3.11 o más nuevo y el proyecto <code>fsm-ejemplo</code> instalado como dice su <code>README.md</code>. Los comandos van desde la carpeta <code>fsm-ejemplo</code>, con el entorno virtual activado.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python -m cap15.indicadores</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m cap15.indicadores --html tablero.html</code><button type="button" class="copiar">Copiar</button></div></div></div><p>El script toma las órdenes completadas en noviembre, busca en <code>eventos.csv</code> la hora de «en camino», «en sitio» y «completada» de cada una y calcula los tiempos con los dos relojes: horas corridas y horas hábiles de lunes a sábado, de 8:00 a 18:00. El SLA es el mismo número en los dos: 120 horas para instalar y 24 para reparar. Las horas hábiles se cuentan día por día:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def horas_habiles(a, b):</span>
+<span class="ln">    total, dia = 0.0, a.date()</span>
+<span class="ln">    while dia &lt;= b.date():</span>
+<span class="ln">        if dia.weekday() &lt; 6:                      # lunes a sábado</span>
+<span class="ln">            s = max(a, datetime.combine(dia, time(8)))</span>
+<span class="ln">            e = min(b, datetime.combine(dia, time(18)))</span>
+<span class="ln">            if e &gt; s:</span>
+<span class="ln">                total += (e - s).total_seconds() / 3600</span>
+<span class="ln">        dia += timedelta(days=1)</span>
+<span class="ln">    return total</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Mira la tabla de tiempos: para instalación y reparación, la mediana y el porcentaje dentro del SLA con cada reloj.</span></li><li><span>Lee los indicadores del mes: cumplimiento de cita, primera visita, visitas fallidas y costo medio.</span></li><li><span>Compara la productividad por técnico (órdenes por día y porcentaje de tiempo productivo) y el backlog al final de cada semana.</span></li><li><span>Abre <code>tablero.html</code> en el navegador y compara las dos zonas.</span></li></ol><p><b>Qué observar:</b> el indicador que más cambia es el SLA de reparación: 61,9 % dentro de las 24 horas corridas y 97,7 % dentro de las 24 horas hábiles, sobre las mismas 176 reparaciones; el de instalación va del 74,7 al 100 %. El mismo trabajo «cumple» o «no cumple» según el reloj que diga el contrato. El cumplimiento de cita es del 92,8 % y la resolución en la primera visita, del 93,0 %. En el tablero por zona aparece el contrapeso: <code>ACA-2</code> tiene la reincidencia a 30 días más alta (34,1 % contra 4,9 % en <code>ACA-1</code>) y también el peor SLA de reparación en horas corridas (58,9 % contra 67,2 %): ahí vuelven las casas de la caja con humedad y de los conectores sucios. Los costos son de ejemplo, inventados para el curso.</p></div></section>
+<section><h2>Cumplimiento de cita: llegar dentro de la ventana</h2><div class="prose"><p>El <b>cumplimiento de cita</b> (<i>on-time arrival</i>, llegada a tiempo) es el porcentaje de visitas en las que el técnico llegó dentro de la ventana prometida al cliente. Se calcula con la hora del evento «en sitio», que la app del <a href="07-app-del-tecnico.html">capítulo 7</a> registra con la ubicación del teléfono, y la ventana de la orden: si la ventana era de 14:00 a 17:00 y el técnico marcó «en sitio» a las 14:45, cumplió.</p><p>Tres decisiones cambian el número:</p><ul><li><b>Qué ventana</b>: la que se le prometió al cliente al agendar o la última reprogramada. Si el operador reprogramó la cita del cliente por su cuenta y después llegó a tiempo a la nueva, ¿cumplió? Lo honesto es medir las dos: puntualidad sobre la cita vigente y porcentaje de citas reprogramadas por el operador.</li><li><b>Qué pasa con las visitas fallidas</b>: si el técnico no llegó nunca, la cita está incumplida, aunque no haya evento «en sitio». Un cálculo que solo mira las órdenes con «en sitio» se olvida justamente de las peores.</li><li><b>Tolerancia</b>: algunos operadores aceptan unos minutos de gracia. Si se usa, se escribe.</li></ul><p>El cumplimiento de cita depende más del despacho y de las rutas (capítulos <a href="05-asignacion-y-despacho.html">5</a> y <a href="06-rutas.html">6</a>) que de la velocidad del técnico: una ruta mal armada hace llegar tarde a cualquiera. Por eso se corta por despachador y por zona, no solo por técnico.</p></div></section>
+<section><h2>Resolución en la primera visita y su relación con la reincidencia</h2><div class="prose"><p>La <b>resolución en la primera visita</b> (<i>first-time fix rate</i>, <b>FTF</b>) es el porcentaje de órdenes que se resolvieron en la primera visita, sin necesidad de volver. En las instalaciones se le dice también <b>instalación al primer intento</b> (<i>first-time right</i>, <b>FTR</b>), como en el capítulo de fuerza de campo del curso OSS. Lo bajan las visitas que terminan en «cliente ausente», «falta material», «hace falta otra cuadrilla» o «pendiente».</p><p>Su pariente cercano es la reincidencia del <a href="13-reincidencias.html">capítulo 13</a>, y conviene no confundirlos:</p><ul><li>La <b>primera visita</b> mira <b>dentro</b> de la orden: ¿se resolvió en la primera ida, o la misma orden necesitó dos visitas?</li><li>La <b>reincidencia</b> mira <b>después</b> de la orden: la orden se cerró como resuelta, pero a los pocos días hizo falta otra.</li></ul><p>Juntos cuentan la historia completa. Un FTF alto con reincidencia alta es el peor caso escondido: el técnico cierra todo a la primera, pero cierra cosas que no quedaron bien. Un FTF bajo con reincidencia baja es un técnico prolijo al que le falta material o al que le dan órdenes que no se pueden resolver en una visita. Por eso una medida que combina las dos es útil: <b>resuelto y sostenido</b>, el porcentaje de órdenes resueltas en la primera visita que además no reincidieron en la ventana.</p></div></section>
+<section><h2>Productividad: órdenes por técnico y por día, tiempo productivo frente a traslados</h2><div class="prose"><p>La <b>productividad</b> (<i>productivity</i>) más simple es <b>órdenes completadas por técnico por día</b>. Es fácil de entender y fácil de engañar: una instalación de dos horas y un retiro de veinte minutos cuentan igual. Por eso se usa una versión ponderada: cada tipo de orden vale su duración estándar (por ejemplo, una instalación vale 1,0, una reparación 0,6 y un retiro 0,3), y la productividad es la suma de puntos por técnico por día.</p><p>La otra mirada es cómo se reparte la jornada. Con los eventos se puede separar:</p><ul><li><b>Tiempo en sitio</b> (<i>wrench time</i>, tiempo de herramienta): de «en sitio» a «completada». Es el tiempo en que se trabaja para el cliente.</li><li><b>Traslado</b> (<i>travel time</i>): de «en camino» a «en sitio».</li><li><b>El resto</b>: carga de la camioneta, almuerzo, esperas, trámites.</li></ul><p>La <b>utilización</b> (<i>utilization</i>) es el tiempo en sitio dividido por el tiempo de turno. En el trabajo de campo, una utilización del 50 al 60 % es normal: la calle obliga a manejar. Si un técnico tiene 30 %, mira sus rutas antes que a él; si tiene 85 %, mira si está saltándose pasos.</p></div></section>
+<section><h2>Costo por orden: mano de obra, traslado, materiales y visitas fallidas</h2><div class="prose"><p>El <b>costo por orden</b> (<i>cost per work order</i>) suma lo que cuesta completar una orden y lo divide entre las órdenes completadas. Tiene cuatro componentes:</p><ul><li><b>Mano de obra</b>: las horas del técnico propio por su costo por hora, o el baremo del contratista del <a href="14-causa-raiz-y-contratistas.html">capítulo 14</a>.</li><li><b>Traslado</b>: los kilómetros de la camioneta, el combustible y el tiempo de manejo.</li><li><b>Materiales</b>: el cable, los conectores, la roseta; el equipo con serial se cuenta aparte, porque es un activo que vuelve (capítulo <a href="09-inventario-en-campo.html">9</a>).</li><li><b>Visitas fallidas y repetidas</b>: cada visita que no resolvió y cada reincidencia es mano de obra y traslado que se gastó sin completar nada. Este componente se esconde si se divide solo entre las órdenes completadas y no se muestra aparte.</li></ul><p>El cuarto componente es el que conecta el costo con la calidad: una reincidencia del 10 % no solo molesta al cliente, sino que encarece en un 10 % cada reparación. Los costos de cada concepto (sueldos, combustible, materiales, pagos a contratistas) viven en el <b>ERP</b> (<i>Enterprise Resource Planning</i>, planificación de recursos de la empresa), a fondo en <a href="https://aaramirez.github.io/sistemas-erp/temario.html" target="_blank" rel="noopener">Sistemas ERP</a>; el FSM pone las cantidades: horas, kilómetros, materiales y visitas.</p></div><figure class="fig fig-comparacion" id="15-diagrama-3"><div class="lienzo"><svg viewBox="0 0 960 400" style="min-width:760px" role="img" aria-label="De qué está hecho el costo de una orden, con valores de ejemplo en dólares. Instalación: mano de obra 18, traslado 6, materiales 14 y visitas fallidas o repetidas 4, total 42. Reparación: mano de obra 11, traslado 5, materiales 2 y visitas fallidas o repetidas 4, total 22. Retiro: mano de obra 4, traslado 4, materiales 0,5 y visitas fallidas 1, total 9,5; el traslado es casi la mitad. Si la reincidencia de reparación baja del 12 al 6 por ciento, la parte de visitas repetidas se achica y la reparación pasa a costar unos 20,90.">
+<text x="20" y="28" class="t t-xs t-b t-m">COSTO POR ORDEN · VALORES DE EJEMPLO EN US$</text>
+<text x="158" y="84" text-anchor="end" class="t t-b">Instalación</text>
+<rect x="170" y="66" width="252" height="28" class="c-apl"/>
+<text x="296.0" y="85" text-anchor="middle" class="t t-s t-b">18</text>
+<rect x="422" y="66" width="84" height="28" class="c-tra"/>
+<text x="464.0" y="85" text-anchor="middle" class="t t-s t-b">6</text>
+<rect x="506" y="66" width="196" height="28" class="c-enl"/>
+<text x="604.0" y="85" text-anchor="middle" class="t t-s t-b">14</text>
+<rect x="702" y="66" width="56" height="28" class="c-fis"/>
+<text x="730.0" y="85" text-anchor="middle" class="t t-s t-b">4</text>
+<text x="768" y="85" class="t t-b">US$ 42,00</text>
+<text x="158" y="154" text-anchor="end" class="t t-b">Reparación</text>
+<rect x="170" y="136" width="154" height="28" class="c-apl"/>
+<text x="247.0" y="155" text-anchor="middle" class="t t-s t-b">11</text>
+<rect x="324" y="136" width="70" height="28" class="c-tra"/>
+<text x="359.0" y="155" text-anchor="middle" class="t t-s t-b">5</text>
+<rect x="394" y="136" width="28" height="28" class="c-enl"/>
+<rect x="422" y="136" width="56" height="28" class="c-fis"/>
+<text x="450.0" y="155" text-anchor="middle" class="t t-s t-b">4</text>
+<text x="488" y="155" class="t t-b">US$ 22,00</text>
+<text x="158" y="224" text-anchor="end" class="t t-b">Retiro</text>
+<rect x="170" y="206" width="56" height="28" class="c-apl"/>
+<text x="198.0" y="225" text-anchor="middle" class="t t-s t-b">4</text>
+<rect x="226" y="206" width="56" height="28" class="c-tra"/>
+<text x="254.0" y="225" text-anchor="middle" class="t t-s t-b">4</text>
+<rect x="282" y="206" width="7.0" height="28" class="c-enl"/>
+<rect x="289.0" y="206" width="14" height="28" class="c-fis"/>
+<text x="313.0" y="225" class="t t-b">US$ 9,50</text>
+<rect x="170" y="274" width="14" height="14" class="c-apl"/><text x="190" y="286" class="t t-s">mano de obra</text>
+<rect x="300" y="274" width="14" height="14" class="c-tra"/><text x="320" y="286" class="t t-s">traslado</text>
+<rect x="430" y="274" width="14" height="14" class="c-enl"/><text x="450" y="286" class="t t-s">materiales</text>
+<rect x="560" y="274" width="14" height="14" class="c-fis"/><text x="580" y="286" class="t t-s">visitas fallidas y repetidas</text>
+<line x1="20" y1="306" x2="940" y2="306" class="ln" style="stroke:var(--line)"/>
+<text x="20" y="328" class="t t-xs t-b t-m">LA REPARACIÓN SI LA REINCIDENCIA BAJA DEL 12 AL 6 %</text>
+<rect x="170" y="348" width="154" height="28" class="c-apl"/>
+<rect x="324" y="348" width="70" height="28" class="c-tra"/>
+<rect x="394" y="348" width="28" height="28" class="c-enl"/>
+<rect x="422" y="348" width="40.879999999999995" height="28" class="c-fis"/>
+<rect x="462.88" y="348" width="15.120000000000001" height="28" class="caja" style="stroke-dasharray:4 3"/>
+<text x="158" y="367" text-anchor="end" class="t t-b">Reparación</text>
+<text x="488.0" y="367" class="t t-b" style="fill:var(--good)">US$ 20,90 · se ahorran unos US$ 1,10 por orden</text>
+</svg></div><figcaption><b>De qué está hecho el costo de una orden.</b> Tres barras apiladas horizontales, una por tipo de orden (instalación, reparación y retiro), cada una dividida en mano de obra, traslado, materiales y visitas fallidas o repetidas. La instalación es la barra más larga y la de más materiales; en la reparación pesa más la parte de visitas fallidas y repetidas; en el retiro, el traslado es casi la mitad. A la derecha, el costo total de cada una con valores de ejemplo y, debajo, qué pasa con la barra de reparación si la reincidencia baja del 12 al 6 %.</figcaption></figure></section>
+<section><h2>Backlog: las órdenes que esperan, su edad y su tendencia</h2><div class="prose"><p>El <b>backlog</b> (cartera pendiente, <i>backlog</i>) son las órdenes abiertas que todavía no se completaron: creadas, agendadas o asignadas, pero no cerradas. Es el indicador que avisa antes que los demás, porque los tiempos y el SLA solo se calculan cuando la orden se cierra, mientras que el backlog crece hoy.</p><p>Se mira de tres maneras:</p><ul><li><b>El tamaño</b>: cuántas órdenes hay abiertas, por tipo y por zona.</li><li><b>La edad</b> (<i>aging</i>): cuánto lleva abierta cada una, en tramos (menos de un día, de 1 a 3, de 3 a 5, más de 5). Las órdenes más viejas que el SLA ya están incumplidas, aunque todavía no se hayan cerrado.</li><li><b>La tendencia</b>: si cada día entran más órdenes de las que se completan, el backlog crece; si entran menos, se achica.</li></ul><p>La cuenta es la de una bañera. Cada día, el backlog de mañana es el de hoy más las órdenes que entran menos las que se completan. Si la demanda es de 30 órdenes por día y la capacidad de 28, el backlog crece dos órdenes por día, y con él la espera de cada cliente nuevo. Lo engañoso es que el desfase es pequeño todos los días y enorme al cabo de un mes: dos órdenes por día son sesenta órdenes, más de dos días de trabajo de todo el equipo, acumulados en la cola.</p></div><figure class="fig fig-esquema" id="15-diagrama-4"><div class="lienzo"><svg viewBox="0 0 960 440" style="min-width:740px" role="img" aria-label="El backlog dibujado como una bañera. A la izquierda, una canilla que abre la demanda diaria: órdenes nuevas que entran. A la derecha, un desagüe que es la capacidad: órdenes que se completan cada día. El agua es el backlog, dividida en franjas de edad: abajo, las órdenes de más de 5 días, ya fuera del SLA de instalación; encima, las de 3 a 5 días, las de 1 a 3 días y arriba las de hoy. Una línea al costado marca el nivel a partir del cual las órdenes nuevas ya no se pueden cumplir dentro del SLA. Debajo, la cuenta: backlog de mañana igual a backlog de hoy más entradas menos salidas.">
+  <defs>
+    <marker id="g154-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--c-apl)"/></marker>
+    <marker id="g154-fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--good)"/></marker>
+    <clipPath id="g154-tina"><path d="M250 90 L270 330 Q272 350 292 350 L628 350 Q648 350 650 330 L670 90 Z"/></clipPath>
+  </defs>
+  
+  <path d="M120 56 H250 V74" class="ln" style="stroke:var(--ink);stroke-width:10;stroke-linecap:round"/>
+  <path d="M250 82 V150" class="ln s-apl" style="stroke-width:6" marker-end="url(#g154-fl)"/>
+  <text x="40" y="30" class="t t-b k-apl">Demanda</text>
+  <text x="40" y="46" class="t t-s">órdenes nuevas por día</text>
+  
+  <g clip-path="url(#g154-tina)">
+    <rect x="240" y="290" width="440" height="70" style="fill:var(--warm);opacity:.75"/>
+    <rect x="240" y="240" width="440" height="50" style="fill:var(--warm);opacity:.4"/>
+    <rect x="240" y="190" width="440" height="50" style="fill:var(--accent);opacity:.3"/>
+    <rect x="240" y="150" width="440" height="40" style="fill:var(--accent);opacity:.15"/>
+  </g>
+  <path d="M250 90 L270 330 Q272 350 292 350 L628 350 Q648 350 650 330 L670 90" class="ln" style="stroke:var(--ink);stroke-width:4"/>
+  <g class="t t-s t-b" text-anchor="middle">
+    <text x="460" y="174">hoy</text>
+    <text x="460" y="220">de 1 a 3 días</text>
+    <text x="460" y="270">de 3 a 5 días</text>
+    <text x="460" y="326">más de 5 días: fuera del SLA</text>
+  </g>
+  
+  <path d="M600 350 V380 H760" class="ln" style="stroke:var(--ink);stroke-width:8"/>
+  <path d="M760 380 H830" class="ln" style="stroke:var(--good);stroke-width:5" marker-end="url(#g154-fl2)"/>
+  <text x="700" y="410" class="t t-b" style="fill:var(--good)">Capacidad</text>
+  <text x="700" y="426" class="t t-s">órdenes completadas por día</text>
+  
+  <line x1="660" y1="200" x2="860" y2="200" class="ln s-warm ln-d" style="stroke-width:2"/>
+  <text x="700" y="190" class="t t-s k-warm t-b">nivel crítico</text>
+  <text x="700" y="222" class="t t-s">por encima, una orden nueva</text>
+  <text x="700" y="238" class="t t-s">ya no se puede cumplir</text>
+  <text x="700" y="254" class="t t-s">dentro del SLA</text>
+  
+  <rect x="20" y="370" width="540" height="56" rx="10" class="caja" style="stroke:var(--accent);stroke-width:2"/>
+  <text x="290" y="394" text-anchor="middle" class="t t-b">backlog de mañana = backlog de hoy + entradas − salidas</text>
+  <text x="290" y="414" text-anchor="middle" class="t t-s t-m">si entran 30 y salen 28 por día, sube 2 por día: 60 en un mes</text>
+</svg></div><figcaption><b>El backlog es una bañera.</b> A la izquierda, una canilla que abre la demanda diaria (órdenes nuevas que entran); a la derecha, un desagüe que es la capacidad (órdenes que se completan). El agua en la bañera es el backlog, dividida en franjas de edad: abajo, las órdenes más viejas (más de 5 días, ya fuera del SLA de instalación); arriba, las de hoy. Una regla al costado marca el nivel a partir del cual las órdenes nuevas ya no se pueden cumplir dentro del SLA. Debajo, la cuenta: backlog de mañana = backlog de hoy + entradas − salidas.</figcaption></figure><div class="prose"><p>Mueve la demanda y la capacidad, y mira cuánto tarda el backlog en salirse del SLA y, lo que suele sorprender más, cuánto tarda en volver.</p></div><div class="lab" id="15-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El backlog crece</h3></div><p class="hint">Mueve la demanda diaria de órdenes de Las Acacias, la capacidad de los técnicos y el día en que llega un pico (por ejemplo, una campaña de ventas o una tormenta). Mira el backlog día por día, la edad de las órdenes y cuántos días tarda en salirse del SLA y en volver a la normalidad cuando la capacidad sube.</p><style>
+[id="15-lab-1"] svg{min-width:520px;width:100%;height:auto;display:block;background:var(--card);border-radius:8px;font-family:var(--f-display)}
+[id="15-lab-1"] svg .eje{stroke:var(--line);stroke-width:1}
+[id="15-lab-1"] svg .tx{fill:var(--muted);font-size:12px}
+[id="15-lab-1"] svg .a0{fill:var(--accent);opacity:.25} [id="15-lab-1"] svg .a1{fill:var(--accent);opacity:.55}
+[id="15-lab-1"] svg .a2{fill:var(--warm);opacity:.45} [id="15-lab-1"] svg .a3{fill:var(--warm);opacity:.9}
+[id="15-lab-1"] svg .ed{fill:none;stroke:var(--ink);stroke-width:2}
+[id="15-lab-1"] svg .sla{stroke:var(--warm);stroke-width:1.5;stroke-dasharray:5 4}
+[id="15-lab-1"] svg .slat{fill:var(--warm);font-size:12px;font-weight:600}
+[id="15-lab-1"] svg .pico{fill:var(--c-tra);opacity:.12}
+[id="15-lab-1"] svg .ref{fill:var(--good);opacity:.12}
+</style>
+<div class="ctls">
+  <label class="ctl">Demanda diaria <output id="f15a-dv">30</output><input type="range" id="f15a-d" min="15" max="45" step="1" value="30" aria-label="Órdenes nuevas por día"></label>
+  <label class="ctl">Capacidad diaria <output id="f15a-cv">31</output><input type="range" id="f15a-c" min="15" max="45" step="1" value="31" aria-label="Órdenes que los técnicos completan por día"></label>
+  <label class="ctl">Pico: día <output id="f15a-pv">día 10</output><input type="range" id="f15a-p" min="1" max="40" step="1" value="10" aria-label="Día en que empieza el pico de demanda"></label>
+  <label class="ctl">Pico: órdenes extra por día durante 5 días <output id="f15a-xv">25</output><input type="range" id="f15a-x" min="0" max="30" step="1" value="25" aria-label="Órdenes extra por día durante el pico"></label>
+  <label class="ctl">Refuerzo de capacidad <output id="f15a-rv">+0 por día</output><input type="range" id="f15a-r" min="0" max="15" step="1" value="0" aria-label="Órdenes extra por día que completa el refuerzo"></label>
+  <label class="ctl">El refuerzo llega el <output id="f15a-rdv">día 20</output><input type="range" id="f15a-rd" min="1" max="50" step="1" value="20" aria-label="Día en que llega el refuerzo"></label>
+</div>
+<div class="lab-desliza" style="overflow-x:auto"><svg id="f15a-svg" viewBox="0 0 640 270" role="img" aria-label="Backlog día por día, por edad de las órdenes, con la edad de la orden más vieja"></svg></div>
+<div class="legend"><span><i style="background:var(--accent);opacity:.3"></i>menos de 1 día</span><span><i style="background:var(--accent);opacity:.6"></i>1 a 3 días</span><span><i style="background:var(--warm);opacity:.5"></i>3 a 5 días</span><span><i style="background:var(--warm)"></i>5 días o más (ya no llega a tiempo)</span><span><i style="background:var(--ink)"></i>edad de la más vieja</span></div>
+<div class="readout texto" id="f15a-out" aria-live="polite"></div>
+<p class="hint">Sesenta días de órdenes de instalación de Las Acacias con un SLA de 5 días. Se atiende primero la orden más vieja. Empieza con dos días de trabajo en la cola. Los números son de ejemplo.</p></div></section>
+<section><h2>Indicadores que se contradicen: más órdenes por día y más reincidencias</h2><div class="prose"><p>Cada indicador de este capítulo se puede mejorar a costa de otro. Es la razón por la que ninguno se publica solo.</p><ul><li><b>Más órdenes por día, más reincidencias.</b> Apurar las instalaciones sube la productividad este mes y la reincidencia el mes que viene.</li><li><b>Mejor SLA, peor reincidencia.</b> Cerrar rápido una reparación sin encontrar la causa cumple el plazo y vuelve a la semana.</li><li><b>Mejor cumplimiento de cita, menos citas.</b> Ofrecer ventanas de toda la mañana sube la puntualidad y baja la satisfacción.</li><li><b>Menor costo, peor calidad.</b> Recortar materiales o tiempo en sitio baja el costo y sube la reincidencia, que a su vez sube el costo, más tarde.</li><li><b>Backlog chico, órdenes canceladas.</b> Un backlog que se achica porque se cancelan órdenes viejas no es un backlog sano.</li></ul><p>La solución no es un indicador perfecto sino <b>pares de contrapeso</b> (<i>counterbalancing metrics</i>): cada indicador de velocidad se publica junto a uno de calidad, cada uno de productividad junto a uno de resultado. Los pares más usados son:</p><div class="tbl"><table><thead><tr><th>Indicador</th><th>Contrapeso</th><th>Lo que el par detecta</th></tr></thead><tbody><tr><td>Cumplimiento del SLA de reparación</td><td>Reincidencia de reparación</td><td>Cierres rápidos que no aguantan</td></tr><tr><td>Órdenes por técnico por día</td><td>Falla temprana de instalación y puntaje de auditoría</td><td>Instalaciones apuradas</td></tr><tr><td>Costo por orden</td><td>Satisfacción del cliente y reincidencia</td><td>Ahorro que se paga después</td></tr><tr><td>Cumplimiento de cita</td><td>Ancho de ventana y reprogramaciones del operador</td><td>Puntualidad comprada con promesas vagas</td></tr><tr><td>Tamaño del backlog</td><td>Órdenes canceladas y edad de las abiertas</td><td>Cola que baja por cancelación</td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="15-diagrama-5"><div class="lienzo"><svg viewBox="0 0 780 500" style="min-width:640px" role="img" aria-label="Cinco balanzas, cada una con un indicador a la izquierda y su contrapeso a la derecha: SLA de reparación con reincidencia; órdenes por técnico por día con falla temprana y auditoría; costo por orden con satisfacción y reincidencia; cumplimiento de cita con ancho de ventana y reprogramaciones; tamaño del backlog con órdenes canceladas y edad de las abiertas. Debajo de cada una, la trampa que detecta. La de arriba a la derecha está inclinada: una zona que bajó el costo y subió la reincidencia.">
+<path d="M130 96 L112 166 L148 166 Z" class="caja" style="stroke:var(--muted)"/>
+<line x1="68.0" y1="96.0" x2="192.0" y2="96.0" class="ln" style="stroke:var(--ink);stroke-width:3"/>
+<circle cx="130" cy="96" r="4" style="fill:var(--ink)"/>
+<line x1="68.0" y1="96.0" x2="68.0" y2="82.0" class="ln"/>
+<rect x="12.0" y="38.0" width="112" height="44" rx="8" class="c-apl"/>
+<text x="68.0" y="56.0" text-anchor="middle" class="t t-s t-b">SLA de</text>
+<text x="68.0" y="72.0" text-anchor="middle" class="t t-s">reparación</text>
+<line x1="192.0" y1="96.0" x2="192.0" y2="82.0" class="ln"/>
+<rect x="136.0" y="38.0" width="112" height="44" rx="8" class="c-enl"/>
+<text x="192.0" y="56.0" text-anchor="middle" class="t t-s t-b">reincidencia</text>
+<text x="192.0" y="72.0" text-anchor="middle" class="t t-s">de reparación</text>
+<text x="130" y="188" text-anchor="middle" class="t t-s k-warm t-b">cierres rápidos que no aguantan</text>
+<path d="M390 96 L372 166 L408 166 Z" class="caja" style="stroke:var(--muted)"/>
+<line x1="328.0" y1="96.0" x2="452.0" y2="96.0" class="ln" style="stroke:var(--ink);stroke-width:3"/>
+<circle cx="390" cy="96" r="4" style="fill:var(--ink)"/>
+<line x1="328.0" y1="96.0" x2="328.0" y2="82.0" class="ln"/>
+<rect x="272.0" y="38.0" width="112" height="44" rx="8" class="c-apl"/>
+<text x="328.0" y="56.0" text-anchor="middle" class="t t-s t-b">órdenes por</text>
+<text x="328.0" y="72.0" text-anchor="middle" class="t t-s">técnico por día</text>
+<line x1="452.0" y1="96.0" x2="452.0" y2="82.0" class="ln"/>
+<rect x="396.0" y="38.0" width="112" height="44" rx="8" class="c-enl"/>
+<text x="452.0" y="56.0" text-anchor="middle" class="t t-s t-b">falla temprana</text>
+<text x="452.0" y="72.0" text-anchor="middle" class="t t-s">y auditoría</text>
+<text x="390" y="188" text-anchor="middle" class="t t-s k-warm t-b">instalaciones apuradas</text>
+<path d="M650 96 L632 166 L668 166 Z" class="caja" style="stroke:var(--muted)"/>
+<line x1="589.4" y1="108.9" x2="710.6" y2="83.1" class="ln" style="stroke:var(--ink);stroke-width:3"/>
+<circle cx="650" cy="96" r="4" style="fill:var(--ink)"/>
+<line x1="589.4" y1="108.9" x2="589.4" y2="94.9" class="ln"/>
+<rect x="533.4" y="50.9" width="112" height="44" rx="8" class="c-apl"/>
+<text x="589.4" y="68.9" text-anchor="middle" class="t t-s t-b">costo</text>
+<text x="589.4" y="84.9" text-anchor="middle" class="t t-s">por orden</text>
+<line x1="710.6" y1="83.1" x2="710.6" y2="69.1" class="ln"/>
+<rect x="654.6" y="25.1" width="112" height="44" rx="8" class="c-enl"/>
+<text x="710.6" y="43.1" text-anchor="middle" class="t t-s t-b">satisfacción</text>
+<text x="710.6" y="59.1" text-anchor="middle" class="t t-s">y reincidencia</text>
+<text x="650" y="188" text-anchor="middle" class="t t-s k-warm t-b">ahorro que se paga después</text>
+<path d="M260 316 L242 386 L278 386 Z" class="caja" style="stroke:var(--muted)"/>
+<line x1="198.0" y1="316.0" x2="322.0" y2="316.0" class="ln" style="stroke:var(--ink);stroke-width:3"/>
+<circle cx="260" cy="316" r="4" style="fill:var(--ink)"/>
+<line x1="198.0" y1="316.0" x2="198.0" y2="302.0" class="ln"/>
+<rect x="142.0" y="258.0" width="112" height="44" rx="8" class="c-apl"/>
+<text x="198.0" y="276.0" text-anchor="middle" class="t t-s t-b">cumplimiento</text>
+<text x="198.0" y="292.0" text-anchor="middle" class="t t-s">de cita</text>
+<line x1="322.0" y1="316.0" x2="322.0" y2="302.0" class="ln"/>
+<rect x="266.0" y="258.0" width="112" height="44" rx="8" class="c-enl"/>
+<text x="322.0" y="276.0" text-anchor="middle" class="t t-s t-b">ancho de ventana</text>
+<text x="322.0" y="292.0" text-anchor="middle" class="t t-s">y reprogramaciones</text>
+<text x="260" y="408" text-anchor="middle" class="t t-s k-warm t-b">puntualidad con promesas vagas</text>
+<path d="M520 316 L502 386 L538 386 Z" class="caja" style="stroke:var(--muted)"/>
+<line x1="458.0" y1="316.0" x2="582.0" y2="316.0" class="ln" style="stroke:var(--ink);stroke-width:3"/>
+<circle cx="520" cy="316" r="4" style="fill:var(--ink)"/>
+<line x1="458.0" y1="316.0" x2="458.0" y2="302.0" class="ln"/>
+<rect x="402.0" y="258.0" width="112" height="44" rx="8" class="c-apl"/>
+<text x="458.0" y="276.0" text-anchor="middle" class="t t-s t-b">tamaño del</text>
+<text x="458.0" y="292.0" text-anchor="middle" class="t t-s">backlog</text>
+<line x1="582.0" y1="316.0" x2="582.0" y2="302.0" class="ln"/>
+<rect x="526.0" y="258.0" width="112" height="44" rx="8" class="c-enl"/>
+<text x="582.0" y="276.0" text-anchor="middle" class="t t-s t-b">canceladas y</text>
+<text x="582.0" y="292.0" text-anchor="middle" class="t t-s">edad de abiertas</text>
+<text x="520" y="408" text-anchor="middle" class="t t-s k-warm t-b">cola que baja por cancelación</text>
+<text x="390.0" y="462" text-anchor="middle" class="t"><tspan class="k-apl t-b">Izquierda:</tspan> velocidad, volumen o costo · <tspan class="k-enl t-b">derecha:</tspan> su contrapeso</text>
+<text x="390.0" y="486" text-anchor="middle" class="t t-s t-m">La balanza de arriba a la derecha se inclinó: una zona bajó el costo y subió la reincidencia.</text>
+</svg></div><figcaption><b>Cada indicador con su contrapeso.</b> Cinco balanzas, tres arriba y dos abajo. En cada una, a la izquierda, un indicador de velocidad, volumen o costo; a la derecha, su contrapeso de calidad o resultado: SLA con reincidencia, órdenes por día con falla temprana, costo con satisfacción, cumplimiento de cita con ancho de ventana, backlog con órdenes canceladas. Debajo de cada balanza, la trampa que el par detecta. La de arriba a la derecha está inclinada: una zona que bajó el costo y subió la reincidencia.</figcaption></figure><div class="prose"><p>Con los pares a la vista, el tablero se vuelve una herramienta para encontrar problemas y no para premiar números. En el laboratorio que sigue hay una zona que cumple el SLA mejor que todas. Busca a qué costo.</p></div><div class="lab" id="15-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Tablero de campo</h3></div><p class="hint">Los indicadores de un mes de Fibra Ejemplo por zona y por contratista: cumplimiento del SLA, cumplimiento de cita, resolución en la primera visita, reincidencia, órdenes por técnico por día y costo por orden. Cambia el corte, ordena por cada columna y enciende los contrapesos. Encuentra la zona que cumple el SLA a costa de la reincidencia.</p><style>
+[id="15-lab-2"] table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:620px}
+[id="15-lab-2"] th,[id="15-lab-2"] td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+[id="15-lab-2"] th:first-child,[id="15-lab-2"] td:first-child{text-align:left}
+[id="15-lab-2"] th button{font:600 .78rem var(--f-display);padding:3px 6px;white-space:normal;line-height:1.2;text-align:right}
+[id="15-lab-2"] td{font-family:var(--f-mono)}
+[id="15-lab-2"] td:first-child{font-family:var(--f-display);font-weight:600}
+[id="15-lab-2"] td.bien{color:var(--good)}
+[id="15-lab-2"] td.mal{color:var(--warm);font-weight:700}
+[id="15-lab-2"] tr.luz td{background:var(--warm-soft)}
+[id="15-lab-2"] .f15b-par{display:inline-block;font:600 .7rem var(--f-display);color:inherit;opacity:.8}
+[id="15-lab-2"] .f15b-fila{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font:500 .9rem var(--f-display)}
+</style>
+<div class="f15b-fila">
+  <div class="btns" role="group" aria-label="Corte"><button type="button" data-v="c" aria-pressed="true">Por central</button><button type="button" data-v="e" aria-pressed="false">Propias o contratistas</button></div>
+  <label><input type="checkbox" id="f15b-cp"> Mostrar los contrapesos</label>
+</div>
+<div class="tbl"><table id="f15b-t" aria-label="Indicadores del mes de Fibra Ejemplo"></table></div>
+<div class="readout texto" id="f15b-out" aria-live="polite"></div>
+<p class="hint">Haz clic en el título de una columna para ordenar. Metas de ejemplo: SLA de reparación de 24 horas en el 90 % de las órdenes, cita cumplida en el 90 %, resolución en la primera visita del 85 %, reincidencia a 15 días por debajo del 10 % y costo por orden de hasta US$ 25 (contando visitas fallidas y repetidas). Los números son de ejemplo para las ocho centrales de Fibra Ejemplo.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región premiaba a sus jefes de zona por el cumplimiento del SLA de reparación. Una zona pasó en tres meses del 78 al 96 % y su jefe recibió el premio dos veces. Cuando el área de calidad agregó la reincidencia al mismo tablero, la zona tenía también la reincidencia más alta de la empresa: los técnicos reiniciaban la <b>ONT</b> (<i>Optical Network Terminal</i>, terminal de red óptica) del cliente, la orden se cerraba en tiempo y el cliente volvía a llamar a los cuatro días. El premio pasó a calcularse con el par: SLA de reparación y reincidencia a 15 días, con un mínimo en cada uno. La zona bajó al 88 % de SLA y su reincidencia se redujo a la mitad; el costo por reparación, contando las vueltas, también bajó.</p></div></section>
+<section><h2>Un tablero que se lee en diez minutos</h2><div class="prose"><p>Volvamos a Fernando y sus diez minutos. Leonor rehízo el tablero con una regla: <b>un indicador por pregunta y su contrapeso al lado.</b></p><ol class="steps"><li><span>¿Cumplimos los plazos? Cumplimiento del SLA de instalación y de reparación, con la reincidencia al lado.</span></li><li><span>¿Llegamos a la hora? Cumplimiento de cita, con el porcentaje de reprogramaciones del operador.</span></li><li><span>¿Resolvemos a la primera? Resolución en la primera visita, con «resuelto y sostenido».</span></li><li><span>¿Rendimos? Órdenes ponderadas por técnico por día y utilización, con la falla temprana de instalación.</span></li><li><span>¿Cuánto cuesta? Costo por orden, con la parte de visitas fallidas y repetidas.</span></li><li><span>¿Qué viene? Backlog por edad y su tendencia.</span></li></ol><p>Cada número tiene su definición escrita, el mes anterior al lado y una marca cuando se sale de la meta. Se puede cortar por zona, por contratista y por tipo de orden, y cada celda lleva a la lista de órdenes que la forman, para que la discusión termine en casos concretos y no en opiniones. Las plataformas del mercado, como Salesforce Field Service, ServiceNow Field Service Management o Dynamics 365 Field Service, traen tableros de este estilo; en un FSM propio, con las dos tablas y una herramienta de análisis basta para empezar.</p></div><div class="ml"><b>En la práctica</b><p>Si trabajas en atención, el backlog por edad te dice qué prometer: si las reparaciones de la zona tienen tres días de cola, no prometas «mañana». Si trabajas en finanzas, pide el costo por orden con las visitas fallidas y repetidas por separado: ahí está el ahorro que no se ve. Si trabajas en despacho, mira el cumplimiento de cita por ruta, no por técnico. Y si alguien te muestra un indicador que mejoró mucho, pregunta por su contrapeso antes de felicitar.</p></div><div class="prose"><p>Lo que te llevas: <b>cada indicador se lee junto a su contrapeso: velocidad con reincidencia, productividad con calidad, costo con satisfacción.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué se publica el porcentaje de órdenes dentro del SLA y no el tiempo promedio?</summary><p>Porque el promedio esconde a los clientes que esperaron mucho: un promedio de 20 horas puede tener la mitad de las reparaciones en 4 horas y la otra mitad en 36, fuera del plazo.</p></details><details><summary>Una reparación se reclama el viernes a las 17:00 y se resuelve el lunes a las 10:00, con horario de campo de lunes a sábado de 8:00 a 18:00. ¿Cuánto tardó en horas corridas y en horas hábiles?</summary><p>65 horas corridas y 13 horas hábiles (1 el viernes, 10 el sábado y 2 el lunes).</p></details><details><summary>¿En qué se diferencian la resolución en la primera visita y la reincidencia?</summary><p>La primera visita mira dentro de la orden (si se resolvió sin volver por la misma orden); la reincidencia mira después del cierre (si hizo falta otra orden en los días siguientes).</p></details><details><summary>¿Por qué un cálculo de cumplimiento de cita que solo usa el evento «en sitio» está sesgado?</summary><p>Porque deja afuera las visitas en las que el técnico nunca llegó, que son las peores incumplidas.</p></details><details><summary>La demanda es de 30 órdenes por día y la capacidad, de 28. ¿Qué pasa con el backlog en un mes de 30 días?</summary><p>Crece dos órdenes por día: unas 60 órdenes más al final del mes, y la espera de cada cliente nuevo aumenta con él.</p></details><details><summary>¿Qué contrapeso se publica junto al cumplimiento del SLA de reparación y por qué?</summary><p>La reincidencia de reparación, porque cerrar rápido sin resolver la causa mejora el SLA y hace volver al cliente a los pocos días.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la ley de Little y qué relación establece entre el backlog, la demanda y el tiempo de espera?<small>Pista: busca «ley de Little colas».</small></li><li>¿Qué es un percentil 90 y por qué algunos contratos de servicio fijan plazos con percentiles en lugar de promedios?<small>Pista: busca «percentil 90 SLA tiempo de respuesta».</small></li><li>¿Qué es un cuadro de mando integral (<i>balanced scorecard</i>) y qué perspectivas propone?<small>Pista: busca «Kaplan Norton balanced scorecard perspectivas».</small></li><li>¿Cómo se manejan los feriados y las zonas horarias cuando se calculan horas hábiles en un sistema?<small>Pista: busca «numpy busday_count holidays» o «calendario laboral zona horaria».</small></li><li>¿Qué es el OEE (eficacia general de los equipos) de la industria y en qué se parece a la utilización de un técnico?<small>Pista: busca «OEE disponibilidad rendimiento calidad».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://aaramirez.github.io/oss/10-gestion-de-servicio.html" target="_blank" rel="noopener">Gestión de servicio y acuerdos de nivel de servicio, capítulo 10 del curso OSS <small>lectura</small></a><a class="vid" href="https://aaramirez.github.io/oss/09-fuerza-de-campo.html" target="_blank" rel="noopener">Fuerza de campo, capítulo 9 del curso OSS <small>lectura</small></a><a class="vid" href="https://numpy.org/doc/stable/reference/generated/numpy.busday_count.html" target="_blank" rel="noopener">NumPy: <code>busday_count</code>, días hábiles entre dos fechas (inglés) <small>referencia</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Indicador_clave_de_rendimiento" target="_blank" rel="noopener">Indicador clave de rendimiento (Wikipedia en español) <small>lectura</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const R=document.querySelector('[id="15-lab-1"]');
+  const q=s=>R.querySelector(s);
+  const DIAS=60,SLA=5;
+  function sim(dem,cap,p,x,r,rd){
+    let cola=[];for(let k=0;k<2*dem;k++)cola.push(k<dem?-1:0);
+    const out=[];let dentro=0,total=0;
+    for(let d=1;d<=DIAS;d++){
+      const llegan=dem+(d>=p&&d<p+5?x:0);for(let k=0;k<llegan;k++)cola.push(d);
+      let c=cap+(d>=rd?r:0);
+      while(c>0&&cola.length){const a=cola.shift();total++;if(d-a<=SLA)dentro++;c--;}
+      const b=[0,0,0,0];cola.forEach(a=>{const e=d-a;b[e<1?0:e<3?1:e<SLA?2:3]++;});
+      out.push({d,b,n:cola.length,vieja:cola.length?d-cola[0]:0,llegan});
+    }
+    return {out,cumple:dentro/Math.max(1,total)};
+  }
+  function calc(){
+    const dem=+q('#f15a-d').value,cap=+q('#f15a-c').value,p=+q('#f15a-p').value,x=+q('#f15a-x').value,r=+q('#f15a-r').value,rd=+q('#f15a-rd').value;
+    q('#f15a-dv').textContent=dem;q('#f15a-cv').textContent=cap;q('#f15a-pv').textContent='día '+p;q('#f15a-xv').textContent=x;q('#f15a-rv').textContent='+'+r+' por día';q('#f15a-rdv').textContent='día '+rd;
+    const {out,cumple}=sim(dem,cap,p,x,r,rd);
+    const x0=46,x1=574,y0=226,y1=24,bw=(x1-x0)/DIAS,mxN=Math.max(60,...out.map(o=>o.n))*1.08,mxA=Math.max(8,...out.map(o=>o.vieja))*1.1;
+    const Y=v=>y0-v/mxN*(y0-y1),YA=v=>y0-v/mxA*(y0-y1);
+    let g='';
+    if(x)g+='<rect x="'+(x0+(p-1)*bw)+'" y="'+y1+'" width="'+(5*bw)+'" height="'+(y0-y1)+'" class="pico"/><text x="'+(x0+(p-1)*bw+2)+'" y="'+(y1+12)+'" class="tx">pico</text>';
+    if(r&&rd<=DIAS)g+='<rect x="'+(x0+(rd-1)*bw)+'" y="'+(y0-6)+'" width="'+((DIAS-rd+1)*bw)+'" height="6" class="ref"/><text x="'+(x0+(rd-1)*bw+2)+'" y="'+(y0-10)+'" class="tx">refuerzo</text>';
+    out.forEach((o,i)=>{let y=y0;o.b.forEach((v,k)=>{if(!v)return;const h=v/mxN*(y0-y1);y-=h;g+='<rect x="'+(x0+i*bw+0.5).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw-1).toFixed(1)+'" height="'+h.toFixed(1)+'" class="a'+k+'"/>';});});
+    g+='<polyline points="'+out.map((o,i)=>(x0+i*bw+bw/2).toFixed(1)+','+YA(o.vieja).toFixed(1)).join(' ')+'" class="ed"/>';
+    g+='<line x1="'+x0+'" y1="'+YA(SLA)+'" x2="'+x1+'" y2="'+YA(SLA)+'" class="sla"/><text x="'+(x1+4)+'" y="'+(YA(SLA)+4)+'" class="slat">SLA '+SLA+' d</text>';
+    [0,10,20].filter(v=>v<mxA&&Math.abs(v-SLA)>1.5).forEach(v=>{g+='<text x="'+(x1+4)+'" y="'+(YA(v)+4)+'" class="tx">'+v+' d</text>';});
+    g+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x1+'" y2="'+y0+'" class="eje"/>';
+    g+='<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="eje"/><line x1="'+x0+'" y1="'+y1+'" x2="'+x0+'" y2="'+y0+'" class="eje"/>';
+    [1,10,20,30,40,50,60].forEach(d=>{g+='<text x="'+(x0+(d-0.5)*bw).toFixed(1)+'" y="'+(y0+16)+'" text-anchor="middle" class="tx">'+d+'</text>';});
+    const paso=mxN>200?100:mxN>100?50:20;for(let v=0;v<mxN;v+=paso)g+='<text x="'+(x0-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" class="tx">'+v+'</text>';
+    g+='<text x="'+x0+'" y="14" class="tx">barras: órdenes abiertas (eje izquierdo) · línea: días de la más vieja (eje derecho)</text><text x="'+x1+'" y="'+(y0+34)+'" text-anchor="end" class="tx">día</text>';
+    q('#f15a-svg').innerHTML=g;
+    const sale=out.find(o=>o.vieja>=SLA),vuelve=sale?out.find(o=>o.d>sale.d&&o.vieja<SLA):null,fin=out[DIAS-1];
+    let txt='<span class="big">Al día 60: '+fin.n+' órdenes abiertas; la más vieja tiene '+fin.vieja+(fin.vieja===1?' día.':' días.')+' Cumplimiento del SLA: '+Math.round(cumple*100)+' %.</span>';
+    if(cap<dem)txt+='<span class="warn">La capacidad ('+cap+') es menor que la demanda ('+dem+'): el backlog crece '+(dem-cap)+' órdenes por día aunque no haya pico.</span>';
+    if(sale)txt+='<span class="warn">Sale del SLA el día '+sale.d+'.'+(vuelve?' Vuelve el día '+vuelve.d+': '+(vuelve.d-sale.d)+' días fuera.':' No vuelve antes del día 60.')+'</span>';
+    else txt+='<span class="ok">La orden más vieja nunca llega a '+SLA+' días: todas se completan a tiempo.</span>';
+    if(x&&cap>=dem){const nor=out.find(o=>o.d>=p+5&&o.n<=2*dem);
+      txt+='<span>Sin refuerzo, con un margen de '+(cap-dem)+' orden'+(cap-dem===1?'':'es')+' por día, el pico de '+(5*x)+' órdenes extra tardaría unos '+(cap>dem?Math.ceil(5*x/(cap-dem)):'∞')+' días en vaciarse. '+(nor?'Aquí el backlog vuelve al nivel de antes del pico el día '+nor.d+'.':'Aquí no vuelve al nivel de antes del pico antes del día 60.')+'</span>';}
+    q('#f15a-out').innerHTML=txt;
+  }
+  R.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+  calc();
+})();
+</script>
+<script>
+(function(){
+  const R=document.querySelector('[id="15-lab-2"]');
+  const q=s=>R.querySelector(s);
+  // central: [órdenes, SLA %, cita %, primera visita %, reincidencia %, órdenes/técnico/día, costo US$] y la mezcla propias/contratistas
+  const C={Centro:[1210,91,92,87,8.1,4.3,23.4,.6],Norte:[1640,89,90,86,9.2,4.6,22.8,.5],Sur:[1380,90,88,88,7.6,4.2,23.9,.7],Este:[990,86,91,84,9.8,4.0,25.1,.6],
+           Oeste:[1050,88,87,85,8.9,4.4,24.2,.4],Puerto:[870,97,93,90,19.4,5.6,21.2,.2],Lago:[760,84,85,83,8.4,3.8,26.7,.8],Valle:[640,87,89,86,7.9,4.1,24.6,.7]};
+  const COLS=[['SLA de reparación','sla',1,90,'≥'],['Cita cumplida','cita',2,90,'≥'],['Primera visita','fv',3,85,'≥'],['Reincidencia 15 días','rei',4,10,'<'],['Órdenes por técnico por día','prod',5,null,''],['Costo por orden','costo',6,25,'≤']];
+  const PAR={sla:'rei',prod:'rei',costo:'rei',fv:'rei'};
+  let vista='c',orden=null;
+  function filas(){
+    if(vista==='c')return Object.entries(C).map(([k,v])=>({n:k,v}));
+    // propias y contratistas: promedio ponderado; los contratistas son más rápidos y más baratos, con más reincidencia
+    const agg=(prop)=>{let n=0,s=[0,0,0,0,0,0];Object.values(C).forEach(v=>{const w=v[0]*(prop?v[7]:1-v[7]);n+=w;for(let i=0;i<6;i++){const adj=prop?[-1.2,-0.8,0.6,-1.1,-0.3,1.2][i]:[1.6,1.0,-0.9,1.8,0.4,-1.6][i];s[i]+=w*(v[i+1]+adj);}});return [Math.round(n)].concat(s.map(x=>x/n));};
+    return [{n:'Cuadrillas propias',v:agg(true)},{n:'Contratistas',v:agg(false)}];
+  }
+  const fmt=(v,c)=>c[1]==='costo'?'US$ '+v.toFixed(1).replace('.',','):c[1]==='prod'?v.toFixed(1).replace('.',','):(v.toFixed(c[1]==='rei'?1:0).replace('.',',')+' %');
+  const ok=(v,c)=>c[3]===null?null:c[4]==='≥'?v>=c[3]:c[4]==='<'?v<c[3]:v<=c[3];
+  function calc(){
+    const cp=q('#f15b-cp').checked;let F=filas();
+    if(orden){const c=COLS.find(c=>c[1]===orden);F.sort((a,b)=>c[4]==='≥'||c[1]==='prod'?b.v[c[2]]-a.v[c[2]]:a.v[c[2]]-b.v[c[2]]);}
+    let h='<thead><tr><th>'+(vista==='c'?'Central':'Cuadrillas')+'</th><th>Órdenes</th>'+COLS.map(c=>'<th><button type="button" data-o="'+c[1]+'" aria-pressed="'+(orden===c[1])+'">'+c[0]+(cp&&PAR[c[1]]?'<br><span class="f15b-par">contrapeso: reincidencia</span>':'')+'</button></th>').join('')+'</tr></thead><tbody>';
+    const luces=[];
+    F.forEach(f=>{
+      const v=f.v;const reiMal=v[4]>=10;
+      const luz=cp&&reiMal&&(v[1]>=90||v[5]>=5||v[6]<=22);if(luz)luces.push(f.n);
+      h+='<tr'+(luz?' class="luz"':'')+'><td>'+f.n+'</td><td>'+Math.round(v[0]).toLocaleString('es')+'</td>'+COLS.map(c=>{const val=v[c[2]],o=ok(val,c);return '<td class="'+(o===null?'':o?'bien':'mal')+'">'+fmt(val,c)+'</td>';}).join('')+'</tr>';
+    });
+    q('#f15b-t').innerHTML=h+'</tbody>';
+    q('#f15b-t').querySelectorAll('button[data-o]').forEach(b=>b.addEventListener('click',()=>{orden=b.dataset.o;calc();}));
+    const best=filas().slice().sort((a,b)=>b.v[1]-a.v[1])[0],rk=filas().slice().sort((a,b)=>b.v[4]-a.v[4]).findIndex(f=>f.n===best.n)+1;
+    let txt='<span class="big">Mejor SLA de reparación: '+best.n+', con '+best.v[1].toFixed(0)+' %.</span>';
+    if(!cp)txt+='<span>Enciende los contrapesos y mira su reincidencia: está en el puesto '+rk+' de '+filas().length+' contando desde la peor.</span>';
+    else if(luces.length)txt+='<span class="warn">Luz encendida en '+luces.join(' y ')+': cumple'+(luces.length>1?'n':'')+' la velocidad, la productividad o el costo con una reincidencia del 10 % o más. Los cierres rápidos vuelven.</span>';
+    else txt+='<span class="ok">Ninguna fila gana en velocidad a costa de la reincidencia.</span>';
+    q('#f15b-out').innerHTML=txt;
+  }
+  R.querySelectorAll('button[data-v]').forEach(b=>b.addEventListener('click',()=>{vista=b.dataset.v;R.querySelectorAll('button[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));calc();}));
+  q('#f15b-cp').addEventListener('change',calc);
+  calc();
+})();
+</script>
+</body>
+</html>

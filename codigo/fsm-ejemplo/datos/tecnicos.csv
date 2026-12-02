@@ -1,0 +1,9 @@
+id,nombre,empresa,habilidades,zona,turno
+T01,Jorge,Fibra Ejemplo,instalacion;reparacion;factibilidad,ACA-1,lun-vie 08:00-17:00
+T02,Marta,Fibra Ejemplo,instalacion;reparacion,ACA-2,lun-vie 08:00-17:00
+T03,Raúl,Fibra Ejemplo,reparacion;retiro,ACA-1;ACA-2,lun-vie 08:00-17:00
+T04,Camila,Fibra Ejemplo,instalacion;reparacion;retiro,ACA-1,mar-sab 08:00-17:00
+T05,Ernesto,Fibra Ejemplo,reparacion;planta_externa,ACA-1;ACA-2,lun-vie 08:00-17:00
+T06,Lorena,Fibra Ejemplo,instalacion;factibilidad,ACA-2,mar-sab 08:00-17:00
+T07,Hugo,Cuadrillas del Valle,instalacion;reparacion;retiro,ACA-2,lun-sab 07:00-16:00
+T08,Ramón,Cuadrillas del Valle,instalacion;planta_externa,ACA-1;ACA-2,lun-sab 07:00-16:00
