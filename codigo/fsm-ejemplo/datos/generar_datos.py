@@ -116,7 +116,7 @@ for casa in sorted(iniciales) + sorted(CASAS_FICHA - NO_CLIENTES_FICHA):
     clientes[casa] = dict(serial=serial, modelo=MODELO[marca], plan=plan_al_azar(),
                           instalada=instalada, instalo=rng.choice(INSTALADORES))
 clientes[14].update(plan=200, instalada=date(2025, 11, 20), instalo="T01")      # Elena, la primera clienta
-clientes[214].update(plan=500, instalada=date(2026, 7, 21), instalo="T01")      # Carmen
+clientes[214].update(plan=500, instalada=date(2025, 12, 5), instalo="T01")       # Carmen
 casas_inicio = {c: dict(v) for c, v in clientes.items()}
 
 # ---------------------------------------------------------------------------------------------
@@ -427,7 +427,7 @@ def sembrar_masiva():
 
 
 def sembrar_carmen():
-    """La luz roja de Carmen (casa 214), a los tres meses de la instalación: un latiguillo pisado."""
+    """La luz roja de Carmen (casa 214), a los diez meses de la instalación: un latiguillo pisado."""
     creada = datetime(2026, 10, 21, 7, 50)
     reservar("T03", creada.date(), 1, 60)
     return crear_reparacion(214, creada, causa="CASA-LATIGUILLO-DANADO", forzado=(creada.date(), 1, "T03"),

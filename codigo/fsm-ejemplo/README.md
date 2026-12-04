@@ -106,7 +106,7 @@ Lo que está sembrado a propósito, para que las prácticas tengan algo que enco
 - **La caja `NAP-ACA-22`** tiene humedad hasta que Ernesto la cambia el 24 de noviembre (preventivo `OT-30504`).
 - **La ONT C-120** falla más que las otras, y **Ernesto** suele reiniciarla en lugar de cambiarla.
 - **Inventario**: Hugo teclea mal tres seriales (dos caracteres cambiados de lugar, como en la casa 231) y Jorge cambia una ONT sin registrar la que retira.
-- **La luz roja de Carmen** (casa 214, ONT `EJMP0002D214`, instalada el 21 de julio): reparación `OT-30165` del 21 de octubre, un latiguillo pisado (`CASA-LATIGUILLO-DANADO`).
+- **La luz roja de Carmen** (casa 214, ONT `EJMP0002D214`, instalada el 5 de diciembre de 2025): reparación `OT-30165` del 21 de octubre, un latiguillo pisado (`CASA-LATIGUILLO-DANADO`).
 - Las casas que ya usan otros cursos (la de Elena, la 14 con la ONT `EJMP0001A2B3`; la 231; la 118 de Héctor y las demás de la ficha) están en `casas.csv` con su serial, pero no reciben órdenes, salvo la de Carmen.
 
 ### Qué hay en cada archivo
