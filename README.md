@@ -4,7 +4,7 @@ Cómo funciona y cómo se construye un sistema de gestión de servicio en campo 
 
 **Ver en línea:** https://aaramirez.github.io/gestion-de-servicio-en-campo/
 
-Este repositorio solo tiene el sitio generado. El curso está en preparación: la tabla de contenido ya está publicada para revisión.
+Este repositorio solo tiene el sitio generado. Curso completo: 18 capítulos con laboratorios interactivos, diagramas, prácticas y el proyecto de ejemplo `fsm-ejemplo.zip`.
 
 | # | Capítulo |
 |---|---|
