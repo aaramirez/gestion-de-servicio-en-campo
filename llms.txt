@@ -1,0 +1,47 @@
+# Gestión de servicio en campo: órdenes, técnicos y calidad
+
+> Cómo funciona y cómo se construye un sistema de gestión de servicio en campo (FSM): los tipos de orden de trabajo y su ciclo de vida, la agenda y la capacidad, el despacho y las rutas, la app del técnico sin conexión, el inventario de la camioneta, el cierre y la auditoría de calidad, las garantías, las reincidencias, los indicadores y las integraciones con CRM, OSS, NMS y ERP, con laboratorios en la página y prácticas en Python.
+
+Curso visual e interactivo de Alexander A. Ramírez M., con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Sitio: https://aaramirez.github.io/gestion-de-servicio-en-campo/
+
+Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso entero en un solo archivo: https://aaramirez.github.io/gestion-de-servicio-en-campo/curso-completo.md
+
+## Tabla de contenido
+
+- [Tabla de contenido](https://aaramirez.github.io/gestion-de-servicio-en-campo/temario.md)
+
+## Parte 1 · El mapa
+
+- [01. Qué es un FSM](https://aaramirez.github.io/gestion-de-servicio-en-campo/01-que-es-un-fsm.md)
+- [02. Tipos de orden de trabajo](https://aaramirez.github.io/gestion-de-servicio-en-campo/02-tipos-de-orden.md)
+- [03. El ciclo de vida de la orden](https://aaramirez.github.io/gestion-de-servicio-en-campo/03-ciclo-de-vida-de-la-orden.md)
+
+## Parte 2 · Agendar y despachar
+
+- [04. Agenda y capacidad](https://aaramirez.github.io/gestion-de-servicio-en-campo/04-agenda-y-capacidad.md)
+- [05. Asignación y despacho](https://aaramirez.github.io/gestion-de-servicio-en-campo/05-asignacion-y-despacho.md)
+- [06. Rutas](https://aaramirez.github.io/gestion-de-servicio-en-campo/06-rutas.md)
+
+## Parte 3 · En la casa del cliente
+
+- [07. La app del técnico](https://aaramirez.github.io/gestion-de-servicio-en-campo/07-app-del-tecnico.md)
+- [08. Medir y activar desde campo](https://aaramirez.github.io/gestion-de-servicio-en-campo/08-medir-y-activar.md)
+- [09. Inventario en campo](https://aaramirez.github.io/gestion-de-servicio-en-campo/09-inventario-en-campo.md)
+
+## Parte 4 · Cerrar bien
+
+- [10. Cierre y códigos](https://aaramirez.github.io/gestion-de-servicio-en-campo/10-cierre-y-codigos.md)
+- [11. Auditoría de calidad](https://aaramirez.github.io/gestion-de-servicio-en-campo/11-auditoria-de-calidad.md)
+- [12. Garantías y RMA](https://aaramirez.github.io/gestion-de-servicio-en-campo/12-garantias-y-rma.md)
+
+## Parte 5 · Medir y mejorar
+
+- [13. Reincidencias](https://aaramirez.github.io/gestion-de-servicio-en-campo/13-reincidencias.md)
+- [14. Causa raíz y contratistas](https://aaramirez.github.io/gestion-de-servicio-en-campo/14-causa-raiz-y-contratistas.md)
+- [15. Indicadores](https://aaramirez.github.io/gestion-de-servicio-en-campo/15-indicadores.md)
+
+## Parte 6 · Integrar y construir
+
+- [16. Integraciones](https://aaramirez.github.io/gestion-de-servicio-en-campo/16-integraciones.md)
+- [17. Construir el núcleo](https://aaramirez.github.io/gestion-de-servicio-en-campo/17-construir-el-nucleo.md)
+- [18. App sin conexión y pruebas](https://aaramirez.github.io/gestion-de-servicio-en-campo/18-app-sin-conexion-y-pruebas.md)
